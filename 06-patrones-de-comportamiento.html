@@ -1,0 +1,895 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Comportamiento e inyección · Ingeniería de software · Ingeniería de software</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El oficio de construir software en equipo: del requisito a producción, código limpio, patrones de diseño, manejo de errores, pruebas, arquitectura, revisión de código y programar con IA.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="patrones-de-comportamiento">
+<header class="topbar"><a class="brand" href="index.html">Ingeniería de <b>software</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 06 DE 11</span><h1>Patrones de comportamiento e inyección de dependencias</h1><p class="lede">El capítulo 5 trató de cómo se crean y se arman los objetos; este trata de cómo se reparten el trabajo y cómo se hablan. Con la reserva de citas de Clínica Ejemplo, tres patrones de comportamiento a fondo: Strategy, para cambiar la regla de precio sin tocar el código que la usa; Observer, para que la agenda avise a quien le interese cuando se reserva o se cancela; y Command, para que la recepción pueda deshacer. Después, la galería con el resto de los 23 patrones, uno por tarjeta, y la inyección de dependencias: el servicio de reservas pide su base de datos, su reloj y su notificador en lugar de crearlos, y así se prueba sin tocar nada real. Cierra con los contenedores de inyección que usan Spring, ASP.NET Core, Angular, FastAPI y pytest.</p></header>
+<section><h2>Strategy</h2><div class="prose"><p>Lucía Paredes, la dueña de producto, trae tres historias nuevas para la reserva de citas. Joaquín Ferrer firmó convenios con empresas de la zona: sus empleados pagan un 20 % menos. En marzo habrá una jornada de vacunación con la vacuna a 5 USD. Y hay una tarifa social en conversación. Ninguna de estas reglas está en <code>datos/clinica.json</code>: son ejemplos nuevos de este capítulo, y lo único seguro es que vendrán más.</p><p>La primera versión de Bruno Salas es la que escribe casi todo el mundo:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def precio_con_if(servicio, regla):</span>
+<span class="ln">    if regla == "lista":</span>
+<span class="ln">        return servicio.precio</span>
+<span class="ln">    elif regla == "convenio":</span>
+<span class="ln">        return servicio.precio * Decimal("0.8")</span>
+<span class="ln">    elif regla == "jornada":</span>
+<span class="ln">        return Decimal("5.00") if servicio.codigo == "vacuna" else servicio.precio</span>
+<span class="ln">    raise ValueError(f"Regla desconocida: {regla!r}")</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Cada regla nueva es un <code>elif</code> más en una función que ya funciona, y cada cambio obliga a volver a probar todas las ramas. Si además el precio se calcula en la web, en la recepción y en el reporte de caja, la cadena de <code>if</code> se copia en los tres.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en el GPS del teléfono. Le pides ir a la clínica y te pregunta cómo: en auto, a pie o en transporte público. La pantalla, el mapa y la voz que te guía son los mismos; lo que cambia es la forma de calcular la ruta. Cambiar de «auto» a «a pie» no reinstala la aplicación: elige otra estrategia y la misma pantalla la usa.</p></div><div class="prose"><p>El patrón <b>estrategia</b> (<i>Strategy</i>) separa una familia de algoritmos intercambiables del código que los usa. Cada regla es una clase con el mismo método; el <b>contexto</b> (<i>context</i>), aquí el cotizador, guarda una y la llama sin saber cuál es:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">class ReglaDePrecio(Protocol):</span>
+<span class="ln">    nombre: str</span>
+<span class="ln">    def precio(self, servicio: Servicio) -&gt; Decimal: ...</span>
+<span class="ln"></span>
+<span class="ln">class DescuentoConvenio:</span>
+<span class="ln">    def __init__(self, porcentaje: int = 20) -&gt; None:</span>
+<span class="ln">        self.porcentaje = porcentaje</span>
+<span class="ln">        self.nombre = f"Convenio con empresas (-{porcentaje} %)"</span>
+<span class="ln"></span>
+<span class="ln">    def precio(self, servicio: Servicio) -&gt; Decimal:</span>
+<span class="ln">        return (servicio.precio * Decimal(100 - self.porcentaje) / 100).quantize(CENTAVO)</span>
+<span class="ln"></span>
+<span class="ln">class Cotizador:</span>
+<span class="ln">    def __init__(self, regla: ReglaDePrecio) -&gt; None:</span>
+<span class="ln">        self.regla = regla</span>
+<span class="ln"></span>
+<span class="ln">    def cotizar(self, servicio: Servicio) -&gt; str:</span>
+<span class="ln">        return f"{servicio.nombre}: {self.regla.precio(servicio):.2f} USD ({self.regla.nombre})"</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>ReglaDePrecio</code> es un <code>Protocol</code> de Python: no hace falta heredar de él, basta con tener un atributo <code>nombre</code> y un método <code>precio</code>. Es el <b>tipado estructural</b> (<i>structural typing</i>), el mismo que usa TypeScript, y es la forma más liviana de escribir «programa contra una interfaz». Con la regla de lista, una consulta general cuesta 25,00 USD; con el convenio, 20,00 USD; con la jornada, la vacunación baja de 10,00 a 5,00 USD y la consulta sigue en 25,00. El <code>Cotizador</code> es el mismo en los tres casos.</p></div><figure class="fig fig-esquema" id="06-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 560" style="min-width:760px" role="img" aria-label="Strategy. Arriba, el diagrama de clases: Cotizador guarda una ReglaDePrecio y solo conoce su método precio(servicio). Tres estrategias concretas: PrecioDeLista, DescuentoConvenio(20) y JornadaDeVacunacion; una cuarta, TarifaSocial, con borde punteado, se agrega sin tocar lo anterior. Abajo, la secuencia: la recepción le da al cotizador la regla del convenio, le pide cotizar la consulta, el cotizador llama precio(consulta) a la regla, la regla devuelve 20,00 y el cotizador arma el texto. A la derecha, los precios: consulta 25, 20 y 25; control 15, 12 y 15; vacunación 10, 8 y 5, con lista, convenio y jornada.">
+<defs><marker id="f06d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f06d1-h" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M1 1L11 6L1 11z" style="fill:var(--card);stroke:var(--muted);stroke-width:1.2"/></marker><marker id="f06d1-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f06d1-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f06d1-d" viewBox="0 0 14 10" refX="1" refY="5" markerWidth="12" markerHeight="9" orient="auto-start-reverse"><path d="M1 5L7 1L13 5L7 9z" class="fl-muted"/></marker></defs>
+<rect x="20" y="30" width="220" height="68" rx="6" class="c-tra"/>
+<text x="130.0" y="47" class="t t-s t-b t-mono k-tra" text-anchor="middle">Cotizador</text>
+<path d="M20 56H240" class="ln" style="stroke:var(--line)"/>
+<text x="28" y="72" class="t t-s t-mono">regla: ReglaDePrecio</text>
+<text x="28" y="88" class="t t-s t-mono">cotizar(servicio)</text>
+<path d="M240 70H356" class="ln" marker-end="url(#f06d1-a)" marker-start="url(#f06d1-d)"/>
+<text x="298" y="62" class="t t-s t-m" text-anchor="middle">guarda una</text>
+<rect x="360" y="20" width="260" height="82" rx="6" class="caja"/>
+<text x="490.0" y="37" class="t t-xs t-m" text-anchor="middle">«Protocol»</text>
+<text x="490.0" y="51" class="t t-s t-b t-mono" text-anchor="middle">ReglaDePrecio</text>
+<path d="M360 60H620" class="ln" style="stroke:var(--line)"/>
+<text x="368" y="76" class="t t-s t-mono">nombre</text>
+<text x="368" y="92" class="t t-s t-mono">precio(servicio) → Decimal</text>
+<rect x="135.0" y="170" width="170" height="34" rx="6" class="caja"/>
+<text x="220" y="192" class="t t-s t-b t-mono" text-anchor="middle">PrecioDeLista</text>
+<path d="M220 170V150" class="ln ln-d"/>
+<rect x="340.0" y="170" width="190" height="34" rx="6" class="c-apl"/>
+<text x="435" y="192" class="t t-s t-b t-mono k-apl" text-anchor="middle">DescuentoConvenio(20)</text>
+<path d="M435 170V150" class="ln ln-d"/>
+<rect x="565.0" y="170" width="170" height="34" rx="6" class="caja"/>
+<text x="650" y="192" class="t t-s t-b t-mono" text-anchor="middle">JornadaDeVacunacion</text>
+<path d="M650 170V150" class="ln ln-d"/>
+<path d="M220 150H650" class="ln ln-d"/>
+<path d="M490 150V114" class="ln ln-d" marker-end="url(#f06d1-h)"/>
+<rect x="760" y="170" width="130" height="34" rx="6" class="caja" style="stroke-dasharray:5 4;stroke-width:1.6"/>
+<text x="825" y="192" class="t t-s t-b t-mono" text-anchor="middle">TarifaSocial</text>
+<path d="M825 170V150H650" class="ln ln-d"/>
+<text x="825" y="222" class="t t-xs t-m" text-anchor="middle">nueva: nada más cambia</text>
+<path d="M20 250H880" class="ln ln-d"/>
+<rect x="30" y="266" width="130" height="30" rx="8" class="caja"/>
+<text x="95" y="286" class="t t-s" text-anchor="middle">recepción</text>
+<rect x="210" y="266" width="130" height="30" rx="8" class="c-tra"/>
+<text x="275" y="286" class="t t-s t-mono k-tra" text-anchor="middle">:Cotizador</text>
+<rect x="390" y="266" width="170" height="30" rx="8" class="c-apl"/>
+<text x="475" y="286" class="t t-s t-mono k-apl" text-anchor="middle">:DescuentoConvenio</text>
+<path d="M95 296V540" class="vida"/>
+<path d="M275 296V540" class="vida"/>
+<path d="M475 296V540" class="vida"/>
+<path d="M95 326L271 326" class="ln" marker-end="url(#f06d1-a)"/>
+<text x="104" y="320" class="t t-b">①</text>
+<text x="122" y="320" class="t t-s t-mono">regla = convenio</text>
+<path d="M95 370L271 370" class="ln" marker-end="url(#f06d1-a)"/>
+<text x="104" y="364" class="t t-b">②</text>
+<text x="122" y="364" class="t t-s t-mono">cotizar(consulta)</text>
+<path d="M275 414L471 414" class="ln" marker-end="url(#f06d1-a)"/>
+<text x="284" y="408" class="t t-b">③</text>
+<text x="302" y="408" class="t t-s t-mono">precio(consulta)</text>
+<path d="M475 452L279 452" class="ln ln-d" marker-end="url(#f06d1-a)"/>
+<text x="372" y="446" class="t t-b">④</text>
+<text x="390" y="446" class="t t-s t-mono">20.00</text>
+<path d="M275 500L99 500" class="ln ln-d" marker-end="url(#f06d1-a)"/>
+<text x="104" y="494" class="t t-b">⑤</text>
+<text x="122" y="494" class="t t-s t-mono">&quot;Consulta general: 20.00 USD&quot;</text>
+<rect x="590" y="280" width="300" height="170" rx="10" class="caja"/>
+<text x="604" y="306" class="t t-s t-b"></text>
+<text x="700" y="306" class="t t-s t-b">lista</text>
+<text x="755" y="306" class="t t-s t-b">convenio</text>
+<text x="825" y="306" class="t t-s t-b">jornada</text>
+<text x="604" y="342" class="t t-s">Consulta</text>
+<text x="700" y="342" class="t t-s">25</text>
+<text x="755" y="342" class="t t-s t-b" style="fill:var(--good)">20</text>
+<text x="825" y="342" class="t t-s">25</text>
+<text x="604" y="376" class="t t-s">Control</text>
+<text x="700" y="376" class="t t-s">15</text>
+<text x="755" y="376" class="t t-s t-b" style="fill:var(--good)">12</text>
+<text x="825" y="376" class="t t-s">15</text>
+<text x="604" y="410" class="t t-s">Vacunación</text>
+<text x="700" y="410" class="t t-s">10</text>
+<text x="755" y="410" class="t t-s t-b" style="fill:var(--good)">8</text>
+<text x="825" y="410" class="t t-s t-b" style="fill:var(--good)">5</text>
+<text x="740" y="440" class="t t-xs t-m" text-anchor="middle">precios en USD</text>
+</svg></div><figcaption><b>Strategy: el contexto no cambia, la regla sí.</b> Arriba, el diagrama de clases: <code>Cotizador</code> guarda una <code>ReglaDePrecio</code> (la flecha de composición) y solo conoce su método <code>precio(servicio)</code>. Debajo de la interfaz, tres estrategias concretas: <code>PrecioDeLista</code>, <code>DescuentoConvenio(20)</code> y <code>JornadaDeVacunacion</code>; una cuarta, <code>TarifaSocial</code>, con borde punteado, se agrega sin tocar nada de lo anterior. Abajo, la secuencia: ① la recepción le da al cotizador la regla del convenio; ② le pide <code>cotizar(consulta)</code>; ③ el cotizador llama <code>precio(consulta)</code> a la regla; ④ la regla devuelve 20,00; ⑤ el cotizador arma «Consulta general: 20.00 USD». A la derecha, la tabla de precios de los tres servicios con cada regla.</figcaption></figure><div class="prose"><p>Agregar la tarifa social es escribir una clase nueva, sin abrir el cotizador ni las otras reglas. Es el principio abierto/cerrado del <a href="04-codigo-limpio.html">capítulo 4</a> otra vez, y es también la razón por la que Strategy se lleva tan bien con las pruebas: cada regla se prueba sola, con tres servicios, y el cotizador se prueba una vez con cualquier regla.</p><p>En Python hay una versión todavía más corta: una estrategia puede ser <b>una función</b>. Si una regla no necesita guardar datos, <code>def mitad_de_precio(servicio): return servicio.precio / 2</code> ya cumple el papel, y quien la usa recibe un <code>Callable[[Servicio], Decimal]</code>. Así funcionan <code>sorted(citas, key=lambda c: c.inicio)</code> o <code>max(servicios, key=precio)</code>: el parámetro <code>key</code> es una estrategia de comparación. Las clases ganan cuando la estrategia tiene configuración (el porcentaje del convenio) o un nombre que mostrar.</p><p>¿Cuándo no vale la pena? Cuando hay dos casos que nunca van a crecer. Un <code>if</code> con dos ramas es más claro que una interfaz con dos clases. La señal para pasar a Strategy es la segunda vez que copias la cadena de <code>if</code>, o la tercera rama que agregas.</p></div><div class="lab" id="06-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Strategy en vivo: cambia la regla de precio de una cita sin tocar el código que la usa</h3></div><p class="hint">Elige la regla de precio y el servicio, y mira el precio, la clase de la estrategia y el código del cotizador, que no cambia. Después pulsa «Agregar la tarifa social» y compara qué hay que tocar con Strategy y qué hay que tocar en la versión con la cadena de if.</p><style>
+[id="06-lab-1"] .p61-fila{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+[id="06-lab-1"] .p61-rot{font:600 .74rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+[id="06-lab-1"] .p61-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:10px;align-items:start}
+[id="06-lab-1"] .p61-caja{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--card);min-width:0}
+[id="06-lab-1"] .p61-caja>b{display:flex;justify-content:space-between;gap:8px;font:600 .72rem var(--f-display);color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+[id="06-lab-1"] .p61-sello{font:700 .68rem var(--f-display);padding:2px 6px;border-radius:4px;background:var(--good-soft);color:var(--good);text-transform:none;letter-spacing:0}
+[id="06-lab-1"] .p61-sello.p61-cambio{background:var(--warm-soft);color:var(--warm)}
+[id="06-lab-1"] pre.p61-cod{margin:0;font:400 .76rem/1.5 var(--f-mono);background:var(--paper);border-radius:6px;padding:8px 0;overflow-x:auto;font-variant-ligatures:none}
+[id="06-lab-1"] pre.p61-cod span{display:block;padding:0 10px;white-space:pre}
+[id="06-lab-1"] pre.p61-cod span.p61-nueva{background:var(--good-soft);box-shadow:inset 3px 0 0 var(--good)}
+[id="06-lab-1"] pre.p61-cod span.p61-tocada{background:var(--warm-soft);box-shadow:inset 3px 0 0 var(--warm)}
+[id="06-lab-1"] .p61-precio{font:700 1.7rem var(--f-display);color:var(--accent)}
+[id="06-lab-1"] .p61-precio small{display:block;font:500 .82rem var(--f-body);color:var(--muted)}
+[id="06-lab-1"] table.p61-tbl{width:100%;border-collapse:collapse;font:400 .82rem var(--f-display)}
+[id="06-lab-1"] table.p61-tbl th,[id="06-lab-1"] table.p61-tbl td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right}
+[id="06-lab-1"] table.p61-tbl th:first-child,[id="06-lab-1"] table.p61-tbl td:first-child{text-align:left}
+[id="06-lab-1"] table.p61-tbl tr.p61-sel td{background:var(--accent-soft);font-weight:700}
+[id="06-lab-1"] table.p61-tbl td.p61-baja{color:var(--good);font-weight:700}
+[id="06-lab-1"] button:disabled{opacity:.45;cursor:default}
+</style>
+<p class="hint">Los precios de lista son los de <code>datos/clinica.json</code>; el convenio, la jornada y la tarifa social son reglas de ejemplo de este capítulo.</p>
+<div class="p61-fila">
+  <span class="p61-rot">Regla de precio</span>
+  <div class="btns" id="p61-regla" role="group" aria-label="Regla de precio"></div>
+</div>
+<div class="p61-fila">
+  <span class="p61-rot">Servicio</span>
+  <div class="btns" id="p61-serv" role="group" aria-label="Servicio">
+    <button type="button" data-v="consulta" aria-pressed="true">Consulta general</button>
+    <button type="button" data-v="control" aria-pressed="false">Control</button>
+    <button type="button" data-v="vacuna" aria-pressed="false">Vacunación</button>
+  </div>
+</div>
+<div class="btns"><button type="button" id="p61-nueva" class="primary">Agregar la tarifa social (−50 %)</button><button type="button" id="p61-quitar">Quitar la tarifa social</button></div>
+<div class="p61-cols">
+  <div class="p61-caja"><b>Lo que cobra el cotizador</b><div class="p61-precio" id="p61-precio"></div>
+    <table class="p61-tbl" id="p61-tbl" aria-label="Precios de los tres servicios con la regla elegida"></table></div>
+  <div class="p61-caja"><b><span>La estrategia que recibe</span></b><pre class="p61-cod" id="p61-estr"></pre></div>
+</div>
+<div class="p61-cols">
+  <div class="p61-caja"><b><span>Con Strategy: el cotizador</span><span class="p61-sello" id="p61-s1">sin cambios</span></b><pre class="p61-cod" id="p61-cot"></pre></div>
+  <div class="p61-caja"><b><span>Sin Strategy: la cadena de if</span><span class="p61-sello" id="p61-s2">sin cambios</span></b><pre class="p61-cod" id="p61-if"></pre></div>
+</div>
+<div class="readout texto" id="p61-out" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Agrega una regla de precio sin tocar el cotizador</h3></div><p>Vas a escribir una estrategia nueva y comprobar que el resto del código no cambia. Desde la carpeta <code>citas-ejemplo</code>, con el entorno virtual activado:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python -m cap06_patrones_de_comportamiento.demo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pytest cap06_patrones_de_comportamiento/test_comportamiento.py -k precio -vv</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Lee el bloque «Strategy» de la salida: los mismos dos servicios con tres reglas.</span></li><li><span>Abre <code>cap06_patrones_de_comportamiento/estrategias.py</code> y agrega, después de <code>JornadaDeVacunacion</code>, una clase <code>TarifaSocial</code> con <code>nombre = "Tarifa social"</code> y un método <code>precio</code> que devuelva <code>(servicio.precio / 2).quantize(CENTAVO)</code>.</span></li><li><span>En <code>cap06_patrones_de_comportamiento/demo.py</code>, importa <code>TarifaSocial</code> y agrégala a la tupla de reglas del bloque Strategy. Corre la demostración.</span></li><li><span>Corre <code>git diff</code> si el proyecto está en un repositorio, o compara a ojo: ¿cambió alguna línea de la clase <code>Cotizador</code>?</span></li></ol><p><b>Qué observar:</b> aparece una cuarta línea con la consulta general a 12.50 USD y la vacunación a 5.00 USD, y la clase <code>Cotizador</code> sigue intacta: la regla nueva entró como una clase nueva y una línea en la lista. Las pruebas de <code>-k precio</code> siguen pasando porque ninguna regla anterior se tocó. Para la misma regla en <code>precio_con_if</code>, habría que agregar un <code>elif</code> dentro de una función que ya estaba probada. Deshaz los cambios al terminar.</p></div></section>
+<section><h2>Observer</h2><div class="prose"><p>Cuando un paciente reserva una cita, varias cosas tienen que pasar: sale un SMS de confirmación, el tablero de la recepción suma una cita al consultorio, y Elena Vidal pidió que quede una entrada para las estadísticas. Cuando alguien cancela, además, Joaquín quiere ofrecer el hueco a la <b>lista de espera</b>, otra regla nueva de este capítulo: los pacientes que no encontraron hora y pidieron que les avisen. Si la agenda llamara a cada uno de esos módulos, tendría que conocerlos a todos, y cada módulo nuevo obligaría a cambiarla.</p></div><div class="analogia"><b>Imagínalo así</b><p>Es como suscribirse a las noticias de una biblioteca. La biblioteca no sabe qué hace cada lector con el aviso de que llegó un libro: uno corre a buscarlo, otro lo anota para después, otro avisa a un amigo. Solo mantiene la lista de suscritos y, cuando llega algo, avisa a todos. Quien se cansa, se borra de la lista, y la biblioteca no cambia nada.</p></div><div class="prose"><p>El patrón <b>observador</b> (<i>Observer</i>) define una relación de uno a muchos: cuando un objeto, el <b>sujeto</b> (<i>subject</i>), cambia, avisa a todos los <b>observadores</b> (<i>observers</i>) que se suscribieron, sin saber qué hará cada uno. Es el mismo patrón que <a href="https://aaramirez.github.io/aplicaciones-web/05-manipular-el-dom.html" target="_blank" rel="noopener">Aplicaciones web, cap. 5 «Técnicas de manipulación del DOM»</a> muestra en el DOM, donde cada elemento es un sujeto y <code>addEventListener</code> agrega un observador; aquí está en su forma general.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">class AgendaObservable:</span>
+<span class="ln">    def __init__(self) -&gt; None:</span>
+<span class="ln">        self.citas = []</span>
+<span class="ln">        self._observadores = []</span>
+<span class="ln"></span>
+<span class="ln">    def suscribir(self, observador) -&gt; None:</span>
+<span class="ln">        self._observadores.append(observador)</span>
+<span class="ln"></span>
+<span class="ln">    def reservar(self, cita: Cita) -&gt; None:</span>
+<span class="ln">        self.citas.append(cita)</span>
+<span class="ln">        self._avisar("reservada", cita)</span>
+<span class="ln"></span>
+<span class="ln">    def cancelar(self, cita: Cita) -&gt; None:</span>
+<span class="ln">        self.citas.remove(cita)</span>
+<span class="ln">        self._avisar("cancelada", cita)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">class ListaDeEspera:</span>
+<span class="ln">    def actualizar(self, evento: str, cita: Cita) -&gt; None:</span>
+<span class="ln">        if evento == "cancelada" and self.esperando:</span>
+<span class="ln">            paciente = self.esperando.popleft()</span>
+<span class="ln">            self.ofertas.append(f"{paciente}: se liberó {cita.inicio:%d/%m %H:%M} en {cita.consultorio}")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 22 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La agenda solo conoce un método, <code>actualizar(evento, cita)</code>. El recordatorio por SMS, el tablero de la recepción y la lista de espera lo implementan cada uno a su modo. Para agregar las estadísticas de Elena no se toca la agenda: se escribe un observador y se suscribe. En Python, un observador también puede ser una función: el código del proyecto acepta <code>agenda.suscribir(lambda evento, cita: print(evento))</code>.</p></div><figure class="fig fig-flujo" id="06-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 560" style="min-width:760px" role="img" aria-label="Observer. Arriba, el diagrama de clases: AgendaObservable con suscribir, desuscribir y la lista de observadores; la interfaz Observador con actualizar(evento, cita); tres implementaciones: RecordatorioSMS, TableroRecepcion y ListaDeEspera. Abajo, la secuencia de una cancelación: la recepción llama cancelar(cita), la agenda quita la cita y llama actualizar con cancelada a cada observador en el orden en que se suscribieron: el SMS avisa al paciente, el tablero resta uno al Consultorio 2 y la lista de espera ofrece el hueco de las 09:00 a P-0107. La agenda no sabe cuántos observadores hay ni qué hacen.">
+<defs><marker id="f06d2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f06d2-h" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M1 1L11 6L1 11z" style="fill:var(--card);stroke:var(--muted);stroke-width:1.2"/></marker><marker id="f06d2-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f06d2-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f06d2-d" viewBox="0 0 14 10" refX="1" refY="5" markerWidth="12" markerHeight="9" orient="auto-start-reverse"><path d="M1 5L7 1L13 5L7 9z" class="fl-muted"/></marker></defs>
+<rect x="20" y="20" width="240" height="100" rx="6" class="c-tra"/>
+<text x="140.0" y="37" class="t t-s t-b t-mono k-tra" text-anchor="middle">AgendaObservable</text>
+<path d="M20 46H260" class="ln" style="stroke:var(--line)"/>
+<text x="28" y="62" class="t t-s t-mono">observadores: list</text>
+<text x="28" y="78" class="t t-s t-mono">suscribir(obs)</text>
+<text x="28" y="94" class="t t-s t-mono">desuscribir(obs)</text>
+<text x="28" y="110" class="t t-s t-mono">reservar(cita) / cancelar(cita)</text>
+<path d="M260 60H396" class="ln" marker-end="url(#f06d2-a)" marker-start="url(#f06d2-d)"/>
+<text x="328" y="52" class="t t-s t-m" text-anchor="middle">avisa a 0..n</text>
+<rect x="400" y="20" width="260" height="66" rx="6" class="caja"/>
+<text x="530.0" y="37" class="t t-xs t-m" text-anchor="middle">«Protocol»</text>
+<text x="530.0" y="51" class="t t-s t-b t-mono" text-anchor="middle">Observador</text>
+<path d="M400 60H660" class="ln" style="stroke:var(--line)"/>
+<text x="408" y="76" class="t t-s t-mono">actualizar(evento, cita)</text>
+<rect x="315" y="150" width="170" height="32" rx="6" class="c-apl"/>
+<text x="400" y="171" class="t t-s t-b t-mono k-apl" text-anchor="middle">RecordatorioSMS</text>
+<path d="M400 150V132" class="ln ln-d"/>
+<rect x="505" y="150" width="170" height="32" rx="6" class="c-apl"/>
+<text x="590" y="171" class="t t-s t-b t-mono k-apl" text-anchor="middle">TableroRecepcion</text>
+<path d="M590 150V132" class="ln ln-d"/>
+<rect x="695" y="150" width="170" height="32" rx="6" class="c-apl"/>
+<text x="780" y="171" class="t t-s t-b t-mono k-apl" text-anchor="middle">ListaDeEspera</text>
+<path d="M780 150V132" class="ln ln-d"/>
+<path d="M400 132H780" class="ln ln-d"/>
+<path d="M530 132V96" class="ln ln-d" marker-end="url(#f06d2-h)"/>
+<text x="20" y="142" class="t t-xs t-m">en Python, una función con (evento, cita)</text>
+<text x="20" y="156" class="t t-xs t-m">también puede suscribirse</text>
+<path d="M20 210H880" class="ln ln-d"/>
+<rect x="15" y="224" width="160" height="30" rx="8" class="caja"/>
+<text x="95" y="244" class="t t-s" text-anchor="middle">recepción</text>
+<path d="M95 254V548" class="vida"/>
+<rect x="190" y="224" width="160" height="30" rx="8" class="c-tra"/>
+<text x="270" y="244" class="t t-s t-mono" text-anchor="middle">:Agenda</text>
+<path d="M270 254V548" class="vida"/>
+<rect x="365" y="224" width="160" height="30" rx="8" class="c-apl"/>
+<text x="445" y="244" class="t t-s t-mono" text-anchor="middle">:RecordatorioSMS</text>
+<path d="M445 254V548" class="vida"/>
+<rect x="538" y="224" width="160" height="30" rx="8" class="c-apl"/>
+<text x="618" y="244" class="t t-s t-mono" text-anchor="middle">:TableroRecepcion</text>
+<path d="M618 254V548" class="vida"/>
+<rect x="720" y="224" width="160" height="30" rx="8" class="c-apl"/>
+<text x="800" y="244" class="t t-s t-mono" text-anchor="middle">:ListaDeEspera</text>
+<path d="M800 254V548" class="vida"/>
+<path d="M95 284L266 284" class="ln" marker-end="url(#f06d2-a)"/>
+<text x="110" y="278" class="t t-b">①</text>
+<text x="128" y="278" class="t t-s t-mono">cancelar(cita)</text>
+<path d="M270 302H310V322H274" class="ln" marker-end="url(#f06d2-a)"/>
+<text x="318" y="318" class="t t-b">②</text>
+<text x="336" y="318" class="t t-s">quita la cita de la lista</text>
+<path d="M270 362L441 362" class="ln" marker-end="url(#f06d2-a)"/>
+<text x="280" y="356" class="t t-b">③</text>
+<text x="298" y="356" class="t t-s t-mono">actualizar(&quot;cancelada&quot;, cita)</text>
+<rect x="355" y="368" width="180" height="24" rx="6" class="caja"/>
+<text x="445" y="384" class="t t-s" text-anchor="middle">SMS: &quot;tu cita fue cancelada&quot;</text>
+<path d="M270 418L614 418" class="ln" marker-end="url(#f06d2-a)"/>
+<text x="280" y="412" class="t t-b">④</text>
+<text x="298" y="412" class="t t-s t-mono">actualizar(&quot;cancelada&quot;, cita)</text>
+<rect x="528" y="424" width="180" height="24" rx="6" class="caja"/>
+<text x="618" y="440" class="t t-s" text-anchor="middle">Consultorio 2: −1</text>
+<path d="M270 474L796 474" class="ln" marker-end="url(#f06d2-a)"/>
+<text x="280" y="468" class="t t-b">⑤</text>
+<text x="298" y="468" class="t t-s t-mono">actualizar(&quot;cancelada&quot;, cita)</text>
+<rect x="695" y="480" width="195" height="24" rx="6" class="caja"/>
+<text x="793" y="496" class="t t-s" text-anchor="middle">P-0107: se liberó 07/12 09:00</text>
+</svg></div><figcaption><b>Observer: la agenda avisa, cada observador decide.</b> Arriba, el diagrama de clases: <code>AgendaObservable</code> con <code>suscribir()</code>, <code>desuscribir()</code> y la lista de observadores; la interfaz <code>Observador</code> con <code>actualizar(evento, cita)</code>; tres implementaciones: <code>RecordatorioSMS</code>, <code>TableroRecepcion</code> y <code>ListaDeEspera</code>. Abajo, la secuencia de una cancelación, con el tiempo hacia abajo: ① la recepción llama <code>cancelar(cita)</code> a la agenda; ② la agenda quita la cita; ③, ④ y ⑤ llama <code>actualizar("cancelada", cita)</code> a cada observador, en el orden en que se suscribieron. El SMS avisa al paciente, el tablero resta uno al Consultorio 2 y la lista de espera ofrece el hueco de las 09:00 a P-0107. La agenda no sabe cuántos observadores hay ni qué hace cada uno.</figcaption></figure><div class="prose"><p>El patrón tiene costos que conviene conocer antes de usarlo en todas partes:</p><ul><li><b>El flujo se vuelve difícil de seguir.</b> Leyendo <code>cancelar</code> no se ve que sale un SMS; hay que buscar quién se suscribió. En un sistema grande, un evento puede disparar una cadena de avisos que nadie dibujó.</li><li><b>El orden importa y casi nunca está escrito.</b> Si la lista de espera ofrece el hueco antes de que el tablero lo marque libre, la recepción puede ver datos viejos por un instante.</li><li><b>Un observador que falla puede cortar a los demás.</b> En la versión simple, una excepción en el primero impide que se avise al segundo; los sistemas de verdad atrapan el error de cada observador por separado.</li><li><b>Los observadores olvidados.</b> Un objeto suscrito que nunca se desuscribe sigue recibiendo avisos y no se libera de la memoria: el problema del <b>oyente caducado</b> (<i>lapsed listener</i>).</li></ul><p>Observer está en todas partes con otros nombres. Las <b>señales</b> (<i>signals</i>) de Django avisan cuando se guarda un modelo; los <b>eventos</b> de los navegadores, de Node y de las interfaces de escritorio son observadores; y cuando el sujeto y los observadores viven en máquinas distintas y se comunican por una cola de mensajes, el patrón se llama <b>publicar y suscribir</b> (<i>publish/subscribe</i>), que se estudia con las colas y los patrones de integración en <a href="https://aaramirez.github.io/backend/temario.html" target="_blank" rel="noopener">Backend y APIs</a>. La programación reactiva (los observables de RxJS en Angular) y las señales de los frameworks de interfaz son Observer con superpoderes, como cuenta <a href="https://aaramirez.github.io/aplicaciones-web/15-arbol-de-patrones.html" target="_blank" rel="noopener">Aplicaciones web, cap. 15</a>.</p></div></section>
+<section><h2>Command</h2><div class="prose"><p>En la recepción de Clínica Ejemplo, la persona que atiende el teléfono mueve citas todo el día: reserva una, la cambia de hora, cancela otra. A veces se equivoca de paciente o de hora, y pide lo que pide cualquiera que usa un editor de texto: un botón de deshacer.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en la comanda de un restaurante. El mesero no cocina: escribe el pedido en un papel y lo deja en la cocina. Como el pedido es un papel, se puede poner en fila, se puede anular («la mesa 4 ya no quiere el postre») y al final del día se puede contar cuántos platos salieron. La acción se volvió una cosa que se guarda.</p></div><div class="prose"><p>El patrón <b>comando</b> (<i>Command</i>) convierte una petición en un objeto. Cada comando sabe ejecutarse y, si se diseña para eso, deshacerse. Un <b>invocador</b> (<i>invoker</i>), aquí la recepción, ejecuta los comandos sin saber qué hacen y los guarda en un historial; el <b>receptor</b> (<i>receiver</i>), la agenda, es quien sabe agregar y quitar citas.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">class MoverCita:</span>
+<span class="ln">    def __init__(self, agenda, cita, nuevo_inicio) -&gt; None:</span>
+<span class="ln">        self.agenda, self.original = agenda, cita</span>
+<span class="ln">        self.movida = replace(cita, inicio=nuevo_inicio)</span>
+<span class="ln"></span>
+<span class="ln">    def ejecutar(self) -&gt; None:</span>
+<span class="ln">        self.agenda.quitar(self.original)</span>
+<span class="ln">        self.agenda.agregar(self.movida)</span>
+<span class="ln"></span>
+<span class="ln">    def deshacer(self) -&gt; None:</span>
+<span class="ln">        self.agenda.quitar(self.movida)</span>
+<span class="ln">        self.agenda.agregar(self.original)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">class Recepcion:</span>
+<span class="ln">    def hacer(self, comando) -&gt; None:</span>
+<span class="ln">        comando.ejecutar()</span>
+<span class="ln">        self.hechos.append(comando)</span>
+<span class="ln">        self.deshechos.clear()          # una acción nueva borra lo que se podía rehacer</span>
+<span class="ln"></span>
+<span class="ln">    def deshacer(self) -&gt; None:</span>
+<span class="ln">        comando = self.hechos.pop()</span>
+<span class="ln">        comando.deshacer()</span>
+<span class="ln">        self.deshechos.append(comando)</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 24 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Con dos pilas, <code>hechos</code> y <code>deshechos</code>, la recepción deshace y rehace cualquier cantidad de pasos. La línea <code>self.deshechos.clear()</code> es la regla que usan todos los editores: si deshaces dos pasos y haces algo nuevo, lo que habías deshecho ya no se puede rehacer, porque la historia tomó otro camino.</p></div><figure class="fig fig-esquema" id="06-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 450" style="min-width:760px" role="img" aria-label="Command. Arriba, el diagrama de clases: Recepcion, el invocador, guarda una lista de Comando; la interfaz Comando tiene ejecutar y deshacer; tres comandos concretos, ReservarCita, MoverCita y CancelarCita, guardan una referencia a AgendaSimple, el receptor, la única que sabe agregar y quitar. Abajo, las dos pilas en cuatro momentos: después de cuatro acciones, hechos tiene cuatro comandos; dos deshacer pasan dos a deshechos; un rehacer devuelve uno; y una acción nueva vacía deshechos.">
+<defs><marker id="f06d3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f06d3-h" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M1 1L11 6L1 11z" style="fill:var(--card);stroke:var(--muted);stroke-width:1.2"/></marker><marker id="f06d3-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f06d3-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f06d3-d" viewBox="0 0 14 10" refX="1" refY="5" markerWidth="12" markerHeight="9" orient="auto-start-reverse"><path d="M1 5L7 1L13 5L7 9z" class="fl-muted"/></marker></defs>
+<rect x="20" y="20" width="200" height="98" rx="6" class="c-tra"/>
+<text x="120.0" y="37" class="t t-xs t-m" text-anchor="middle">«invocador»</text>
+<text x="120.0" y="51" class="t t-s t-b t-mono k-tra" text-anchor="middle">Recepcion</text>
+<path d="M20 60H220" class="ln" style="stroke:var(--line)"/>
+<text x="28" y="76" class="t t-s t-mono">hechos, deshechos</text>
+<text x="28" y="92" class="t t-s t-mono">hacer(cmd)</text>
+<text x="28" y="108" class="t t-s t-mono">deshacer() / rehacer()</text>
+<path d="M220 70H306" class="ln" marker-end="url(#f06d3-a)" marker-start="url(#f06d3-d)"/>
+<rect x="310" y="20" width="210" height="82" rx="6" class="caja"/>
+<text x="415.0" y="37" class="t t-xs t-m" text-anchor="middle">«Protocol»</text>
+<text x="415.0" y="51" class="t t-s t-b t-mono" text-anchor="middle">Comando</text>
+<path d="M310 60H520" class="ln" style="stroke:var(--line)"/>
+<text x="318" y="76" class="t t-s t-mono">ejecutar()</text>
+<text x="318" y="92" class="t t-s t-mono">deshacer()</text>
+<rect x="265" y="160" width="130" height="30" rx="6" class="c-apl"/>
+<text x="330" y="180" class="t t-s t-b t-mono k-apl" text-anchor="middle">ReservarCita</text>
+<rect x="415" y="160" width="130" height="30" rx="6" class="c-apl"/>
+<text x="480" y="180" class="t t-s t-b t-mono k-apl" text-anchor="middle">MoverCita</text>
+<rect x="565" y="160" width="130" height="30" rx="6" class="c-apl"/>
+<text x="630" y="180" class="t t-s t-b t-mono k-apl" text-anchor="middle">CancelarCita</text>
+<path d="M330 160V140H630V160" class="ln ln-d"/>
+<path d="M480 160V140" class="ln ln-d"/>
+<path d="M415 140V110" class="ln ln-d" marker-end="url(#f06d3-h)"/>
+<rect x="700" y="30" width="180" height="82" rx="6" class="d-sis"/>
+<text x="790.0" y="47" class="t t-xs t-m" text-anchor="middle">«receptor»</text>
+<text x="790.0" y="61" class="t t-s t-b t-mono k-sis" text-anchor="middle">AgendaSimple</text>
+<path d="M700 70H880" class="ln" style="stroke:var(--line)"/>
+<text x="708" y="86" class="t t-s t-mono">agregar(cita)</text>
+<text x="708" y="102" class="t t-s t-mono">quitar(cita)</text>
+<path d="M695 175H780V116" class="ln" marker-end="url(#f06d3-a)"/>
+<text x="790" y="150" class="t t-s t-m">lo usan</text>
+<path d="M20 216H880" class="ln ln-d"/>
+<text x="20" y="244" class="t t-s t-b">1. cuatro acciones</text>
+<text x="20" y="266" class="t t-xs t-m">hechos</text>
+<text x="126" y="266" class="t t-xs t-m">deshechos</text>
+<rect x="20" y="400" width="100" height="30" rx="5" class="c-tra"/>
+<text x="70" y="419" class="t t-xs k-tra" text-anchor="middle">reservar 10:00</text>
+<rect x="20" y="364" width="100" height="30" rx="5" class="c-tra"/>
+<text x="70" y="383" class="t t-xs k-tra" text-anchor="middle">reservar 15:00</text>
+<rect x="20" y="328" width="100" height="30" rx="5" class="c-tra"/>
+<text x="70" y="347" class="t t-xs k-tra" text-anchor="middle">mover 10→11</text>
+<rect x="20" y="292" width="100" height="30" rx="5" class="c-tra"/>
+<text x="70" y="311" class="t t-xs k-tra" text-anchor="middle">cancelar 15:00</text>
+<path d="M20 434H120M126 434H226" class="ln" style="stroke:var(--line)"/>
+<text x="240" y="244" class="t t-s t-b">2. deshacer × 2</text>
+<text x="240" y="266" class="t t-xs t-m">hechos</text>
+<text x="346" y="266" class="t t-xs t-m">deshechos</text>
+<rect x="240" y="400" width="100" height="30" rx="5" class="c-tra"/>
+<text x="290" y="419" class="t t-xs k-tra" text-anchor="middle">reservar 10:00</text>
+<rect x="240" y="364" width="100" height="30" rx="5" class="c-tra"/>
+<text x="290" y="383" class="t t-xs k-tra" text-anchor="middle">reservar 15:00</text>
+<rect x="346" y="400" width="100" height="30" rx="5" class="caja" style="stroke-dasharray:4 3"/>
+<text x="396" y="419" class="t t-xs" text-anchor="middle">cancelar 15:00</text>
+<rect x="346" y="364" width="100" height="30" rx="5" class="caja" style="stroke-dasharray:4 3"/>
+<text x="396" y="383" class="t t-xs" text-anchor="middle">mover 10→11</text>
+<path d="M240 434H340M346 434H446" class="ln" style="stroke:var(--line)"/>
+<text x="460" y="244" class="t t-s t-b">3. rehacer</text>
+<text x="460" y="266" class="t t-xs t-m">hechos</text>
+<text x="566" y="266" class="t t-xs t-m">deshechos</text>
+<rect x="460" y="400" width="100" height="30" rx="5" class="c-tra"/>
+<text x="510" y="419" class="t t-xs k-tra" text-anchor="middle">reservar 10:00</text>
+<rect x="460" y="364" width="100" height="30" rx="5" class="c-tra"/>
+<text x="510" y="383" class="t t-xs k-tra" text-anchor="middle">reservar 15:00</text>
+<rect x="460" y="328" width="100" height="30" rx="5" class="c-tra"/>
+<text x="510" y="347" class="t t-xs k-tra" text-anchor="middle">mover 10→11</text>
+<rect x="566" y="400" width="100" height="30" rx="5" class="caja" style="stroke-dasharray:4 3"/>
+<text x="616" y="419" class="t t-xs" text-anchor="middle">cancelar 15:00</text>
+<path d="M460 434H560M566 434H666" class="ln" style="stroke:var(--line)"/>
+<text x="680" y="244" class="t t-s t-b">4. acción nueva</text>
+<text x="680" y="266" class="t t-xs t-m">hechos</text>
+<text x="786" y="266" class="t t-xs t-m">deshechos</text>
+<rect x="680" y="400" width="100" height="30" rx="5" class="c-tra"/>
+<text x="730" y="419" class="t t-xs k-tra" text-anchor="middle">reservar 10:00</text>
+<rect x="680" y="364" width="100" height="30" rx="5" class="c-tra"/>
+<text x="730" y="383" class="t t-xs k-tra" text-anchor="middle">reservar 15:00</text>
+<rect x="680" y="328" width="100" height="30" rx="5" class="c-tra"/>
+<text x="730" y="347" class="t t-xs k-tra" text-anchor="middle">mover 10→11</text>
+<rect x="680" y="292" width="100" height="30" rx="5" class="c-apl"/>
+<text x="730" y="311" class="t t-xs k-apl" text-anchor="middle">reservar 16:00</text>
+<text x="836" y="380" class="t t-xs" text-anchor="middle" style="fill:var(--warm)">vacía: la historia</text>
+<text x="836" y="394" class="t t-xs" text-anchor="middle" style="fill:var(--warm)">cambió de camino</text>
+<path d="M680 434H780" class="ln" style="stroke:var(--line)"/>
+</svg></div><figcaption><b>Command: cada acción es un objeto, y el historial es una pila.</b> Arriba, el diagrama de clases: <code>Recepcion</code> (el invocador) guarda una lista de <code>Comando</code>; la interfaz <code>Comando</code> tiene <code>ejecutar()</code> y <code>deshacer()</code>; tres comandos concretos, <code>ReservarCita</code>, <code>MoverCita</code> y <code>CancelarCita</code>, guardan una referencia a <code>AgendaSimple</code> (el receptor), que es la única que sabe <code>agregar()</code> y <code>quitar()</code>. Abajo, las dos pilas en cuatro momentos: después de reservar dos citas, mover una y cancelar otra, <code>hechos</code> tiene cuatro comandos; dos «deshacer» pasan los dos de arriba a <code>deshechos</code>; un «rehacer» devuelve uno; y una acción nueva vacía <code>deshechos</code>.</figcaption></figure><div class="prose"><p>Además de deshacer, convertir acciones en objetos permite:</p><ul><li><b>Una bitácora.</b> La recepción guarda la descripción de cada comando: «mover 10:00 → 11:00 (P-0042)». Es la auditoría de lo que pasó, gratis.</li><li><b>Colas y tareas diferidas.</b> Un comando se puede guardar, enviar a otro proceso o ejecutar más tarde. Las colas de tareas en segundo plano, como Celery en Python, reciben exactamente eso: una acción con sus datos, para ejecutarla después.</li><li><b>Macros.</b> Una lista de comandos es un comando: «reprogramar la mañana del doctor» puede ser veinte <code>MoverCita</code> que se deshacen juntos.</li></ul><p>La separación entre invocador y receptor también aparece en las interfaces: el botón «Cancelar cita» de la pantalla y el atajo de teclado ejecutan el mismo comando, y ninguno de los dos sabe cómo se cancela. En la arquitectura de un backend, la idea de separar las órdenes que cambian datos de las consultas que solo leen se llama CQRS y está en <a href="https://aaramirez.github.io/backend/temario.html" target="_blank" rel="noopener">Backend y APIs</a>.</p></div></section>
+<section><h2>La galería: el resto de los 23, uno por tarjeta</h2><div class="prose"><p>Con Factory Method, Abstract Factory, Builder, Adapter, Decorator y Facade del capítulo 5, el Singleton como advertencia y Strategy, Observer y Command aquí, quedan 13 de los 23. No se usan menos por estar en la galería: algunos, como Iterator o Template Method, están tan metidos en los lenguajes modernos que ya no se les ve. Cada tarjeta responde tres preguntas: qué problema resuelve, cómo se vería en la reserva de citas y dónde lo encuentras hoy.</p><p><b>Creacional</b></p><ul><li><b>Prototype</b> (prototipo): crear objetos copiando uno existente en lugar de armarlo desde cero. En la clínica, el control de la semana siguiente es una copia de la cita de hoy con otra fecha: <code>dataclasses.replace(cita, inicio=...)</code>. En Python, <code>copy.copy</code> y <code>copy.deepcopy</code> lo resuelven.</li></ul><p><b>Estructurales</b></p><ul><li><b>Bridge</b> (puente): separar una abstracción de su implementación para que cada una crezca por su lado. Los tipos de aviso (recordatorio, cancelación, lista de espera) y los canales (SMS, correo) son dos jerarquías unidas por una referencia, en lugar de una clase por cada combinación. Los controladores de bases de datos de Java (JDBC) son el ejemplo clásico.</li><li><b>Composite</b> (compuesto): tratar igual a un objeto suelto y a un grupo de objetos. Un paquete «chequeo anual» con consulta, control y vacuna calcula su duración y su precio con los mismos métodos que un servicio suelto. El árbol del DOM y las carpetas de un disco son composites.</li><li><b>Flyweight</b> (peso ligero): compartir las partes que no cambian entre muchos objetos. Miles de citas apuntan a los mismos tres objetos <code>Servicio</code> en lugar de copiar el nombre, la duración y el precio en cada una. CPython guarda una sola copia de los enteros chicos, del −5 al 256.</li><li><b>Proxy</b> (sustituto): un objeto que se pone en el lugar de otro para controlar el acceso. Un proxy de la historia clínica la carga de la base de datos solo cuando alguien la pide, o revisa que quien la pide tenga permiso. La <b>carga diferida</b> (<i>lazy loading</i>) de los ORM funciona así.</li></ul><p><b>De comportamiento</b></p><ul><li><b>Chain of Responsibility</b> (cadena de responsabilidad): pasar una petición por una cadena de objetos hasta que uno la atiende o la rechaza. Los validadores de una reserva (horario, anticipación, una por día) en fila, y el primero que objeta corta la cadena. El <i>middleware</i> de los servidores web es una cadena.</li><li><b>Interpreter</b> (intérprete): representar una gramática pequeña con clases y evaluar frases escritas en ella. Reglas de precio escritas como texto («vacuna y jornada → 5») que el sistema evalúa. Las expresiones regulares y los motores de reglas de negocio usan la idea.</li><li><b>Iterator</b> (iterador): recorrer una colección sin conocer cómo está guardada. Un generador que entrega los huecos libres de un día, de a uno, solo cuando se le pide. En Python es el lenguaje mismo: cada <code>for</code> usa <code>__iter__</code> y cada función con <code>yield</code> es un iterador.</li><li><b>Mediator</b> (mediador): que varios objetos se coordinen a través de uno central en vez de hablarse entre sí. En el formulario de reserva, elegir el servicio cambia las horas disponibles y el precio; el formulario coordina las tres piezas y ninguna conoce a las otras. La torre de control de un aeropuerto es la imagen de siempre.</li><li><b>Memento</b> (recuerdo): guardar el estado de un objeto para restaurarlo después, sin exponer cómo está hecho por dentro. Guardar el borrador del formulario de reserva para volver atrás. Es la otra forma de deshacer, por fotos del estado en lugar de comandos.</li><li><b>State</b> (estado): un objeto que cambia de comportamiento cuando cambia su estado, con una clase por estado. Una cita reservada se puede confirmar o cancelar; una atendida, ninguna de las dos. Las máquinas de estado de los flujos de trabajo y de los protocolos de red se escriben así.</li><li><b>Template Method</b> (método plantilla): el esqueleto de un algoritmo en una clase base, con pasos que las subclases cambian. El reporte del día tiene siempre título, filas ordenadas y total; el de recepción y el de caja cambian solo cómo se escribe cada fila. <code>unittest.TestCase</code>, con <code>setUp</code> y <code>tearDown</code>, es un método plantilla.</li><li><b>Visitor</b> (visitante): agregar operaciones nuevas a una estructura de objetos sin cambiar sus clases. Recorrer la agenda (citas, bloqueos de consultorio, feriados) una vez para facturar y otra para exportar a un calendario. <code>ast.NodeVisitor</code> de Python recorre el árbol de un programa exactamente así.</li></ul></div><figure class="fig fig-esquema" id="06-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 440" style="min-width:760px" role="img" aria-label="State: el ciclo de vida de una cita. Cuatro estados: Reservada, Confirmada, Atendida y Cancelada. De Reservada a Confirmada con confirmar; de Confirmada a Atendida con atender; de Reservada y de Confirmada a Cancelada con cancelar. Atendida y Cancelada son finales. Abajo, el diagrama de clases: la clase base EstadoCita con confirmar, atender y cancelar, que por omisión lanzan no se puede; cada estado concreto sobrescribe solo las acciones que permite y devuelve el estado siguiente.">
+<defs><marker id="f06d4-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f06d4-h" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M1 1L11 6L1 11z" style="fill:var(--card);stroke:var(--muted);stroke-width:1.2"/></marker><marker id="f06d4-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f06d4-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f06d4-d" viewBox="0 0 14 10" refX="1" refY="5" markerWidth="12" markerHeight="9" orient="auto-start-reverse"><path d="M1 5L7 1L13 5L7 9z" class="fl-muted"/></marker></defs>
+<rect x="40" y="60" width="180" height="50" rx="12" class="c-tra"/>
+<text x="130" y="90" class="t t-b k-tra" text-anchor="middle">Reservada</text>
+<rect x="340" y="60" width="180" height="50" rx="12" class="c-tra"/>
+<text x="430" y="90" class="t t-b k-tra" text-anchor="middle">Confirmada</text>
+<rect x="660" y="60" width="180" height="50" rx="12" class="caja" style="stroke-width:2"/>
+<rect x="664" y="64" width="172" height="42" rx="9" class="caja"/>
+<text x="750" y="90" class="t t-b" text-anchor="middle">Atendida</text>
+<rect x="340" y="190" width="180" height="50" rx="12" class="caja" style="stroke-width:2"/>
+<rect x="344" y="194" width="172" height="42" rx="9" class="caja"/>
+<text x="430" y="220" class="t t-b" text-anchor="middle">Cancelada</text>
+<path d="M220 85L336 85" class="ln" marker-end="url(#f06d4-a)" style="stroke-width:2"/>
+<text x="278" y="77" class="t t-s t-mono" text-anchor="middle">confirmar()</text>
+<path d="M520 85L656 85" class="ln" marker-end="url(#f06d4-a)" style="stroke-width:2"/>
+<text x="588" y="77" class="t t-s t-mono" text-anchor="middle">atender()</text>
+<path d="M130 110C130 180 250 215 336 215" class="ln" marker-end="url(#f06d4-a)" style="stroke-width:2"/>
+<text x="40" y="172" class="t t-s t-mono">cancelar()</text>
+<path d="M430 110L430 186" class="ln" marker-end="url(#f06d4-a)" style="stroke-width:2"/>
+<text x="440" y="152" class="t t-s t-mono">cancelar()</text>
+<path d="M750 110C750 170 720 200 700 210" class="ln ln-d" style="stroke:var(--warm)"/>
+<text x="690" y="214" class="t t-b" text-anchor="middle" style="fill:var(--warm)">✖</text>
+<text x="710" y="240" class="t t-s" style="fill:var(--warm)">atendida: no se cancela</text>
+<text x="40" y="30" class="t t-xs t-m">doble borde = estado final</text>
+<path d="M20 268H880" class="ln ln-d"/>
+<rect x="330" y="280" width="240" height="84" rx="6" class="c-tra"/>
+<text x="450.0" y="297" class="t t-s t-b t-mono k-tra" text-anchor="middle">EstadoCita</text>
+<path d="M330 306H570" class="ln" style="stroke:var(--line)"/>
+<text x="338" y="322" class="t t-s t-mono">confirmar() → error</text>
+<text x="338" y="338" class="t t-s t-mono">atender()   → error</text>
+<text x="338" y="354" class="t t-s t-mono">cancelar()  → error</text>
+<rect x="15" y="396" width="190" height="38" rx="6" class="caja"/>
+<text x="110" y="412" class="t t-s t-b t-mono" text-anchor="middle">Reservada</text>
+<text x="110" y="427" class="t t-xs t-m" text-anchor="middle">sobrescribe: confirmar, cancelar</text>
+<rect x="245" y="396" width="190" height="38" rx="6" class="caja"/>
+<text x="340" y="412" class="t t-s t-b t-mono" text-anchor="middle">Confirmada</text>
+<text x="340" y="427" class="t t-xs t-m" text-anchor="middle">sobrescribe: atender, cancelar</text>
+<rect x="475" y="396" width="190" height="38" rx="6" class="caja"/>
+<text x="570" y="412" class="t t-s t-b t-mono" text-anchor="middle">Atendida</text>
+<text x="570" y="427" class="t t-xs t-m" text-anchor="middle">sobrescribe: (ninguna)</text>
+<rect x="685" y="396" width="190" height="38" rx="6" class="caja"/>
+<text x="780" y="412" class="t t-s t-b t-mono" text-anchor="middle">Cancelada</text>
+<text x="780" y="427" class="t t-xs t-m" text-anchor="middle">sobrescribe: (ninguna)</text>
+<path d="M110 396V384H780V396" class="ln"/>
+<path d="M340 396V384M570 396V384" class="ln"/>
+<path d="M450 384V362" class="ln" marker-end="url(#f06d4-h)"/>
+</svg></div><figcaption><b>State en la galería: el ciclo de vida de una cita.</b> Cuatro estados en cajas: <code>Reservada</code>, <code>Confirmada</code>, <code>Atendida</code> y <code>Cancelada</code>. Las flechas son las acciones permitidas: de <code>Reservada</code> a <code>Confirmada</code> con «confirmar»; de <code>Confirmada</code> a <code>Atendida</code> con «atender»; de <code>Reservada</code> y de <code>Confirmada</code> a <code>Cancelada</code> con «cancelar». <code>Atendida</code> y <code>Cancelada</code> son finales (doble borde). Abajo, el diagrama de clases: la clase base <code>EstadoCita</code> con <code>confirmar()</code>, <code>atender()</code> y <code>cancelar()</code>, que por omisión lanzan «no se puede…»; cada estado concreto sobrescribe solo las acciones que permite y devuelve el estado siguiente. En lugar de un <code>if estado == …</code> en cada método, cada clase sabe lo suyo.</figcaption></figure><div class="prose"><p>El proyecto trae cinco de estos patrones escritos en pocas líneas, con la reserva de citas, en <code>cap06_patrones_de_comportamiento/galeria.py</code>: Iterator, Chain of Responsibility, State, Template Method y Prototype. Sus pruebas, en <code>test_comportamiento.py</code>, sirven de ejemplo de uso de cada uno.</p></div><div class="lab" id="06-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Galería interactiva: filtra los 23 patrones por familia y por el problema que resuelven</h3></div><p class="hint">Filtra por familia (creacionales, estructurales, de comportamiento) y por el problema que tienes, o escribe una palabra. Cada tarjeta trae la intención del patrón, cómo se vería en la reserva de citas, dónde lo encuentras hoy y en qué capítulo se explica a fondo. Pulsa «Más» en una tarjeta para ver su nombre en español, dónde está hoy y si Python ya lo resuelve con el lenguaje.</p><style>
+[id="06-lab-2"] .p62-fila{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+[id="06-lab-2"] .p62-rot{font:600 .74rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+[id="06-lab-2"] .p62-ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px 14px}
+[id="06-lab-2"] .p62-ctl label{display:grid;gap:4px;font:600 .8rem var(--f-display);color:var(--muted)}
+[id="06-lab-2"] .p62-ctl input{font:500 .92rem var(--f-display);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);width:100%;box-sizing:border-box}
+[id="06-lab-2"] .p62-grid{display:grid;align-items:start;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+[id="06-lab-2"] .p62-card{display:grid;align-content:start;gap:6px;overflow-wrap:anywhere;text-align:left;font:400 .84rem/1.45 var(--f-body);background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:8px;padding:10px 12px;color:var(--ink);min-width:0}
+[id="06-lab-2"] .p62-card[data-f="c"]{border-left-color:var(--c-tra)}
+[id="06-lab-2"] .p62-card[data-f="e"]{border-left-color:var(--c-apl)}
+[id="06-lab-2"] .p62-card[data-f="b"]{border-left-color:var(--d-sis)}
+[id="06-lab-2"] .p62-card h4{margin:0;font:700 .95rem var(--f-display);display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+[id="06-lab-2"] .p62-card h4 small{font:600 .7rem var(--f-display);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+[id="06-lab-2"] .p62-card p{margin:0}
+[id="06-lab-2"] .p62-card .p62-et{font:600 .7rem var(--f-display);color:var(--muted);text-transform:uppercase;letter-spacing:.05em;display:block}
+[id="06-lab-2"] .p62-tag{justify-self:start;font:700 .7rem var(--f-display);padding:2px 7px;border-radius:4px;background:var(--paper);color:var(--muted)}
+[id="06-lab-2"] .p62-tag.p62-fondo{background:var(--accent);color:var(--card)}
+[id="06-lab-2"] .p62-mas{display:none;gap:6px}
+[id="06-lab-2"] .p62-card.p62-abierta .p62-mas{display:grid}
+[id="06-lab-2"] .p62-card.p62-abierta{border-color:var(--accent);border-left-width:5px}
+[id="06-lab-2"] .p62-pie{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+[id="06-lab-2"] .p62-pie button{padding:4px 10px;font-size:.78rem}
+[id="06-lab-2"] .p62-vacio{color:var(--muted);font-style:italic}
+</style>
+<div class="p62-fila">
+  <span class="p62-rot">Familia</span>
+  <div class="btns" id="p62-fam" role="group" aria-label="Familia">
+    <button type="button" data-v="" aria-pressed="true">Todas</button>
+    <button type="button" data-v="c" aria-pressed="false">Creacionales</button>
+    <button type="button" data-v="e" aria-pressed="false">Estructurales</button>
+    <button type="button" data-v="b" aria-pressed="false">De comportamiento</button>
+  </div>
+</div>
+<div class="p62-ctl">
+  <label>El problema que tienes
+    <select id="p62-prob">
+      <option value="">Cualquiera</option>
+      <option value="crear">Crear objetos sin atarme a su clase</option>
+      <option value="envolver">Combinar, envolver o componer objetos</option>
+      <option value="interfaz">Simplificar o traducir una interfaz</option>
+      <option value="regla">Cambiar un algoritmo o una regla</option>
+      <option value="avisar">Avisar o coordinar a varios objetos</option>
+      <option value="deshacer">Deshacer o guardar acciones y estados</option>
+      <option value="recorrer">Recorrer o procesar una estructura</option>
+      <option value="recursos">Ahorrar memoria o controlar el acceso</option>
+    </select>
+  </label>
+  <label>Buscar una palabra<input type="search" id="p62-q" placeholder="por ejemplo: deshacer, copia, SMS"></label>
+</div>
+<div class="readout texto" id="p62-out" aria-live="polite"></div>
+<div class="p62-grid" id="p62-grid"></div></div></section>
+<section><h2>Inyección de dependencias: pedir lo que necesitas en lugar de crearlo</h2><div class="prose"><p>Bruno escribe el servicio que reserva una cita de verdad: revisa la anticipación con la hora actual, revisa que el paciente no tenga otra cita ese día, guarda en la base de datos y avisa por SMS. Su primera versión crea todo lo que necesita:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">class ServicioAcoplado:</span>
+<span class="ln">    def reservar(self, paciente, servicio, inicio):</span>
+<span class="ln">        repositorio = RepositorioSQLite("citas.db")      # un archivo en la carpeta actual</span>
+<span class="ln">        ahora = datetime.now()                           # la hora real: cambia en cada corrida</span>
+<span class="ln">        ...</span>
+<span class="ln">        repositorio.guardar(cita)</span>
+<span class="ln">        AvisadorSMS().avisar(paciente, ...)              # un SMS de verdad</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Funciona en su computador. Pero Elena, cuando quiere escribir las pruebas, se encuentra con tres problemas. Cada prueba escribe en un archivo <code>citas.db</code> de verdad, que la siguiente prueba encuentra lleno. La regla de las 2 horas depende de <code>datetime.now()</code>, así que una prueba que pasa a las 9 de la mañana falla a las 4 de la tarde. Y cada corrida de las pruebas mandaría un SMS a un paciente. Para probar el servicio habría que cambiar su código.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en un cocinero que, cada vez que va a cocinar, sale a comprar los ingredientes al mercado que él elige. Funciona, pero no se le puede pedir que pruebe una receta con otros tomates, ni que cocine cuando el mercado está cerrado. Un cocinero de restaurante dice qué necesita y alguien le deja los ingredientes en la mesa. El cocinero cocina igual con los tomates de siempre o con los de prueba, porque no es él quien los elige.</p></div><div class="prose"><p>La <b>inyección de dependencias</b> (<i>dependency injection</i>, DI) es eso: un objeto declara lo que necesita, sus <b>dependencias</b> (<i>dependencies</i>), y alguien de afuera se las entrega ya armadas. La forma más común es la <b>inyección por el constructor</b> (<i>constructor injection</i>):</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">class ServicioDeReservas:</span>
+<span class="ln">    def __init__(self, clinica: Clinica, repositorio: Repositorio, reloj: Reloj,</span>
+<span class="ln">                 avisador: Avisador) -&gt; None:</span>
+<span class="ln">        self.clinica, self.repositorio = clinica, repositorio</span>
+<span class="ln">        self.reloj, self.avisador = reloj, avisador</span>
+<span class="ln"></span>
+<span class="ln">    def reservar(self, paciente, servicio, inicio) -&gt; Cita:</span>
+<span class="ln">        if inicio - self.reloj.ahora() &lt; self.clinica.anticipacion_minima:</span>
+<span class="ln">            raise ValueError("se reserva con al menos 2 horas de anticipación")</span>
+<span class="ln">        if self.repositorio.cuantas_del_paciente(paciente, inicio.date()) &gt;= 1:</span>
+<span class="ln">            raise ValueError(f"{paciente} ya tiene una cita ese día")</span>
+<span class="ln">        cita = Cita(paciente, self.clinica.servicio(servicio), self.clinica.consultorios[0], inicio)</span>
+<span class="ln">        self.repositorio.guardar(cita)</span>
+<span class="ln">        self.avisador.avisar(paciente, f"cita el {inicio:%d/%m %H:%M}")</span>
+<span class="ln">        return cita</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>Repositorio</code>, <code>Reloj</code> y <code>Avisador</code> son <code>Protocol</code>: interfaces que dicen qué métodos hacen falta. En producción se le pasan las piezas reales (<code>RepositorioSQLite</code>, <code>RelojDelSistema</code>, <code>AvisadorSMS</code>); en las pruebas, unas falsas que el <a href="08-pruebas.html">capítulo 8</a> llama <b>dobles de prueba</b> (<i>test doubles</i>): un <code>RepositorioEnMemoria</code>, un <code>RelojFijo</code> que siempre dice «viernes 4 de diciembre de 2026, 09:00» y un <code>AvisadorFalso</code> que guarda los avisos en una lista. El servicio no cambia ni una línea.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">servicio = ServicioDeReservas(clinica, RepositorioEnMemoria(), RelojFijo(AHORA), AvisadorFalso())</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>¿Y quién arma las piezas reales? Un solo lugar del programa, al arrancar, que Mark Seemann llamó la <b>raíz de composición</b> (<i>composition root</i>). En el proyecto es la función <code>armar_produccion()</code>: es el único código que nombra <code>RepositorioSQLite</code> y <code>AvisadorSMS</code>. Todo lo demás recibe interfaces.</p></div><figure class="fig fig-comparacion" id="06-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 470" style="min-width:760px" role="img" aria-label="Sin inyección y con inyección. A la izquierda, ServicioAcoplado crea por dentro RepositorioSQLite, datetime.now() y AvisadorSMS; una prueba que lo usa arrastra un archivo real, la hora real y un SMS real. A la derecha, ServicioDeReservas depende solo de tres interfaces: Repositorio, Reloj y Avisador. Dos raíces de composición le entregan piezas distintas: armar_produccion() las reales y la prueba RepositorioEnMemoria, RelojFijo y AvisadorFalso. Las flechas de dependencia apuntan hacia las interfaces.">
+<defs><marker id="f06d5-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f06d5-h" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M1 1L11 6L1 11z" style="fill:var(--card);stroke:var(--muted);stroke-width:1.2"/></marker><marker id="f06d5-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f06d5-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f06d5-d" viewBox="0 0 14 10" refX="1" refY="5" markerWidth="12" markerHeight="9" orient="auto-start-reverse"><path d="M1 5L7 1L13 5L7 9z" class="fl-muted"/></marker></defs>
+<text x="20" y="26" class="t t-b">Sin inyección</text>
+<text x="20" y="44" class="t t-s t-m">el servicio elige y crea sus piezas</text>
+<rect x="90" y="70" width="220" height="44" rx="8" class="caja" style="stroke-width:2"/>
+<text x="200" y="97" class="t t-s t-b t-mono" text-anchor="middle">ServicioAcoplado</text>
+<rect x="110" y="170" width="180" height="50" rx="8" class="caja" style="stroke:var(--warm)"/>
+<text x="200" y="191" class="t t-s t-mono" text-anchor="middle">RepositorioSQLite</text>
+<text x="200" y="208" class="t t-s" text-anchor="middle" style="fill:var(--warm)">archivo citas.db real</text>
+<rect x="110" y="240" width="180" height="50" rx="8" class="caja" style="stroke:var(--warm)"/>
+<text x="200" y="261" class="t t-s t-mono" text-anchor="middle">datetime.now()</text>
+<text x="200" y="278" class="t t-s" text-anchor="middle" style="fill:var(--warm)">la hora cambia</text>
+<rect x="110" y="310" width="180" height="50" rx="8" class="caja" style="stroke:var(--warm)"/>
+<text x="200" y="331" class="t t-s t-mono" text-anchor="middle">AvisadorSMS</text>
+<text x="200" y="348" class="t t-s" text-anchor="middle" style="fill:var(--warm)">manda SMS reales</text>
+<path d="M200 114V166" class="ln" marker-end="url(#f06d5-w)" style="stroke:var(--warm)"/>
+<path d="M160 114C120 150 70 230 106 265" class="ln" marker-end="url(#f06d5-w)" style="stroke:var(--warm)"/>
+<path d="M240 114C290 170 330 300 294 335" class="ln" marker-end="url(#f06d5-w)" style="stroke:var(--warm)"/>
+<text x="330" y="160" class="t t-s" style="fill:var(--warm)">new / crea</text>
+<rect x="70" y="400" width="260" height="44" rx="8" class="caja" style="stroke-dasharray:4 3"/>
+<text x="200" y="419" class="t t-s" text-anchor="middle">la prueba arrastra las tres</text>
+<text x="200" y="436" class="t t-s" text-anchor="middle" style="fill:var(--warm)">para probar hay que editar el servicio</text>
+<path d="M420 20V450" class="ln ln-d"/>
+<text x="450" y="26" class="t t-b">Con inyección</text>
+<text x="450" y="44" class="t t-s t-m">el servicio pide interfaces; alguien de afuera se las da</text>
+<rect x="560" y="70" width="230" height="44" rx="8" class="c-tra" style="stroke-width:2"/>
+<text x="675" y="97" class="t t-s t-b t-mono k-tra" text-anchor="middle">ServicioDeReservas</text>
+<rect x="520" y="160" width="110" height="40" rx="8" class="caja"/>
+<text x="575" y="178" class="t t-xs t-m" text-anchor="middle">«Protocol»</text>
+<text x="575" y="193" class="t t-s t-b t-mono" text-anchor="middle">Repositorio</text>
+<path d="M675 114L575 156" class="ln" marker-end="url(#f06d5-a)"/>
+<rect x="640" y="160" width="110" height="40" rx="8" class="caja"/>
+<text x="695" y="178" class="t t-xs t-m" text-anchor="middle">«Protocol»</text>
+<text x="695" y="193" class="t t-s t-b t-mono" text-anchor="middle">Reloj</text>
+<path d="M675 114L695 156" class="ln" marker-end="url(#f06d5-a)"/>
+<rect x="760" y="160" width="110" height="40" rx="8" class="caja"/>
+<text x="815" y="178" class="t t-xs t-m" text-anchor="middle">«Protocol»</text>
+<text x="815" y="193" class="t t-s t-b t-mono" text-anchor="middle">Avisador</text>
+<path d="M675 114L815 156" class="ln" marker-end="url(#f06d5-a)"/>
+<rect x="450" y="270" width="200" height="30" rx="8" class="d-sis"/>
+<text x="550" y="290" class="t t-s t-b t-mono k-sis" text-anchor="middle">armar_produccion()</text>
+<text x="460" y="326" class="t t-s t-mono">· RepositorioSQLite</text>
+<text x="460" y="344" class="t t-s t-mono">· RelojDelSistema</text>
+<text x="460" y="362" class="t t-s t-mono">· AvisadorSMS</text>
+<rect x="690" y="270" width="200" height="30" rx="8" class="c-apl"/>
+<text x="790" y="290" class="t t-s t-b k-apl" text-anchor="middle">la prueba</text>
+<text x="700" y="326" class="t t-s t-mono">· RepositorioEnMemoria</text>
+<text x="700" y="344" class="t t-s t-mono">· RelojFijo(09:00)</text>
+<text x="700" y="362" class="t t-s t-mono">· AvisadorFalso</text>
+<path d="M550 270V240H460V92H556" class="ln ln-d" marker-end="url(#f06d5-a)"/>
+<path d="M790 270V240H884V92H794" class="ln ln-d" marker-end="url(#f06d5-a)"/>
+<text x="670" y="258" class="t t-s t-m" text-anchor="middle">cada raíz le entrega sus piezas</text>
+<rect x="450" y="400" width="440" height="44" rx="8" class="caja"/>
+<text x="670" y="419" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">el servicio no cambia ni una línea</text>
+<text x="670" y="436" class="t t-s" text-anchor="middle">solo cambia quién lo arma (la raíz de composición)</text>
+</svg></div><figcaption><b>Sin inyección y con inyección.</b> A la izquierda, sin inyección: <code>ServicioAcoplado</code> en el centro, con tres flechas que salen de él hacia <code>RepositorioSQLite</code>, <code>datetime.now()</code> y <code>AvisadorSMS</code> (las crea él); una prueba que quiere usarlo arrastra las tres, marcadas como efectos reales: un archivo real, la hora real y un SMS real. A la derecha, con inyección: <code>ServicioDeReservas</code> depende solo de tres interfaces (<code>Repositorio</code>, <code>Reloj</code>, <code>Avisador</code>); dos raíces de composición le entregan piezas distintas: <code>armar_produccion()</code> las reales y la prueba, <code>RepositorioEnMemoria</code>, <code>RelojFijo</code> y <code>AvisadorFalso</code>. Las flechas de dependencia apuntan hacia las interfaces, no hacia las clases concretas.</figcaption></figure><div class="prose"><p>Hay otras dos formas de entregar las dependencias, que Martin Fowler describió en su artículo de enero de 2004, el que le dio nombre al patrón: por un <b>método asignador</b> (<i>setter injection</i>), después de crear el objeto, y por una interfaz que el objeto implementa para recibirlas (<i>interface injection</i>). La del constructor es la preferida porque el objeto nunca existe a medio armar. Y en funciones sueltas, la inyección es simplemente un parámetro: <code>puede_reservar(horas_antes, config)</code> del capítulo 5 ya era inyección.</p><p>Dos ideas vecinas se confunden con esta. La <b>inversión de control</b> (<i>inversion of control</i>, IoC) es más amplia: el framework llama a tu código, en lugar de que tu código llame al framework, y se resume como el «principio de Hollywood», no nos llames, nosotros te llamamos. La inyección de dependencias es una forma de inversión de control aplicada a cómo se consiguen las dependencias. Y el <b>principio de inversión de dependencias</b>, la D de SOLID del <a href="04-codigo-limpio.html">capítulo 4</a>, dice <i>hacia dónde</i> deben apuntar las dependencias (hacia las abstracciones); la inyección es la técnica que lo hace posible en el código.</p><p>Fíjate en que ya usaste inyección de dependencias sin saberlo: en <code>pytest</code>, una prueba que escribe <code>def test_reserva(servicio, avisador):</code> recibe esos objetos porque pytest busca <b>fixtures</b> con esos nombres, los arma (y arma las que ellas piden) y se los entrega. La prueba pide; pytest inyecta.</p></div><div class="lab" id="06-lab-3"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Con y sin inyección: reemplaza la base de datos real por una falsa y mira qué código tiene que cambiar</h3></div><p class="hint">Elige la versión del servicio (sin inyección o con inyección) y qué piezas quieres reemplazar en la prueba: la base de datos, el reloj o el SMS. El laboratorio marca las líneas del servicio que habría que editar, corre una prueba simulada y muestra qué efectos reales produjo: archivos escritos, mensajes enviados y si el resultado depende de la hora.</p><style>
+[id="06-lab-3"] .p63-fila{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+[id="06-lab-3"] .p63-rot{font:600 .74rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+[id="06-lab-3"] .p63-cas{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 .86rem var(--f-display)}
+[id="06-lab-3"] .p63-cas label{display:flex;gap:6px;align-items:center}
+[id="06-lab-3"] .p63-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px;align-items:start}
+[id="06-lab-3"] .p63-caja{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--card);min-width:0}
+[id="06-lab-3"] .p63-caja>b{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font:600 .72rem var(--f-display);color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+[id="06-lab-3"] .p63-sello{font:700 .7rem var(--f-display);padding:2px 6px;border-radius:4px;background:var(--good-soft);color:var(--good);text-transform:none;letter-spacing:0}
+[id="06-lab-3"] .p63-sello.p63-mal{background:var(--warm-soft);color:var(--warm)}
+[id="06-lab-3"] pre.p63-cod{margin:0;font:400 .74rem/1.5 var(--f-mono);background:var(--paper);border-radius:6px;padding:8px 0;overflow-x:auto;font-variant-ligatures:none}
+[id="06-lab-3"] pre.p63-cod span{display:block;padding:0 10px;white-space:pre}
+[id="06-lab-3"] pre.p63-cod span.p63-editar{background:var(--warm-soft);box-shadow:inset 3px 0 0 var(--warm)}
+[id="06-lab-3"] pre.p63-cod span.p63-falso{background:var(--good-soft);box-shadow:inset 3px 0 0 var(--good)}
+[id="06-lab-3"] ul.p63-ef{margin:0;padding-left:18px;font:400 .84rem/1.5 var(--f-body)}
+[id="06-lab-3"] ul.p63-ef li.p63-mal{color:var(--warm)}
+[id="06-lab-3"] ul.p63-ef li.p63-bien{color:var(--good)}
+[id="06-lab-3"] .p63-res{font:700 1rem var(--f-display)}
+[id="06-lab-3"] .p63-res.p63-mal{color:var(--warm)}
+[id="06-lab-3"] .p63-res.p63-bien{color:var(--good)}
+</style>
+<p class="hint">Simulación: no se escribe ningún archivo ni se envía ningún mensaje. La prueba reserva una consulta general para hoy a las 11:30 y espera que se acepte; con la hora real, el resultado depende de cuándo la corras.</p>
+<div class="p63-fila">
+  <span class="p63-rot">Versión del servicio</span>
+  <div class="btns" id="p63-ver" role="group" aria-label="Versión del servicio">
+    <button type="button" data-v="sin" aria-pressed="true">Sin inyección</button>
+    <button type="button" data-v="con" aria-pressed="false">Con inyección</button>
+  </div>
+</div>
+<div class="p63-fila">
+  <span class="p63-rot">Reemplazar en la prueba</span>
+  <div class="p63-cas" role="group" aria-label="Piezas reemplazadas por dobles">
+    <label><input type="checkbox" id="p63-bd"> la base de datos por una en memoria</label>
+    <label><input type="checkbox" id="p63-rel"> el reloj por uno fijo (09:00)</label>
+    <label><input type="checkbox" id="p63-sms"> el SMS por uno falso</label>
+  </div>
+</div>
+<div class="p63-fila">
+  <span class="p63-rot">Hora real al correr</span>
+  <div class="btns" id="p63-hora" role="group" aria-label="Hora real al correr la prueba">
+    <button type="button" data-v="9" aria-pressed="true">09:00</button>
+    <button type="button" data-v="16" aria-pressed="false">16:00</button>
+  </div>
+  <button type="button" id="p63-correr" class="primary">Correr la prueba</button>
+  <button type="button" id="p63-limpiar">Borrar citas.db</button>
+</div>
+<div class="p63-cols">
+  <div class="p63-caja"><b><span>El servicio</span><span class="p63-sello" id="p63-s1"></span></b><pre class="p63-cod" id="p63-serv"></pre></div>
+  <div class="p63-caja"><b><span>La prueba</span></b><pre class="p63-cod" id="p63-prueba"></pre></div>
+</div>
+<div class="p63-cols">
+  <div class="p63-caja"><b><span>Resultado de la última corrida</span></b><div class="p63-res" id="p63-res">Todavía no corriste la prueba.</div></div>
+  <div class="p63-caja"><b><span>Efectos reales acumulados</span></b><ul class="p63-ef" id="p63-ef"></ul></div>
+</div>
+<div class="readout texto" id="p63-out" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Mira a pytest inyectar las piezas de cada prueba</h3></div><p>Vas a correr las pruebas del servicio de reservas y pedirle a pytest que muestre qué fixtures recibió cada una. Desde la carpeta <code>citas-ejemplo</code>, con el entorno virtual activado:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python -m pytest cap06_patrones_de_comportamiento/test_inyeccion.py -vv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pytest cap06_patrones_de_comportamiento/test_inyeccion.py --fixtures-per-test</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap06_patrones_de_comportamiento.demo</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>En la salida de <code>--fixtures-per-test</code>, busca <code>test_reserva_y_avisa_sin_tocar_nada_real</code> y lee qué fixtures usó y de dónde salieron.</span></li><li><span>Abre <code>test_inyeccion.py</code> y mira el fixture <code>servicio</code>: pide a su vez el fixture <code>avisador</code>. Busca en la salida si los dos aparecen.</span></li><li><span>Lee <code>test_el_mismo_servicio_con_la_base_de_datos_real</code>: usa el fixture <code>tmp_path</code> que trae pytest y un <code>RepositorioSQLite</code> de verdad, con el mismo <code>ServicioDeReservas</code>.</span></li><li><span>En la salida de la demostración, lee el bloque «Inyección de dependencias».</span></li></ol><p><b>Qué observar:</b> <code>servicio</code> y <code>avisador</code> aparecen en la lista de la primera prueba, aunque la prueba nunca llamó a esas funciones: pytest vio los nombres en los parámetros y las armó en orden, primero <code>avisador</code> y después <code>servicio</code>, que lo necesita. La prueba con SQLite usa el mismo servicio con otra pieza: no hubo que cambiar el servicio para probarlo contra una base real, solo la raíz de composición de esa prueba. En la demostración, la reserva «avisa» sin mandar nada, y la segunda reserva del mismo día se rechaza gracias al repositorio en memoria. Ninguna prueba dejó un archivo <code>citas.db</code> en la carpeta del proyecto.</p></div></section>
+<section><h2>Contenedores de inyección y cómo los usan los frameworks</h2><div class="prose"><p>En un programa chico, la raíz de composición es una función de diez líneas. En una aplicación con doscientas clases, armar el árbol a mano se vuelve tedioso: el servicio de reservas necesita el repositorio, que necesita la conexión, que necesita la configuración… Para eso existen los <b>contenedores de inyección</b> (<i>dependency injection containers</i>, también llamados contenedores de IoC): un objeto al que se le registra qué clase entregar para cada interfaz y que, cuando se le pide algo, arma todo el árbol solo.</p><p>El proyecto trae uno de unas cincuenta líneas, <code>contenedor.py</code>, para ver por dentro lo que hacen los grandes:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">contenedor = Contenedor()</span>
+<span class="ln">contenedor.instancia(Clinica, cargar_clinica())</span>
+<span class="ln">contenedor.registrar(Repositorio, RepositorioEnMemoria)</span>
+<span class="ln">contenedor.registrar(Reloj, lambda: RelojFijo(AHORA))</span>
+<span class="ln">contenedor.registrar(Avisador, AvisadorFalso)</span>
+<span class="ln">contenedor.registrar(ServicioDeReservas)</span>
+<span class="ln"></span>
+<span class="ln">servicio = contenedor.resolver(ServicioDeReservas)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Al resolver <code>ServicioDeReservas</code>, el contenedor lee las anotaciones de tipo de su constructor (<code>clinica: Clinica</code>, <code>repositorio: Repositorio</code>, …), resuelve cada una (recursivamente, por si a su vez tienen dependencias) y recién entonces construye el servicio. El orden en que se crean las piezas es de las hojas hacia la raíz: <code>RepositorioEnMemoria</code>, <code>RelojFijo</code>, <code>AvisadorFalso</code> y al final <code>ServicioDeReservas</code>. A esa forma de resolver por los tipos se le llama <b>autoconexión</b> (<i>autowiring</i>).</p></div><figure class="fig fig-flujo" id="06-diagrama-6"><div class="lienzo"><svg viewBox="0 0 900 500" style="min-width:760px" role="img" aria-label="Cómo resuelve un contenedor. A la izquierda, el registro: Clinica, la instancia leída del JSON; Repositorio, RepositorioEnMemoria, única; Reloj, RelojFijo por una función; Avisador, AvisadorFalso, única; ServicioDeReservas, él mismo. En el centro, resolver(ServicioDeReservas): el contenedor lee las cuatro anotaciones del constructor, construye cada dependencia en orden y por último el servicio. A la derecha, los tres ciclos de vida: única, transitoria y por petición. Abajo, lo que detecta: una dependencia circular Huevo, Gallina, Huevo.">
+<defs><marker id="f06d6-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f06d6-h" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M1 1L11 6L1 11z" style="fill:var(--card);stroke:var(--muted);stroke-width:1.2"/></marker><marker id="f06d6-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f06d6-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f06d6-d" viewBox="0 0 14 10" refX="1" refY="5" markerWidth="12" markerHeight="9" orient="auto-start-reverse"><path d="M1 5L7 1L13 5L7 9z" class="fl-muted"/></marker></defs>
+<text x="20" y="26" class="t t-b">1. Registro</text>
+<rect x="20" y="40" width="310" height="184" rx="8" class="caja"/>
+<text x="32" y="60" class="t t-xs t-m">pide</text>
+<text x="130" y="60" class="t t-xs t-m">entrega</text>
+<text x="32" y="88" class="t t-s t-b t-mono">Clinica</text>
+<text x="130" y="88" class="t t-mono" style="font-size:10px">instancia del JSON</text>
+<text x="32" y="118" class="t t-s t-b t-mono">Repositorio</text>
+<text x="130" y="118" class="t t-mono" style="font-size:10px">RepositorioEnMemoria · única</text>
+<text x="32" y="148" class="t t-s t-b t-mono">Reloj</text>
+<text x="130" y="148" class="t t-mono" style="font-size:10px">lambda: RelojFijo(AHORA)</text>
+<text x="32" y="178" class="t t-s t-b t-mono">Avisador</text>
+<text x="130" y="178" class="t t-mono" style="font-size:10px">AvisadorFalso · única</text>
+<text x="32" y="208" class="t t-s t-b t-mono">Servicio…</text>
+<text x="130" y="208" class="t t-mono" style="font-size:10px">él mismo · única</text>
+<text x="348" y="26" class="t t-b">2. resolver(ServicioDeReservas)</text>
+<rect x="470" y="50" width="230" height="40" rx="8" class="c-tra" style="stroke-width:2"/>
+<text x="585" y="75" class="t t-s t-b t-mono k-tra" text-anchor="middle">ServicioDeReservas</text>
+<text x="710" y="66" class="t t-s t-b">④ al final</text>
+<text x="710" y="82" class="t t-xs t-m">lee las anotaciones</text>
+<rect x="348" y="150" width="136" height="50" rx="8" class="caja"/>
+<text x="416" y="170" class="t t-s t-mono" text-anchor="middle">clinica:</text>
+<text x="416" y="188" class="t t-mono" text-anchor="middle" style="font-size:10px">ya existe</text>
+<path d="M585 90L416 146" class="ln" marker-end="url(#f06d6-a)"/>
+<rect x="486" y="150" width="136" height="50" rx="8" class="c-apl"/>
+<text x="554" y="170" class="t t-s t-mono" text-anchor="middle">repositorio:</text>
+<text x="554" y="188" class="t t-mono k-apl" text-anchor="middle" style="font-size:10px">① RepositorioEnMemoria</text>
+<path d="M585 90L554 146" class="ln" marker-end="url(#f06d6-a)"/>
+<rect x="624" y="150" width="136" height="50" rx="8" class="c-apl"/>
+<text x="692" y="170" class="t t-s t-mono" text-anchor="middle">reloj:</text>
+<text x="692" y="188" class="t t-mono k-apl" text-anchor="middle" style="font-size:10px">② RelojFijo</text>
+<path d="M585 90L692 146" class="ln" marker-end="url(#f06d6-a)"/>
+<rect x="762" y="150" width="136" height="50" rx="8" class="c-apl"/>
+<text x="830" y="170" class="t t-s t-mono" text-anchor="middle">avisador:</text>
+<text x="830" y="188" class="t t-mono k-apl" text-anchor="middle" style="font-size:10px">③ AvisadorFalso</text>
+<path d="M585 90L830 146" class="ln" marker-end="url(#f06d6-a)"/>
+<text x="348" y="226" class="t t-s t-m">orden: de las hojas a la raíz (①②③, y ④ el servicio)</text>
+<path d="M20 250H880" class="ln ln-d"/>
+<text x="20" y="278" class="t t-b">3. Ciclos de vida</text>
+<rect x="20" y="292" width="280" height="78" rx="8" class="c-tra"/>
+<text x="32" y="314" class="t t-s t-b k-tra">única (singleton)</text>
+<text x="32" y="334" class="t t-s">la misma instancia siempre</text>
+<text x="32" y="356" class="t t-xs t-mono t-m">resolver() is resolver()  → True</text>
+<rect x="310" y="292" width="280" height="78" rx="8" class="caja"/>
+<text x="322" y="314" class="t t-s t-b">transitoria (transient)</text>
+<text x="322" y="334" class="t t-s">una nueva cada vez</text>
+<text x="322" y="356" class="t t-xs t-mono t-m">resolver() is resolver()  → False</text>
+<rect x="600" y="292" width="280" height="78" rx="8" class="caja"/>
+<text x="612" y="314" class="t t-s t-b">por petición (scoped)</text>
+<text x="612" y="334" class="t t-s">una por cada petición web</text>
+<text x="612" y="356" class="t t-xs t-mono t-m">frameworks web: ASP.NET Core, NestJS</text>
+<text x="20" y="400" class="t t-b">4. Lo que detecta al armar</text>
+<rect x="20" y="414" width="130" height="36" rx="8" class="caja" style="stroke:var(--warm)"/>
+<text x="85" y="437" class="t t-s t-mono" text-anchor="middle">Huevo</text>
+<rect x="240" y="414" width="130" height="36" rx="8" class="caja" style="stroke:var(--warm)"/>
+<text x="305" y="437" class="t t-s t-mono" text-anchor="middle">Gallina</text>
+<path d="M150 424H236" class="ln" marker-end="url(#f06d6-w)" style="stroke:var(--warm)"/>
+<path d="M240 444H154" class="ln" marker-end="url(#f06d6-w)" style="stroke:var(--warm)"/>
+<text x="400" y="430" class="t t-s t-mono" style="fill:var(--warm)">ErrorDeContenedor: &quot;dependencia circular: Huevo -&gt; Gallina -&gt; Huevo&quot;</text>
+<text x="400" y="450" class="t t-s t-m">y también: &quot;nadie registró Clinica&quot;, al arrancar y no a mitad de una reserva</text>
+</svg></div><figcaption><b>Cómo resuelve un contenedor.</b> A la izquierda, el registro: una tabla con cada interfaz y lo que se entrega (<code>Clinica</code> → la instancia leída del JSON; <code>Repositorio</code> → <code>RepositorioEnMemoria</code>, única; <code>Reloj</code> → <code>RelojFijo</code>, por una función; <code>Avisador</code> → <code>AvisadorFalso</code>, única; <code>ServicioDeReservas</code> → él mismo). En el centro, el pedido <code>resolver(ServicioDeReservas)</code> y el árbol que el contenedor recorre: lee las cuatro anotaciones del constructor, baja a cada una y construye las que faltan en orden ①②③ (la clínica ya existe), y por último ④ el servicio. A la derecha, los tres ciclos de vida: única (<i>singleton</i>, la misma instancia siempre), transitoria (<i>transient</i>, una nueva cada vez) y por petición (<i>scoped</i>, una por cada petición web). Abajo, lo que el contenedor detecta al armar: una dependencia circular <code>Huevo → Gallina → Huevo</code>.</figcaption></figure><div class="prose"><p>Un contenedor resuelve, además, tres cosas que a mano se olvidan:</p><ul><li><b>El ciclo de vida</b> (<i>lifetime</i>): cuántas instancias hay de cada cosa. Una <b>única</b> (<i>singleton</i>) se crea la primera vez y se reutiliza; una <b>transitoria</b> (<i>transient</i>) se crea cada vez que alguien la pide; y en los servidores web existe la <b>por petición</b> (<i>scoped</i>), una por cada petición que llega. Aquí está la forma sana del Singleton del capítulo 5: una sola instancia, pero entregada por el contenedor y no tomada de una variable global.</li><li><b>Los errores de armado</b>, al arrancar y con un mensaje claro: «nadie registró Clinica» en lugar de un <code>AttributeError</code> en mitad de una reserva.</li><li><b>Las dependencias circulares</b>: si A necesita B y B necesita A, el contenedor lo dice en vez de entrar en un bucle infinito.</li></ul><p>Así lo hacen los frameworks, todos con la misma idea y distinta sintaxis:</p><div class="tbl"><table><thead><tr><th>Framework</th><th>Lenguaje</th><th>Cómo se declara una dependencia</th><th>Ciclos de vida</th></tr></thead><tbody><tr><td>Spring</td><td>Java, Kotlin</td><td>Parámetros del constructor de una clase con <code>@Component</code> o <code>@Service</code></td><td><i>singleton</i> por omisión, <i>prototype</i> y por petición</td></tr><tr><td>ASP.NET Core</td><td>C#</td><td>Parámetros del constructor; se registra con <code>AddSingleton</code>, <code>AddScoped</code> o <code>AddTransient</code></td><td>los tres de la tabla de arriba</td></tr><tr><td>Angular</td><td>TypeScript</td><td><code>inject(ServicioDeCitas)</code> o parámetros del constructor de una clase con <code>@Injectable</code></td><td>único en la raíz o por componente</td></tr><tr><td>NestJS</td><td>TypeScript</td><td>Parámetros del constructor de un proveedor con <code>@Injectable</code></td><td>único por omisión, por petición y transitorio</td></tr><tr><td>FastAPI</td><td>Python</td><td><code>Depends(obtener_repositorio)</code> en los parámetros de la función de una ruta</td><td>por petición, con caché dentro de la petición</td></tr><tr><td>pytest</td><td>Python</td><td>El nombre del parámetro de la prueba es el de un fixture</td><td>por prueba, módulo o sesión</td></tr></tbody></table></div><p>En Python no hace falta un contenedor la mayoría de las veces: la raíz de composición a mano es corta y se lee mejor. Hay bibliotecas como <code>dependency-injector</code> para proyectos grandes, y los frameworks como FastAPI traen el suyo. En Java y en C#, en cambio, el contenedor es parte del paisaje: casi ninguna aplicación de Spring o de ASP.NET Core arma su árbol a mano. Cómo llegó la inyección al navegador con AngularJS en 2010, con su contenedor que leía los nombres de los parámetros, está en <a href="https://aaramirez.github.io/aplicaciones-web/10-mvc-en-el-cliente.html" target="_blank" rel="noopener">Aplicaciones web, cap. 10 «MVC en el cliente y Angular»</a>, que trae un laboratorio con un inyector de verdad.</p><p>El contenedor también tiene su antipatrón. Si las clases, en lugar de recibir sus dependencias, le piden cosas al contenedor desde adentro (<code>contenedor.resolver(Repositorio)</code> en mitad de <code>reservar</code>), el contenedor se vuelve un Singleton gigante con otro nombre: las dependencias vuelven a esconderse. Ese uso se llama <b>localizador de servicios</b> (<i>service locator</i>). La regla es que solo la raíz de composición habla con el contenedor.</p></div><div class="ml"><b>En la práctica</b><p>En un proyecto real, la inyección de dependencias se nota sobre todo en las pruebas y en los cambios de proveedor. Un equipo que inyecta su repositorio puede correr cientos de pruebas unitarias en segundos con un repositorio en memoria, y dejar unas pocas de integración contra la base de verdad: es la pirámide del capítulo 8. Cuando la clínica cambie de proveedor de SMS, se escribe un <code>AvisadorNuevo</code> y se cambia una línea en la raíz de composición. Y cuando un servicio de producción necesita un reloj controlable (para probar qué pasa a fin de mes o en un cambio de horario), la inyección es lo que hace posible probarlo un martes cualquiera.</p></div></section>
+<section><h2>Dónde siguen: los patrones de cada tipo de aplicación están en Aplicaciones web, Frontend, Backend y APIs y Aplicaciones móviles</h2><div class="prose"><p>Los patrones de estos dos capítulos son generales: sirven en cualquier programa con objetos, sea una página web, un servidor o una aplicación de teléfono. Cada tipo de aplicación, además, tiene sus patrones propios, que combinan estos y agregan otros a escala de arquitectura. Cada uno está en su curso:</p><ul><li><b>La web, época por época</b>: <a href="https://aaramirez.github.io/aplicaciones-web/15-arbol-de-patrones.html" target="_blank" rel="noopener">Aplicaciones web, cap. 15 «El árbol genealógico de los patrones»</a> cuenta de dónde viene cada idea de los frameworks actuales: Front Controller, Template View, MVC de servidor, la delegación de eventos (Observer en el DOM), la fachada de jQuery, el enlace de datos, la inyección de dependencias de Angular y el DOM virtual de React.</li><li><b>El frontend de hoy</b>: contenedor y presentación, hooks personalizados, máquinas de estado y arquitectura por funcionalidades, en <a href="https://aaramirez.github.io/frontend/temario.html" target="_blank" rel="noopener">Frontend</a>.</li><li><b>El backend y la integración</b>: repositorio, Unit of Work, servicio de dominio, CQRS, publicar y suscribir, saga, <i>outbox</i> y <i>circuit breaker</i>, en <a href="https://aaramirez.github.io/backend/temario.html" target="_blank" rel="noopener">Backend y APIs</a>.</li><li><b>Las aplicaciones móviles</b>: MVC, MVP, MVVM, MVI, BLoC y arquitectura limpia, en <a href="https://aaramirez.github.io/aplicaciones-moviles/temario.html" target="_blank" rel="noopener">Aplicaciones móviles</a>.</li></ul><p>Lo que estos capítulos dejan para todos esos cursos es el vocabulario: cuando un framework dice que su almacén de estado «notifica a los suscriptores», que su enrutador recibe sus servicios «inyectados» o que su <i>middleware</i> «envuelve» la petición, ya sabes qué patrón hay debajo y qué esperar de él.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p><b>Depender de interfaces y recibir las dependencias desde afuera.</b> Los patrones de comportamiento reparten el trabajo entre objetos que no se conocen. Strategy pone cada regla en su clase (o en una función) y deja que el contexto la use sin saber cuál es, así que una regla nueva no toca el código que ya funciona. Observer deja que un sujeto avise a muchos sin conocerlos, a cambio de un flujo más difícil de seguir. Command convierte cada acción en un objeto que se guarda, se encola y se deshace. Los otros 13 patrones de la galería resuelven problemas igual de concretos, y varios ya vienen dentro de Python. La inyección de dependencias junta todas esas ideas: un objeto declara lo que necesita, una raíz de composición le entrega las piezas reales o las de prueba, y el mismo código sirve en producción y en una prueba de milisegundos. Los contenedores automatizan ese armado y manejan los ciclos de vida, y solo la raíz debería hablar con ellos. En el capítulo 7, el manejo de errores agrega una pieza que estos patrones usan sin decirlo: qué hace cada objeto cuando algo sale mal.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué cambia y qué no cambia cuando se agrega una regla de precio con Strategy?</summary><p>Se agrega una clase nueva (o una función) con el método precio. No cambian el cotizador ni las otras reglas, que siguen probadas tal como estaban. Con la cadena de if, en cambio, hay que editar la función que ya funcionaba.</p></details><details><summary>¿Por qué una función de Python puede ser una estrategia?</summary><p>Porque en Python las funciones son valores: se pasan como argumentos y se llaman igual que un método. Si la regla no necesita guardar datos, una función que recibe un servicio y devuelve un precio cumple el mismo contrato que una clase con un método precio.</p></details><details><summary>¿Qué sabe la agenda de sus observadores?</summary><p>Solo que tienen un método actualizar(evento, cita), o que son funciones que reciben esos dos datos. No sabe cuántos son ni qué hace cada uno: el SMS, el tablero y la lista de espera pueden agregarse o quitarse sin cambiar la agenda.</p></details><details><summary>¿Por qué la recepción vacía la pila de deshechos cuando ejecuta un comando nuevo?</summary><p>Porque la historia tomó otro camino: lo que se había deshecho dependía de un estado que la acción nueva ya cambió, y rehacerlo podría dejar la agenda incoherente. Es la regla de deshacer de todos los editores.</p></details><details><summary>¿Qué problemas de pruebas tiene un servicio que crea su base de datos, usa datetime.now() y manda el SMS por dentro?</summary><p>Las pruebas escriben en una base real que queda sucia para la siguiente, el resultado de la regla de anticipación depende de la hora a la que se corre la prueba y cada corrida mandaría mensajes reales. Para probarlo habría que cambiar su código.</p></details><details><summary>¿Qué diferencia hay entre usar un contenedor desde la raíz de composición y pedirle cosas desde adentro de una clase?</summary><p>Desde la raíz, el contenedor arma el árbol y cada clase recibe sus dependencias por el constructor, a la vista en su firma. Pedirle cosas desde adentro es el localizador de servicios: la dependencia se esconde otra vez, como con un Singleton.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es la programación reactiva y en qué se diferencia un observable de RxJS de un Observer clásico?<small>Pista: busca «ReactiveX observable vs observer pattern».</small></li><li>¿Qué son la covarianza y la contravarianza, y por qué importan al escribir una interfaz como ReglaDePrecio con tipos genéricos?<small>Pista: busca «covariance contravariance Python typing».</small></li><li>¿Cómo implementan el deshacer los editores de texto colaborativos, donde dos personas editan a la vez?<small>Pista: busca «operational transformation» y «CRDT undo».</small></li><li>¿Qué es el patrón Null Object y por qué Gamma lo propuso para una nueva edición del catálogo?<small>Pista: busca «Null Object pattern Bobby Woolf».</small></li><li>¿Cómo resuelve Dagger la inyección de dependencias al compilar, en lugar de al ejecutar, y por qué eso importa en Android?<small>Pista: busca «Dagger compile-time dependency injection».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://martinfowler.com/articles/injection.html" target="_blank" rel="noopener">Inversion of Control Containers and the Dependency Injection pattern <small>el artículo de Martin Fowler de 2004 que le dio nombre a la inyección de dependencias, con sus tres formas, en inglés</small></a><a class="vid" href="https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection" target="_blank" rel="noopener">Dependency injection in .NET <small>la documentación del contenedor de .NET, con los ciclos de vida <i>singleton</i>, <i>scoped</i> y <i>transient</i> explicados, en inglés</small></a><a class="vid" href="https://fastapi.tiangolo.com/tutorial/dependencies/" target="_blank" rel="noopener">Dependencies (FastAPI) <small>la inyección de dependencias de FastAPI con <code>Depends</code>, en Python, en inglés</small></a><a class="vid" href="https://docs.pytest.org/en/stable/how-to/fixtures.html" target="_blank" rel="noopener">How to use fixtures (pytest) <small>los fixtures de pytest, que son inyección de dependencias en las pruebas, en inglés</small></a><a class="vid" href="https://refactoring.guru/es/design-patterns/strategy" target="_blank" rel="noopener">Strategy <small>el patrón con diagramas y ejemplos en varios lenguajes; desde ahí se navega al resto del catálogo, en español</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="06-lab-1"]');
+  const $=s=>raiz.querySelector(s);
+  const SERV={consulta:{n:'Consulta general',p:25},control:{n:'Control',p:15},vacuna:{n:'Vacunación',p:10}};
+  const REGLAS={
+    lista:{n:'Precio de lista',f:(c,p)=>p,cod:['class PrecioDeLista:','    nombre = "Precio de lista"','','    def precio(self, servicio):','        return servicio.precio']},
+    convenio:{n:'Convenio (−20 %)',f:(c,p)=>p*0.8,cod:['class DescuentoConvenio:','    def __init__(self, porcentaje=20):','        self.porcentaje = porcentaje','','    def precio(self, servicio):','        factor = Decimal(100 - self.porcentaje) / 100','        return servicio.precio * factor']},
+    jornada:{n:'Jornada de vacunación',f:(c,p)=>c==='vacuna'?5:p,cod:['class JornadaDeVacunacion:','    nombre = "Jornada de vacunación"','','    def precio(self, servicio):','        if servicio.codigo == "vacuna":','            return Decimal("5.00")','        return servicio.precio']},
+    social:{n:'Tarifa social (−50 %)',f:(c,p)=>p/2,cod:['class TarifaSocial:              # clase nueva','    nombre = "Tarifa social"','','    def precio(self, servicio):','        return servicio.precio / 2'],nueva:true}
+  };
+  const COT=['class Cotizador:','    def __init__(self, regla: ReglaDePrecio):','        self.regla = regla','','    def cotizar(self, servicio):','        precio = self.regla.precio(servicio)','        return f"{servicio.nombre}: {precio:.2f} USD"'];
+  const IF=['def precio_con_if(servicio, regla):','    if regla == "lista":','        return servicio.precio','    elif regla == "convenio":','        return servicio.precio * Decimal("0.8")','    elif regla == "jornada":','        if servicio.codigo == "vacuna":','            return Decimal("5.00")','        return servicio.precio'];
+  const IF_SOCIAL=['    elif regla == "social":','        return servicio.precio / 2'];
+  const COLA=['    raise ValueError(f"Regla desconocida: {regla!r}")'];
+  let regla='convenio',serv='consulta',social=false;
+  const out=$('#p61-out');
+  const fmt=v=>v.toFixed(2).replace('.',',');
+  function lineas(pre,arr,clase){pre.textContent='';arr.forEach(([t,c])=>{const s=document.createElement('span');s.textContent=t||' ';if(c)s.className=c;pre.appendChild(s);});}
+  function botonesRegla(){
+    const cont=$('#p61-regla');cont.textContent='';
+    Object.keys(REGLAS).forEach(k=>{if(k==='social'&&!social)return;const b=document.createElement('button');b.type='button';b.dataset.v=k;b.textContent=REGLAS[k].n;b.setAttribute('aria-pressed',k===regla?'true':'false');cont.appendChild(b);});
+  }
+  function pintar(){
+    botonesRegla();
+    const R=REGLAS[regla],S=SERV[serv],v=R.f(serv,S.p);
+    $('#p61-precio').innerHTML='';
+    const big=document.createElement('div');big.textContent=fmt(v)+' USD';
+    const sm=document.createElement('small');sm.textContent=S.n+' con «'+R.n+'» (precio de lista: '+fmt(S.p)+' USD)';
+    $('#p61-precio').appendChild(big);$('#p61-precio').appendChild(sm);
+    const t=$('#p61-tbl');t.innerHTML='<tr><th>Servicio</th><th>Lista</th><th>'+R.n.replace(/ \(.*/,'')+'</th></tr>';
+    Object.keys(SERV).forEach(k=>{const tr=document.createElement('tr');if(k===serv)tr.className='p61-sel';const p=R.f(k,SERV[k].p);
+      [SERV[k].n,fmt(SERV[k].p),fmt(p)].forEach((x,i)=>{const td=document.createElement('td');td.textContent=x;if(i===2&&p<SERV[k].p)td.className='p61-baja';tr.appendChild(td);});t.appendChild(tr);});
+    lineas($('#p61-estr'),R.cod.map(l=>[l,R.nueva?'p61-nueva':'']));
+    lineas($('#p61-cot'),COT.map(l=>[l,'']));
+    const ifl=IF.map(l=>[l,'']).concat(social?IF_SOCIAL.map(l=>[l,'p61-tocada']):[]).concat(COLA.map(l=>[l,'']));
+    lineas($('#p61-if'),ifl);
+    const s2=$('#p61-s2');s2.textContent=social?'2 líneas editadas en una función ya probada':'sin cambios';s2.classList.toggle('p61-cambio',social);
+    $('#p61-s1').textContent='0 líneas cambiadas';
+    $('#p61-nueva').disabled=social;$('#p61-quitar').disabled=!social;
+  }
+  $('#p61-regla').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;regla=b.dataset.v;pintar();
+    const R=REGLAS[regla];
+    out.textContent='El cotizador recibió otra estrategia, '+R.cod[0].replace('class ','').replace(/:.*/,'')+', y llamó a su método precio(). Su código, a la izquierda abajo, no cambió: solo sabe que la regla tiene ese método.';
+    raiz.querySelector('#p61-regla [data-v="'+regla+'"]').focus();});
+  $('#p61-serv').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;serv=b.dataset.v;
+    raiz.querySelectorAll('#p61-serv button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));pintar();
+    const R=REGLAS[regla],v=R.f(serv,SERV[serv].p);
+    out.textContent=SERV[serv].n+': '+fmt(v)+' USD con «'+R.n+'». '+(regla==='jornada'&&serv!=='vacuna'?'La jornada solo cambia la vacunación: el resto queda a precio de lista.':'Cambiar de servicio no toca ni la regla ni el cotizador.');});
+  $('#p61-nueva').addEventListener('click',()=>{social=true;regla='social';pintar();
+    out.textContent='Con Strategy, la tarifa social es una clase nueva de 5 líneas (resaltada arriba) y el cotizador sigue con 0 líneas cambiadas. En la versión con if hay que abrir precio_con_if, que ya estaba probada, y agregar un elif (las dos líneas resaltadas abajo); si esa cadena estaba copiada en la web, la recepción y la caja, son tres lugares.';
+    $('#p61-quitar').focus();});
+  $('#p61-quitar').addEventListener('click',()=>{social=false;if(regla==='social')regla='lista';pintar();out.textContent='Volviste a las tres reglas originales.';$('#p61-nueva').focus();});
+  pintar();
+  out.textContent='Elige una regla y un servicio. Mira qué cambia arriba (el precio y la estrategia) y qué no cambia abajo (el cotizador).';
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="06-lab-2"]');
+  const $=s=>raiz.querySelector(s);
+  const FAM={c:'Creacional',e:'Estructural',b:'De comportamiento'};
+  // n: nombre, es: en español, f: familia, p: problemas, i: intención, c: en la reserva de citas, h: dónde está hoy, d: dónde se explica, py: nota de Python
+  const D=[
+    {n:'Abstract Factory',es:'fábrica abstracta',f:'c',p:['crear'],i:'Crear familias de objetos que tienen que ir juntos, sin nombrar sus clases.',c:'FabricaPruebas entrega repositorio en memoria y notificador falso; FabricaProduccion, archivo y SMS.',h:'DocumentBuilderFactory de Java; los temas de una interfaz gráfica.',d:'a fondo, cap. 5',py:'Hoy se resuelve muchas veces con inyección de dependencias.'},
+    {n:'Builder',es:'constructor',f:'c',p:['crear'],i:'Armar un objeto complejo paso a paso y validarlo entero al final.',c:'ConstructorDeCita().para(…).servicio(…).el(…).construir().',h:'HttpRequest.newBuilder() de Java, los constructores de consultas SQL.',d:'a fondo, cap. 5',py:'Los argumentos con nombre y las dataclasses resuelven los casos simples.'},
+    {n:'Factory Method',es:'método fábrica',f:'c',p:['crear'],i:'Dejar que una subclase (o una función) decida qué clase crear.',c:'RecordatorioPorSMS.crear_notificador() devuelve un NotificadorSMS.',h:'Constructores alternativos como datetime.fromisoformat().',d:'a fondo, cap. 5',py:'Una función con un diccionario de clases suele bastar.'},
+    {n:'Prototype',es:'prototipo',f:'c',p:['crear'],i:'Crear objetos copiando uno existente en vez de armarlo desde cero.',c:'El control de la semana siguiente es una copia de la cita de hoy con otra fecha.',h:'copy.deepcopy, dataclasses.replace, la clonación de objetos en los juegos.',d:'galería, cap. 6',py:'Ya viene: copy.copy, copy.deepcopy y dataclasses.replace.'},
+    {n:'Singleton',es:'instancia única',f:'c',p:['crear','recursos'],i:'Una sola instancia con acceso global desde cualquier parte.',c:'Una ConfiguracionGlobal compartida: cómoda y peligrosa en las pruebas.',h:'Sus propios autores propusieron quitarlo; los contenedores ofrecen un «único» sano.',d:'advertencia, cap. 5',py:'Un módulo ya es único: se ejecuta una vez y queda en sys.modules.'},
+    {n:'Adapter',es:'adaptador',f:'e',p:['interfaz'],i:'Hacer que una interfaz ajena encaje con la que espera tu sistema.',c:'AdaptadorPasarela traduce cobrar(paciente, 25.00) a charge(2500, "USD", …).',h:'io.TextIOWrapper, los SDK de la nube, la capa anticorrupción.',d:'a fondo, cap. 5',py:'Se escribe igual que en cualquier lenguaje: una clase que envuelve.'},
+    {n:'Bridge',es:'puente',f:'e',p:['envolver','regla'],i:'Separar una abstracción de su implementación para que crezcan por separado.',c:'Tipos de aviso (recordatorio, cancelación) por un lado y canales (SMS, correo) por otro.',h:'Los controladores de bases de datos de Java (JDBC).',d:'galería, cap. 6',py:'Composición: un objeto guarda al otro y le delega.'},
+    {n:'Composite',es:'compuesto',f:'e',p:['envolver','recorrer'],i:'Tratar igual a un objeto suelto y a un grupo de objetos.',c:'Un paquete «chequeo anual» calcula duración y precio igual que un servicio suelto.',h:'El árbol del DOM, las carpetas y los archivos, los menús.',d:'galería, cap. 6',py:'Un objeto con una lista de hijos que responden al mismo método.'},
+    {n:'Decorator',es:'decorador',f:'e',p:['envolver'],i:'Agregar responsabilidades envolviendo un objeto en otro con la misma interfaz.',c:'ConRegistro(ConReintentos(SMSSimulado())): capas cuyo orden importa.',h:'java.io (BufferedReader sobre InputStreamReader), el middleware web.',d:'a fondo, cap. 5',py:'No confundir con @decorador, que envuelve funciones al definirlas.'},
+    {n:'Facade',es:'fachada',f:'e',p:['interfaz'],i:'Una interfaz simple delante de un subsistema complicado.',c:'SistemaDeReservas.reservar() coordina constructor, agenda, cobro y aviso.',h:'$() de jQuery, SLF4J, shutil sobre os.',d:'a fondo, cap. 5',py:'Un módulo o una clase con pocas funciones de alto nivel.'},
+    {n:'Flyweight',es:'peso ligero',f:'e',p:['recursos'],i:'Compartir entre muchos objetos las partes que no cambian.',c:'Miles de citas apuntan a los mismos tres objetos Servicio.',h:'Los glifos de un editor de texto, los enteros chicos de CPython.',d:'galería, cap. 6',py:'CPython comparte los enteros del −5 al 256 y las cadenas internadas.'},
+    {n:'Proxy',es:'sustituto',f:'e',p:['recursos','interfaz'],i:'Un objeto en lugar de otro que controla el acceso a él.',c:'La historia clínica se carga de la base de datos solo cuando alguien la pide.',h:'La carga diferida de los ORM, los proxies de permisos y de caché.',d:'galería, cap. 6',py:'__getattr__ permite delegar todo al objeto real.'},
+    {n:'Chain of Responsibility',es:'cadena de responsabilidad',f:'b',p:['avisar','regla'],i:'Pasar un pedido por una cadena hasta que alguien lo atiende o lo rechaza.',c:'Validadores en fila: horario, anticipación, una cita por día.',h:'El middleware de los servidores web, los manejadores de eventos.',d:'galería, cap. 6',py:'Una lista de funciones que se recorren hasta que una responde.'},
+    {n:'Command',es:'comando',f:'b',p:['deshacer'],i:'Convertir una acción en un objeto que se guarda, se encola y se deshace.',c:'ReservarCita, MoverCita y CancelarCita con ejecutar() y deshacer().',h:'Deshacer en los editores, las colas de tareas como Celery.',d:'a fondo, cap. 6',py:'Para acciones sin deshacer, una función o un functools.partial.'},
+    {n:'Interpreter',es:'intérprete',f:'b',p:['regla','recorrer'],i:'Representar una gramática pequeña con clases y evaluar frases en ella.',c:'Reglas de precio escritas como texto («vacuna y jornada → 5») que el sistema evalúa.',h:'Las expresiones regulares, los motores de reglas, SQL.',d:'galería, cap. 6',py:'El módulo ast de Python representa programas como árboles.'},
+    {n:'Iterator',es:'iterador',f:'b',p:['recorrer'],i:'Recorrer una colección sin conocer cómo está guardada.',c:'huecos_libres() entrega los horarios libres de un día, de a uno.',h:'Cada for de casi cualquier lenguaje moderno.',d:'galería, cap. 6',py:'Ya viene: __iter__, __next__ y las funciones con yield.'},
+    {n:'Mediator',es:'mediador',f:'b',p:['avisar'],i:'Coordinar varios objetos a través de uno central para que no se conozcan.',c:'El formulario de reserva: el servicio elegido cambia las horas y el precio.',h:'Los controladores de formularios, la torre de control.',d:'galería, cap. 6',py:'Un objeto que recibe los avisos de todos y decide.'},
+    {n:'Memento',es:'recuerdo',f:'b',p:['deshacer'],i:'Guardar el estado de un objeto para restaurarlo sin exponer su interior.',c:'Guardar el borrador del formulario de reserva para volver atrás.',h:'Deshacer por fotos del estado, los puntos de guardado.',d:'galería, cap. 6',py:'Una copia inmutable (una dataclass frozen) del estado.'},
+    {n:'Observer',es:'observador',f:'b',p:['avisar'],i:'Que un sujeto avise a muchos interesados sin conocerlos.',c:'La agenda avisa al SMS, al tablero y a la lista de espera al cancelar.',h:'Los eventos del DOM, las señales de Django, publicar y suscribir.',d:'a fondo, cap. 6',py:'Una lista de funciones que se llaman cuando algo cambia.'},
+    {n:'State',es:'estado',f:'b',p:['regla'],i:'Que un objeto cambie de comportamiento cuando cambia su estado.',c:'Reservada, Confirmada, Atendida y Cancelada: cada una sabe qué permite.',h:'Las máquinas de estado de los flujos de trabajo y los protocolos.',d:'galería, cap. 6',py:'Una clase por estado, o un diccionario de transiciones.'},
+    {n:'Strategy',es:'estrategia',f:'b',p:['regla'],i:'Intercambiar algoritmos sin tocar el código que los usa.',c:'Precio de lista, convenio o jornada de vacunación en el mismo Cotizador.',h:'El parámetro key de sorted(), los comparadores de Java.',d:'a fondo, cap. 6',py:'Una función que se pasa como argumento ya es una estrategia.'},
+    {n:'Template Method',es:'método plantilla',f:'b',p:['regla'],i:'El esqueleto fijo de un algoritmo, con pasos que las subclases cambian.',c:'El reporte del día: título, filas y total; recepción y caja cambian las filas.',h:'unittest.TestCase con setUp y tearDown, los frameworks en general.',d:'galería, cap. 6',py:'A menudo se reemplaza por pasar funciones (Strategy).'},
+    {n:'Visitor',es:'visitante',f:'b',p:['recorrer'],i:'Agregar operaciones a una estructura de objetos sin cambiar sus clases.',c:'Recorrer la agenda una vez para facturar y otra para exportar a un calendario.',h:'ast.NodeVisitor, los compiladores y los analizadores de código.',d:'galería, cap. 6',py:'functools.singledispatch es una alternativa más liviana.'}
+  ];
+  let fam='',prob='',q='';
+  const out=$('#p62-out');
+  const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+  function tarjeta(x){
+    const b=document.createElement('div');b.className='p62-card';b.dataset.f=x.f;
+    const h=document.createElement('h4');h.textContent=x.n;const sm=document.createElement('small');sm.textContent=FAM[x.f];h.appendChild(sm);b.appendChild(h);
+    const add=(et,txt,cont)=>{const p=document.createElement('p');const s=document.createElement('span');s.className='p62-et';s.textContent=et;p.appendChild(s);p.appendChild(document.createTextNode(txt));(cont||b).appendChild(p);};
+    add('Qué resuelve',x.i);add('En la reserva de citas',x.c);
+    const mas=document.createElement('div');mas.className='p62-mas';
+    add('En español','«'+x.es+'»',mas);add('Dónde está hoy',x.h,mas);add('En Python',x.py,mas);b.appendChild(mas);
+    const pie=document.createElement('div');pie.className='p62-pie';
+    const tag=document.createElement('span');tag.className='p62-tag'+(x.d.startsWith('a fondo')?' p62-fondo':'');tag.textContent=x.d;pie.appendChild(tag);
+    const bt=document.createElement('button');bt.type='button';bt.textContent='Más';bt.setAttribute('aria-expanded','false');bt.setAttribute('aria-label','Más sobre '+x.n);pie.appendChild(bt);b.appendChild(pie);
+    bt.addEventListener('click',()=>{const ab=bt.getAttribute('aria-expanded')==='true';bt.setAttribute('aria-expanded',ab?'false':'true');bt.textContent=ab?'Más':'Menos';b.classList.toggle('p62-abierta',!ab);
+      out.textContent=ab?'Tarjeta cerrada.':x.n+' («'+x.es+'»): '+x.py;});
+    return b;
+  }
+  function pintar(){
+    const g=$('#p62-grid');g.textContent='';
+    const nq=norm(q.trim());
+    const vis=D.filter(x=>(!fam||x.f===fam)&&(!prob||x.p.includes(prob))&&(!nq||norm([x.n,x.es,x.i,x.c,x.h,x.py].join(' ')).includes(nq)));
+    vis.forEach(x=>g.appendChild(tarjeta(x)));
+    if(!vis.length){const p=document.createElement('p');p.className='p62-vacio';p.textContent='Ningún patrón coincide. Prueba con otra palabra o quita un filtro.';g.appendChild(p);}
+    const fondo=vis.filter(x=>x.d.startsWith('a fondo')).length;
+    out.textContent='Mostrando '+vis.length+' de 23 patrones'+(vis.length?(', '+fondo+' explicados a fondo en los capítulos 5 y 6'):'')+'. Pulsa «Más» en una tarjeta para ver su nombre en español, dónde está hoy y qué trae Python.';
+  }
+  $('#p62-fam').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;fam=b.dataset.v;raiz.querySelectorAll('#p62-fam button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));pintar();});
+  $('#p62-prob').addEventListener('change',ev=>{prob=ev.target.value;pintar();});
+  $('#p62-q').addEventListener('input',ev=>{q=ev.target.value;pintar();});
+  pintar();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="06-lab-3"]');
+  const $=s=>raiz.querySelector(s);
+  let ver='sin',hora=9,filasDb=0,smsReales=0,corridas=0;
+  const out=$('#p63-out');
+  const rep=()=>({bd:$('#p63-bd').checked,rel:$('#p63-rel').checked,sms:$('#p63-sms').checked});
+  function codigo(){
+    const r=rep();
+    if(ver==='sin'){
+      return [
+        ['class ServicioAcoplado:',''],
+        ['    def reservar(self, paciente, servicio, inicio):',''],
+        [r.bd?'        repositorio = RepositorioEnMemoria()   # editado':'        repositorio = RepositorioSQLite("citas.db")',r.bd?'p63-editar':''],
+        [r.rel?'        ahora = datetime(2026, 12, 4, 9, 0)    # editado':'        ahora = datetime.now()',r.rel?'p63-editar':''],
+        ['        if inicio - ahora < timedelta(hours=2):',''],
+        ['            raise ValueError("2 horas de anticipación")',''],
+        ['        if repositorio.cuantas_del_paciente(...) >= 1:',''],
+        ['            raise ValueError("ya tiene una cita ese día")',''],
+        ['        repositorio.guardar(cita)',''],
+        [r.sms?'        AvisadorFalso().avisar(...)            # editado':'        AvisadorSMS().avisar(paciente, ...)',r.sms?'p63-editar':'']
+      ];
+    }
+    return [
+      ['class ServicioDeReservas:',''],
+      ['    def __init__(self, repositorio, reloj, avisador):',''],
+      ['        self.repositorio, self.reloj = repositorio, reloj',''],
+      ['        self.avisador = avisador',''],
+      ['    def reservar(self, paciente, servicio, inicio):',''],
+      ['        if inicio - self.reloj.ahora() < timedelta(hours=2):',''],
+      ['            raise ValueError("2 horas de anticipación")',''],
+      ['        if self.repositorio.cuantas_del_paciente(...) >= 1:',''],
+      ['            raise ValueError("ya tiene una cita ese día")',''],
+      ['        self.repositorio.guardar(cita)',''],
+      ['        self.avisador.avisar(paciente, ...)','']
+    ];
+  }
+  function prueba(){
+    const r=rep();
+    if(ver==='sin')return [['def test_reserva_las_11_30():',''],['    servicio = ServicioAcoplado()',''],['    cita = servicio.reservar("P-0042", "consulta", hoy_11_30)',''],['    assert cita.consultorio == "Consultorio 1"','']];
+    return [['def test_reserva_las_11_30():',''],
+      [r.bd?'    repositorio = RepositorioEnMemoria()':'    repositorio = RepositorioSQLite("citas.db")',r.bd?'p63-falso':''],
+      [r.rel?'    reloj = RelojFijo(hoy_9_00)':'    reloj = RelojDelSistema()',r.rel?'p63-falso':''],
+      [r.sms?'    avisador = AvisadorFalso()':'    avisador = AvisadorSMS()',r.sms?'p63-falso':''],
+      ['    servicio = ServicioDeReservas(repositorio, reloj, avisador)',''],
+      ['    cita = servicio.reservar("P-0042", "consulta", hoy_11_30)',''],
+      ['    assert cita.consultorio == "Consultorio 1"','']];
+  }
+  function lineas(pre,arr){pre.textContent='';arr.forEach(([t,c])=>{const s=document.createElement('span');s.textContent=t;if(c)s.className=c;pre.appendChild(s);});}
+  function efectos(){
+    const ul=$('#p63-ef');ul.textContent='';
+    const li=(t,c)=>{const x=document.createElement('li');x.textContent=t;if(c)x.className=c;ul.appendChild(x);};
+    li('corridas de la prueba: '+corridas);
+    li('filas en el archivo citas.db: '+filasDb,filasDb?'p63-mal':'p63-bien');
+    li('SMS enviados a pacientes reales: '+smsReales,smsReales?'p63-mal':'p63-bien');
+  }
+  function pintar(){
+    lineas($('#p63-serv'),codigo());lineas($('#p63-prueba'),prueba());
+    const r=rep(),n=(r.bd?1:0)+(r.rel?1:0)+(r.sms?1:0);
+    const s1=$('#p63-s1');
+    if(ver==='sin'){s1.textContent=n?n+' línea(s) del servicio editadas para probar':'sin editar';s1.classList.toggle('p63-mal',n>0);}
+    else{s1.textContent='0 líneas editadas';s1.classList.remove('p63-mal');}
+    efectos();
+  }
+  function correr(){
+    const r=rep();corridas++;
+    const ahora=r.rel?9:hora;
+    let res,ok;
+    if(11.5-ahora<2){res='FALLA: ValueError("2 horas de anticipación"). Con la hora real ('+String(hora).padStart(2,'0')+':00), las 11:30 de hoy ya no se pueden reservar.';ok=false;}
+    else if(!r.bd&&filasDb>0){res='FALLA: ValueError("ya tiene una cita ese día"). La base real quedó con la cita de una corrida anterior.';ok=false;}
+    else{res='PASA: la cita quedó en el Consultorio 1.';ok=true;
+      if(!r.bd)filasDb++;
+      if(!r.sms)smsReales++;}
+    const e=$('#p63-res');e.textContent=res;e.className='p63-res '+(ok?'p63-bien':'p63-mal');
+    pintar();
+    const avisos=[];
+    if(!r.rel)avisos.push('depende de la hora a la que se corre');
+    if(!r.bd)avisos.push('ensucia citas.db para la próxima corrida');
+    if(!r.sms&&ok)avisos.push('mandó un SMS de verdad');
+    let t=(ok?'Pasó':'Falló')+(avisos.length?', pero la prueba '+avisos.join(', ')+'.':', y sin efectos reales: la prueba se puede correr mil veces, a cualquier hora, con el mismo resultado.');
+    if(ver==='sin'&&(r.bd||r.rel||r.sms))t+=' Ojo: para reemplazar esas piezas hubo que editar el código del servicio, el mismo que va a producción.';
+    if(ver==='con'&&(r.bd||r.rel||r.sms))t+=' El servicio no se tocó: los dobles entraron por el constructor, desde la prueba.';
+    out.textContent=t;
+  }
+  $('#p63-ver').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;ver=b.dataset.v;raiz.querySelectorAll('#p63-ver button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));pintar();
+    out.textContent=ver==='sin'?'Sin inyección, el servicio crea su base de datos, lee la hora real y manda el SMS. Para reemplazar algo hay que editar su código.':'Con inyección, el servicio recibe las tres piezas en su constructor. Marca qué reemplazar y mira que solo cambia la prueba.';});
+  ['#p63-bd','#p63-rel','#p63-sms'].forEach(id=>$(id).addEventListener('change',()=>{pintar();
+    out.textContent=ver==='sin'?'Para usar ese doble hay que editar la línea resaltada del servicio. Esa edición no puede quedar así en producción.':'El doble se crea en la prueba (línea resaltada) y entra por el constructor. El servicio sigue igual.';}));
+  $('#p63-hora').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;hora=+b.dataset.v;raiz.querySelectorAll('#p63-hora button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+    out.textContent='La hora real al correr la prueba ahora es '+String(hora).padStart(2,'0')+':00. Solo importa si el reloj no está reemplazado.';});
+  $('#p63-correr').addEventListener('click',correr);
+  $('#p63-limpiar').addEventListener('click',()=>{filasDb=0;pintar();out.textContent='Borraste citas.db a mano: el arreglo que hay que recordar antes de cada corrida cuando la prueba usa la base real.';});
+  pintar();
+  out.textContent='Corre la prueba dos veces seguidas sin reemplazar nada. Después cambia la hora real a las 16:00. Luego reemplaza piezas en cada versión y compara qué código tuviste que tocar.';
+})();
+</script>
+</body>
+</html>

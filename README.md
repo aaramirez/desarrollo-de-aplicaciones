@@ -4,7 +4,7 @@ El oficio de construir software en equipo: del requisito a producción, lenguaje
 
 **Ver en línea:** https://aaramirez.github.io/desarrollo-de-aplicaciones/
 
-Este repositorio solo tiene el sitio generado. El curso está en preparación: la tabla de contenido ya está publicada para revisión.
+Este repositorio solo tiene el sitio generado. Curso completo: 11 capítulos con laboratorios interactivos, diagramas, prácticas y el proyecto de ejemplo `citas-ejemplo.zip`.
 
 | # | Capítulo |
 |---|---|

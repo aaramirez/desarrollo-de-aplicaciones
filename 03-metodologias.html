@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Metodologías y estimación · Ingeniería de software · Ingeniería de software</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El oficio de construir software en equipo: del requisito a producción, código limpio, patrones de diseño, manejo de errores, pruebas, arquitectura, revisión de código y programar con IA.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="metodologias">
+<header class="topbar"><a class="brand" href="index.html">Ingeniería de <b>software</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 03 DE 11</span><h1>Metodologías: cascada, Scrum, Kanban y cómo estimar</h1><p class="lede">Con las historias de la reserva escritas, el equipo de Clínica Ejemplo tiene que decidir en qué orden se hacen, quién hace qué y cuándo estará listo. Este capítulo cuenta las formas más usadas de organizar ese trabajo (la cascada, Scrum y Kanban), por qué el Manifiesto Ágil de 2001 cambió la conversación, por qué estimar es tan difícil y qué métricas del flujo dicen la verdad sobre cuánto tarda un equipo.</p></header>
+<section><h2>Cascada: cuándo funciona y cuándo no</h2><div class="prose"><p>En el capítulo 2, Joaquín Ferrer, el administrador de Clínica Ejemplo, pidió que los pacientes reserven citas en línea, y Lucía Paredes, la dueña de producto, convirtió ese pedido en historias de usuario con criterios de aceptación. Ahora hay diez historias sobre la mesa, de la H1 a la H10: ver los horarios libres, reservar, recibir la confirmación, cancelar, la agenda del día por consultorio, pagar en línea y otras. Falta decidir <b>cómo se organiza el trabajo</b>: en qué orden se hacen, quién decide qué entra, cuándo se muestra algo a Joaquín y cómo se sabe si el proyecto va bien. Una <b>metodología</b> (<i>methodology</i>, <i>process framework</i>) es ese conjunto de acuerdos.</p><p>La forma más intuitiva es la de una obra: primero se piden todos los requisitos, después se diseña todo, después se construye todo, después se prueba todo y al final se entrega. Cada etapa empieza cuando termina la anterior y produce un documento que la siguiente toma como entrada. A ese modelo se lo llama <b>cascada</b> (<i>waterfall</i>), porque en los diagramas las etapas bajan como escalones y el agua no vuelve hacia arriba.</p></div><div class="analogia"><b>Imagínalo así</b><p>Construir una casa se hace en cascada por buenas razones: nadie vierte los cimientos antes de tener los planos, y cambiar la ubicación de un baño cuando las paredes ya están levantadas cuesta mucho más que cambiarla en el plano. Si sabes exactamente qué casa quieres y no vas a cambiar de idea, conviene. El problema aparece cuando el dueño ve la casa terminada y recién ahí descubre que la cocina debía mirar al jardín.</p></div><div class="prose"><p>La historia del modelo tiene una ironía. El artículo que se cita como su origen, <i>Managing the Development of Large Software Systems</i>, de Winston Royce (1970), dibuja la secuencia de etapas y enseguida advierte que, hecha así, es riesgosa e invita al fracaso: los problemas de diseño se descubren en las pruebas, al final, cuando corregirlos obliga a rehacer todo. Royce proponía agregar vueltas atrás entre etapas, construir una primera versión piloto para tirarla y aprender, y meter al cliente en el proceso. La palabra «cascada» ni siquiera aparece en su artículo; se le puso después, y la versión que se enseñó durante décadas fue la secuencia que el propio Royce criticaba.</p></div><figure class="fig fig-esquema" id="03-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 440" style="min-width:760px" role="img" aria-label="La cascada. Cinco etapas en escalera: requisitos, diseño, construcción, pruebas y operación, cada una entrega un documento a la siguiente. Las flechas llenas bajan siempre. Las flechas punteadas que suben, de pruebas a diseño y de diseño a requisitos, son las vueltas atrás que Winston Royce dibujó en 1970. Abajo, la reserva de citas en cascada: cinco meses en los que Joaquín no ve nada funcionando hasta el mes cinco.">
+<defs>
+<marker id="f03d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<rect x="20" y="40" width="160" height="56" rx="10" class="c-apl"/>
+<text x="100" y="64" class="t t-b k-apl" text-anchor="middle">Requisitos</text>
+<text x="100" y="84" class="t t-xs t-m" text-anchor="middle">DOCUMENTO DE REQUISITOS</text>
+<rect x="190" y="100" width="160" height="56" rx="10" class="c-tra"/>
+<text x="270" y="124" class="t t-b k-tra" text-anchor="middle">Diseño</text>
+<text x="270" y="144" class="t t-xs t-m" text-anchor="middle">DOCUMENTO DE DISEÑO</text>
+<rect x="360" y="160" width="160" height="56" rx="10" class="c-red"/>
+<text x="440" y="184" class="t t-b k-red" text-anchor="middle">Construcción</text>
+<text x="440" y="204" class="t t-xs t-m" text-anchor="middle">CÓDIGO COMPLETO</text>
+<rect x="530" y="220" width="160" height="56" rx="10" class="c-enl"/>
+<text x="610" y="244" class="t t-b k-enl" text-anchor="middle">Pruebas</text>
+<text x="610" y="264" class="t t-xs t-m" text-anchor="middle">INFORME DE PRUEBAS</text>
+<rect x="700" y="280" width="180" height="56" rx="10" class="c-fis"/>
+<text x="790" y="304" class="t t-b k-fis" text-anchor="middle">Operación</text>
+<text x="790" y="324" class="t t-xs t-m" text-anchor="middle">SISTEMA ENTREGADO</text>
+<path d="M180 68H232V96" class="ln" style="stroke-width:2" marker-end="url(#f03d1-a)"/>
+<path d="M350 128H402V156" class="ln" style="stroke-width:2" marker-end="url(#f03d1-a)"/>
+<path d="M520 188H572V216" class="ln" style="stroke-width:2" marker-end="url(#f03d1-a)"/>
+<path d="M690 248H742V276" class="ln" style="stroke-width:2" marker-end="url(#f03d1-a)"/>
+<path d="M610 220C610 150 450 110 354 118" class="ln ln-d" style="stroke-width:2" marker-end="url(#f03d1-a)"/>
+<path d="M270 100C270 40 230 30 184 46" class="ln ln-d" style="stroke-width:2" marker-end="url(#f03d1-a)"/>
+<text x="560" y="128" class="t t-s">las pruebas revelan</text>
+<text x="560" y="144" class="t t-s">un error de diseño</text>
+<text x="300" y="34" class="t t-s">el diseño revela un requisito</text>
+<text x="300" y="50" class="t t-s">que faltaba</text>
+<text x="640" y="40" class="t t-s t-b">— camino que se enseñó</text>
+<text x="640" y="58" class="t t-s t-b">- - vueltas que dibujó Royce (1970)</text>
+<path d="M20 362H880" class="ln ln-d"/>
+<text x="20" y="386" class="t t-s t-b">La reserva de citas en cascada</text>
+<g>
+<rect x="250" y="372" width="120" height="24" rx="4" class="caja"/><text x="310" y="389" class="t t-xs" text-anchor="middle">MES 1 · REQUISITOS</text>
+<rect x="376" y="372" width="120" height="24" rx="4" class="caja"/><text x="436" y="389" class="t t-xs" text-anchor="middle">MES 2 · DISEÑO</text>
+<rect x="502" y="372" width="120" height="24" rx="4" class="caja"/><text x="562" y="389" class="t t-xs" text-anchor="middle">MES 3 · CÓDIGO</text>
+<rect x="628" y="372" width="120" height="24" rx="4" class="caja"/><text x="688" y="389" class="t t-xs" text-anchor="middle">MES 4 · PRUEBAS</text>
+<rect x="754" y="372" width="126" height="24" rx="4" class="c-fis"/><text x="817" y="389" class="t t-xs k-fis" text-anchor="middle">MES 5 · ENTREGA</text>
+</g>
+<text x="250" y="422" class="t t-s t-m">Joaquín no ve nada funcionando durante cuatro meses; sus correcciones llegan cuando todo está construido.</text>
+</svg></div><figcaption><b>La cascada y lo que Royce advirtió.</b> Cinco escalones de izquierda a derecha y de arriba abajo: requisitos, diseño, construcción, pruebas y operación, cada uno con el documento que entrega a la siguiente. Las flechas llenas son el camino que se enseñó: siempre hacia abajo. Las flechas punteadas que suben son las que Royce dibujó en 1970: de pruebas a diseño y de diseño a requisitos, porque lo que se descubre tarde obliga a volver. Abajo, la reserva de citas en cascada: Joaquín ve la primera pantalla funcionando recién en el mes cinco.</figcaption></figure><div class="prose"><p>¿Cuándo funciona la cascada? Cuando los requisitos son estables y se conocen bien, cuando el costo de cambiar es alto por naturaleza (software que va dentro de un equipo médico, de un auto o de un satélite, donde cada versión pasa por una certificación) y cuando un contrato o una norma exige documentos aprobados antes de seguir. ¿Cuándo no? Cuando quien pide no sabe del todo lo que quiere hasta que lo ve, que es el caso de casi todo el software de negocio. En la reserva de citas, Joaquín no sabe todavía si los pacientes prefieren elegir el consultorio o les da igual, ni si van a cancelar desde el celular o por teléfono. En cascada, esas respuestas llegan cuando ya está todo construido.</p><p>Además, como viste en el capítulo 1, un error cuesta más cuanto más tarde se descubre, y la cascada pone todas las pruebas al final. Las metodologías que siguen intentan lo contrario: descubrir pronto, en ciclos cortos, que algo estaba mal.</p></div></section>
+<section><h2>El Manifiesto Ágil (2001)</h2><div class="prose"><p>Durante los años noventa varios grupos probaron, cada uno por su lado, formas más livianas de trabajar: <b>Scrum</b>, <b>programación extrema</b> (<i>Extreme Programming</i>, XP), <b>DSDM</b> (<i>Dynamic Systems Development Method</i>, método de desarrollo de sistemas dinámicos), <b>Crystal</b>, <b>desarrollo guiado por funcionalidades</b> (<i>Feature-Driven Development</i>, FDD). En febrero de 2001, diecisiete de esas personas se reunieron tres días en una estación de esquí de Snowbird, en Utah (Estados Unidos), para ver qué tenían en común. Entre ellos estaban Kent Beck, Ward Cunningham, Martin Fowler, Robert C. Martin, Ken Schwaber y Jeff Sutherland, nombres que vuelven en este curso. El resultado fue una página corta, el <b>Manifiesto por el Desarrollo Ágil de Software</b> (<i>Manifesto for Agile Software Development</i>), con cuatro valores. Así dice la traducción oficial al español:</p><ul><li><b>Individuos e interacciones</b> sobre procesos y herramientas.</li><li><b>Software funcionando</b> sobre documentación extensiva.</li><li><b>Colaboración con el cliente</b> sobre negociación contractual.</li><li><b>Respuesta ante el cambio</b> sobre seguir un plan.</li></ul><p>Y cierra con la frase que más se olvida: «Esto es, aunque valoramos los elementos de la derecha, valoramos más los de la izquierda». El manifiesto no dice que no haya documentación, ni planes, ni herramientas. Dice qué gana cuando hay que elegir. Un equipo que no documenta ni planifica nada no es ágil: improvisa.</p><p>Además, el manifiesto trae doce principios. Tres resumen el espíritu: entregar software que funciona con frecuencia, de un par de semanas a un par de meses, prefiriendo el plazo más corto; aceptar que los requisitos cambien, incluso tarde; y que el software que funciona sea la medida principal del progreso. El último principio pide que el equipo reflexione a intervalos regulares sobre cómo ser más efectivo y ajuste su conducta: la mejora del propio proceso es parte del trabajo.</p></div><div class="analogia"><b>Imagínalo así</b><p>La diferencia entre la cascada y lo ágil se parece a la de un viaje con itinerario cerrado frente a uno con escalas. En el primero, compras todo antes de salir y, si llueve en la playa, igual vas a la playa. En el segundo, decides la siguiente parada al llegar a cada ciudad, con lo que aprendiste en la anterior. Sigues teniendo un destino y un presupuesto; lo que cambia es cada cuánto vuelves a decidir.</p></div><div class="prose"><p>Lo ágil no es una metodología: es una familia de valores. Las dos formas concretas más extendidas de ponerlos en práctica son Scrum y Kanban, y muchos equipos mezclan piezas de las dos. «Ágil» también se volvió una etiqueta comercial: lo que importa es si el equipo entrega con frecuencia algo que funciona y aprende de lo que pasó.</p></div></section>
+<section><h2>Scrum: roles, sprints y ceremonias</h2><div class="prose"><p><b>Scrum</b> es un marco de trabajo que organiza el desarrollo en ciclos de duración fija llamados <b>sprints</b> (<i>sprints</i>), de un mes o menos (lo más común son dos semanas). Su nombre viene del <i>scrum</i> del rugby, la formación en que todo el equipo empuja junto; Hirotaka Takeuchi e Ikujiro Nonaka usaron la imagen en 1986, en un artículo sobre equipos de producto en empresas japonesas, y Ken Schwaber y Jeff Sutherland presentaron Scrum para software en 1995. Desde entonces lo mantienen en una guía corta y gratuita, la <b>Guía de Scrum</b> (<i>The Scrum Guide</i>), cuya versión de 2020 es la vigente. Todo lo que sigue sale de ella.</p><p>El <b>equipo Scrum</b> (<i>Scrum Team</i>) es pequeño, normalmente de diez personas o menos, y tiene tres responsabilidades:</p><ul><li>La <b>dueña de producto</b> (<i>Product Owner</i>) decide qué se construye y en qué orden, para maximizar el valor. En la reserva de citas es Lucía Paredes: habla con Joaquín, ordena el backlog y acepta o rechaza lo terminado.</li><li>Los <b>desarrolladores</b> (<i>Developers</i>) son quienes construyen el incremento: programan, prueban, diseñan. En el proyecto de reservas, Bruno Salas escribe el código y Elena Vidal, la analista de calidad, escribe los criterios de aceptación y revisa las pruebas. Para Scrum los dos son «desarrolladores», porque el término incluye a todo el que hace el trabajo.</li><li>El <b>Scrum Master</b> cuida que el equipo use Scrum bien: facilita las reuniones, quita obstáculos y ayuda a la organización a entender el método. No es un jefe de proyecto que reparte tareas.</li></ul><p>El trabajo vive en tres <b>artefactos</b> (<i>artifacts</i>), cada uno con un compromiso que le da sentido. La <b>pila del producto</b> (<i>Product Backlog</i>), que casi todos los equipos llaman backlog, es la lista ordenada de todo lo que podría hacerse, con su <b>objetivo del producto</b> (<i>Product Goal</i>). El <b>backlog del sprint</b> (<i>Sprint Backlog</i>) es lo que el equipo eligió para este sprint, con su <b>objetivo del sprint</b> (<i>Sprint Goal</i>), una frase que explica para qué. Y el <b>incremento</b> (<i>Increment</i>) es lo terminado, que tiene que cumplir la <b>definición de terminado</b> (<i>Definition of Done</i>): la lista de condiciones que todo trabajo cumple para considerarse hecho (con pruebas, revisado, desplegado en el ambiente de pruebas).</p></div><figure class="fig fig-flujo" id="03-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 440" style="min-width:760px" role="img" aria-label="El ciclo de un sprint de Scrum. A la izquierda, el backlog del producto ordenado por Lucía. Paso 1, la planificación del sprint elige las historias de arriba y escribe el objetivo del sprint. Paso 2, el backlog del sprint dentro de un círculo que representa las dos semanas. Paso 3, la reunión diaria de 15 minutos, un círculo pequeño encima. Paso 4, el incremento que cumple la definición de terminado. Paso 5, la revisión del sprint con Joaquín. Paso 6, la retrospectiva del equipo. Una flecha vuelve al principio: el siguiente sprint empieza enseguida.">
+<defs>
+<marker id="f03d2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<text x="20" y="40" class="t t-b">Backlog del producto</text>
+<text x="20" y="58" class="t t-xs t-m">ORDENADO POR LUCÍA</text>
+<rect x="20" y="70" width="170" height="30" rx="6" class="c-apl"/><text x="30" y="90" class="t t-s">H1 Ver horarios libres</text>
+<rect x="20" y="106" width="170" height="30" rx="6" class="c-apl"/><text x="30" y="126" class="t t-s">H2 Reservar una cita</text>
+<rect x="20" y="142" width="170" height="30" rx="6" class="c-apl"/><text x="30" y="162" class="t t-s">H3 Confirmación</text>
+<rect x="20" y="178" width="170" height="30" rx="6" class="caja"/><text x="30" y="198" class="t t-s">H4 Cancelar</text>
+<rect x="20" y="214" width="170" height="30" rx="6" class="caja"/><text x="30" y="234" class="t t-s">H5 Citas de un paciente</text>
+<rect x="20" y="250" width="170" height="30" rx="6" class="caja"/><text x="30" y="270" class="t t-s">H6 Recordatorio</text>
+<text x="105" y="302" class="t t-s t-m" text-anchor="middle">…</text>
+<path d="M194 120H270" class="ln" style="stroke-width:2" marker-end="url(#f03d2-a)"/>
+<text x="200" y="104" class="t t-s t-b">① planificación</text>
+<text x="200" y="142" class="t t-xs t-m">HASTA 8 H</text>
+<circle cx="410" cy="190" r="126" class="c-tra"/>
+<text x="410" y="122" class="t t-b k-tra" text-anchor="middle">② Sprint: dos semanas</text>
+<text x="410" y="142" class="t t-s" text-anchor="middle">Objetivo: «un paciente puede</text>
+<text x="410" y="158" class="t t-s" text-anchor="middle">reservar y recibir su confirmación»</text>
+<rect x="335" y="174" width="150" height="24" rx="5" class="caja"/><text x="345" y="191" class="t t-s">H1 · H2 · H3</text>
+<text x="410" y="222" class="t t-xs t-m" text-anchor="middle">BACKLOG DEL SPRINT</text>
+<text x="410" y="244" class="t t-s" text-anchor="middle">Bruno y Elena construyen</text>
+<text x="410" y="260" class="t t-s" text-anchor="middle">y prueban</text>
+<circle cx="410" cy="40" r="30" class="c-red"/>
+<text x="410" y="38" class="t t-xs k-red" text-anchor="middle">③ DIARIA</text>
+<text x="410" y="52" class="t t-xs k-red" text-anchor="middle">15 MIN</text>
+<path d="M380 52C360 62 352 70 350 78" class="ln" marker-end="url(#f03d2-a)"/>
+<path d="M466 74C462 66 454 60 440 52" class="ln" marker-end="url(#f03d2-a)"/>
+<path d="M536 190H600" class="ln" style="stroke-width:2" marker-end="url(#f03d2-a)"/>
+<rect x="604" y="150" width="276" height="80" rx="12" class="c-enl"/>
+<text x="742" y="176" class="t t-b k-enl" text-anchor="middle">④ Incremento</text>
+<text x="742" y="196" class="t t-s" text-anchor="middle">cumple la definición de terminado:</text>
+<text x="742" y="214" class="t t-s" text-anchor="middle">con pruebas, revisado, desplegado</text>
+<rect x="604" y="262" width="132" height="62" rx="10" class="c-fis"/>
+<text x="670" y="286" class="t t-b k-fis" text-anchor="middle">⑤ Revisión</text>
+<text x="670" y="306" class="t t-xs t-m" text-anchor="middle">CON JOAQUÍN · 4 H</text>
+<rect x="748" y="262" width="132" height="62" rx="10" class="d-sis"/>
+<text x="814" y="286" class="t t-b k-sis" text-anchor="middle">⑥ Retro</text>
+<text x="814" y="306" class="t t-xs t-m" text-anchor="middle">EL EQUIPO · 3 H</text>
+<path d="M742 230V258" class="ln" marker-end="url(#f03d2-a)"/>
+<path d="M736 293H744" class="ln"/>
+<path d="M814 324V372H105V306" class="ln ln-d" style="stroke-width:2" marker-end="url(#f03d2-a)"/>
+<text x="460" y="394" class="t t-s" text-anchor="middle">el siguiente sprint empieza enseguida, con el backlog ajustado en la revisión</text>
+<text x="460" y="420" class="t t-xs t-m" text-anchor="middle">TIEMPOS MÁXIMOS DE LA GUÍA DE SCRUM 2020 PARA UN SPRINT DE UN MES; MENOS SI EL SPRINT ES MÁS CORTO</text>
+</svg></div><figcaption><b>El ciclo de un sprint de Scrum.</b> A la izquierda, el backlog del producto ordenado por Lucía, con las historias de la reserva. ① La planificación del sprint elige las de arriba y escribe el objetivo del sprint. ② El backlog del sprint queda en el centro, dentro de un círculo grande que representa las dos semanas, con un círculo pequeño encima: ③ la reunión diaria de 15 minutos. ④ Al final sale el incremento, que cumple la definición de terminado. ⑤ La revisión del sprint lo muestra a Joaquín y ajusta el backlog. ⑥ La retrospectiva mira cómo trabajó el equipo. Una flecha vuelve del final al principio: el siguiente sprint empieza enseguida.</figcaption></figure><div class="prose"><p>Los <b>eventos</b> (<i>events</i>), que mucha gente llama ceremonias, son cinco, y la guía les pone un tiempo máximo para un sprint de un mes (para sprints más cortos, menos):</p><ol class="steps"><li><span><b>El sprint</b> contiene a todos los demás. Durante el sprint no se cambia el objetivo, aunque el detalle del trabajo puede ajustarse.</span></li><li><span><b>La planificación del sprint</b> (<i>Sprint Planning</i>), de hasta ocho horas: por qué este sprint es valioso, qué se puede terminar y cómo.</span></li><li><span><b>La reunión diaria</b> (<i>Daily Scrum</i>), de 15 minutos, para que los desarrolladores revisen el avance hacia el objetivo y ajusten el plan del día. No es un informe al jefe.</span></li><li><span><b>La revisión del sprint</b> (<i>Sprint Review</i>), de hasta cuatro horas: el equipo muestra lo terminado a los interesados y juntos deciden qué sigue. Aquí Joaquín prueba la pantalla de reservas y dice si los horarios se entienden.</span></li><li><span><b>La retrospectiva</b> (<i>Sprint Retrospective</i>), de hasta tres horas: qué salió bien, qué no y qué se cambia en el siguiente sprint.</span></li></ol></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Lee el backlog del proyecto y arma tu sprint en un archivo</h3></div><p>Vas a descargar el proyecto de ejemplo del curso, crear su entorno virtual y abrir el backlog de la versión 2 de las reservas. Necesitas Python 3.11 o más nuevo.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd $HOME</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl.exe -L -o citas-ejemplo.zip https://aaramirez.github.io/desarrollo-de-aplicaciones/citas-ejemplo.zip</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Expand-Archive citas-ejemplo.zip -DestinationPath .</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd citas-ejemplo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pip install -r requirements.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-Content cap03_metodologias\backlog.md</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-Content cap03_metodologias\sprints.csv</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl -L -o citas-ejemplo.zip https://aaramirez.github.io/desarrollo-de-aplicaciones/citas-ejemplo.zip</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>unzip citas-ejemplo.zip</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd citas-ejemplo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pip install -r requirements.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cat cap03_metodologias/backlog.md</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cat cap03_metodologias/sprints.csv</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Lee las siete historias del backlog, ordenadas por Lucía. Fíjate en cuáles tienen puntos y cuáles dicen <code>?</code>.</span></li><li><span>Mira <code>sprints.csv</code>: cuántos puntos comprometió el equipo en cada sprint y cuántos terminó.</span></li><li><span>En un papel (o en un archivo <code>sprint6.md</code>), escribe un objetivo del sprint de una frase y elige las historias de arriba que entran, sin pasarte de lo que el equipo terminó en promedio.</span></li></ol><p><b>Qué observar:</b> en <code>sprints.csv</code> el equipo comprometió más de lo que terminó en tres de los cinco sprints (15 y 8 en el primero). Es lo normal al principio y es la razón por la que la planificación usa lo que el equipo terminó, no lo que prometió. El objetivo del sprint te obliga a elegir historias que tengan sentido juntas, no solo las que caben. Las que dicen <code>?</code> todavía no se pueden planificar: les pondrás número en la sección de estimación.</p></div></section>
+<section><h2>Kanban: el flujo, el tablero y el límite de trabajo en curso</h2><div class="prose"><p>Kanban viene de otro lado: de las fábricas. En japonés, <i>kanban</i> quiere decir tarjeta o cartel, y en el sistema de producción de Toyota, que Taiichi Ohno desarrolló entre los años cuarenta y setenta, una tarjeta autorizaba a producir una pieza solo cuando la etapa siguiente la necesitaba. A esa idea se la llama <b>sistema de tirar</b> (<i>pull system</i>): el trabajo no se empuja hacia adelante porque alguien terminó su parte, sino que la etapa siguiente lo tira cuando tiene lugar. David J. Anderson adaptó la idea al trabajo de software y la contó en un libro de 2010; hoy la describe una guía breve y gratuita, la <b>Guía de Kanban</b> (<i>The Kanban Guide</i>).</p><p>Kanban no tiene sprints ni roles nuevos; agrega tres prácticas a lo que el equipo ya hace: <b>hacer visible el flujo</b> en un <b>tablero</b> (<i>board</i>), <b>limitar el trabajo en curso</b> y <b>medir y mejorar</b> el flujo. El tablero tiene una columna por etapa (por hacer, desarrollo, revisión, hecho) y una tarjeta por cada pieza de trabajo.</p><p>La pieza central es el <b>límite de trabajo en curso</b> (<i>work in progress limit</i>, límite de WIP): un número máximo de tarjetas que puede haber al mismo tiempo en una columna o en todo el tablero. Si la columna de desarrollo tiene límite 3 y ya tiene tres tarjetas, nadie empieza una cuarta, aunque esté libre: primero ayuda a terminar lo que está en curso. De ahí sale el patrón de este capítulo: terminar antes de empezar.</p></div><div class="analogia"><b>Imagínalo así</b><p>Una cocina de restaurante con diez platos a medio hacer no sirve más rápido que una con tres: sirve más lento, porque el cocinero salta de una sartén a otra, se le enfrían cosas y se olvida de alguna. Un buen jefe de cocina no acepta más comandas de las que la cocina puede terminar; las deja esperando en el riel. Las comandas en el riel son el «por hacer», las sartenes en el fuego son el trabajo en curso, y el límite es cuántas sartenes se encienden a la vez.</p></div><figure class="fig fig-esquema" id="03-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 420" style="min-width:760px" role="img" aria-label="Un tablero Kanban con límites. Cuatro columnas: Por hacer, Desarrollo con límite 3, Revisión con límite 2 y Hecho. Desarrollo tiene tres tarjetas y está llena; una de ellas, H6, está bloqueada esperando una respuesta de Joaquín. Revisión tiene una tarjeta. Las flechas van de derecha a izquierda porque el trabajo se tira: cuando Elena termina una revisión queda un lugar, desarrollo le pasa una tarjeta, y solo entonces entra una nueva desde Por hacer. Con la columna llena, quien queda libre ayuda a destrabar la tarjeta bloqueada.">
+<defs>
+<marker id="f03d3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<rect x="20" y="20" width="200" height="290" rx="10" class="caja"/>
+<rect x="240" y="20" width="200" height="290" rx="10" class="caja" style="stroke:var(--warm);stroke-width:2"/>
+<rect x="460" y="20" width="200" height="290" rx="10" class="caja"/>
+<rect x="680" y="20" width="200" height="290" rx="10" class="caja"/>
+<text x="120" y="46" class="t t-b" text-anchor="middle">Por hacer</text>
+<text x="340" y="46" class="t t-b" text-anchor="middle">Desarrollo</text>
+<text x="340" y="64" class="t t-xs" text-anchor="middle" style="fill:var(--warm)">LÍMITE 3 · LLENA</text>
+<text x="560" y="46" class="t t-b" text-anchor="middle">Revisión</text>
+<text x="560" y="64" class="t t-xs t-m" text-anchor="middle">LÍMITE 2</text>
+<text x="780" y="46" class="t t-b" text-anchor="middle">Hecho</text>
+<rect x="36" y="80" width="168" height="40" rx="6" class="c-apl"/><text x="46" y="98" class="t t-s t-b">H11</text><text x="46" y="113" class="t t-xs">EXPORTAR LA AGENDA</text>
+<rect x="36" y="128" width="168" height="40" rx="6" class="c-apl"/><text x="46" y="146" class="t t-s t-b">H13</text><text x="46" y="161" class="t t-xs">AGENDA EN FERIADOS</text>
+<rect x="36" y="176" width="168" height="40" rx="6" class="c-apl"/><text x="46" y="194" class="t t-s t-b">H8</text><text x="46" y="209" class="t t-xs">PAGAR EN LÍNEA</text>
+<rect x="256" y="80" width="168" height="40" rx="6" class="c-tra"/><text x="266" y="98" class="t t-s t-b">H9</text><text x="266" y="113" class="t t-xs">MOVER UNA CITA</text>
+<rect x="256" y="128" width="168" height="54" rx="6" class="d-sis"/><text x="266" y="146" class="t t-s t-b k-sis">H6 · BLOQUEADA</text><text x="266" y="161" class="t t-xs">RECORDATORIO</text><text x="266" y="175" class="t t-xs">ESPERA A JOAQUÍN</text>
+<rect x="256" y="190" width="168" height="40" rx="6" class="c-tra"/><text x="266" y="208" class="t t-s t-b">H10</text><text x="266" y="223" class="t t-xs">MARCAR QUE NO LLEGÓ</text>
+<rect x="476" y="80" width="168" height="40" rx="6" class="c-red"/><text x="486" y="98" class="t t-s t-b">H7</text><text x="486" y="113" class="t t-xs">AGENDA DEL DÍA</text>
+<rect x="476" y="128" width="168" height="40" rx="6" class="caja" style="stroke-dasharray:4 4"/><text x="560" y="152" class="t t-xs t-m" text-anchor="middle">LUGAR LIBRE</text>
+<rect x="696" y="80" width="168" height="30" rx="6" class="c-enl"/><text x="706" y="100" class="t t-s">H1 · H2 · H3 · H4</text>
+<rect x="696" y="116" width="168" height="30" rx="6" class="c-enl"/><text x="706" y="136" class="t t-s">H5 · H12</text>
+<path d="M560 176C560 250 470 260 430 222" class="ln" style="stroke-width:2" marker-end="url(#f03d3-a)"/>
+<text x="470" y="276" class="t t-s">② tira la siguiente</text>
+<path d="M680 96H648" class="ln" style="stroke-width:2" marker-end="url(#f03d3-a)"/>
+<text x="664" y="170" class="t t-s" text-anchor="middle">① Elena</text>
+<text x="664" y="186" class="t t-s" text-anchor="middle">termina H7</text>
+<path d="M340 236C340 290 230 290 210 224" class="ln ln-d" style="stroke-width:2" marker-end="url(#f03d3-a)"/>
+<text x="232" y="300" class="t t-s">③ recién entonces</text>
+<path d="M20 334H880" class="ln ln-d"/>
+<text x="20" y="358" class="t t-s t-b">Con la columna llena, nadie empieza H11:</text>
+<text x="20" y="378" class="t t-s">quien queda libre ayuda a destrabar H6 (llama a Joaquín) o ayuda a Elena con la revisión.</text>
+<text x="20" y="398" class="t t-s">El límite convierte un bloqueo escondido en un problema visible.</text>
+</svg></div><figcaption><b>Un tablero Kanban con límites.</b> Cuatro columnas: «Por hacer», «Desarrollo (límite 3)», «Revisión (límite 2)» y «Hecho». En desarrollo hay tres tarjetas, una de ellas marcada como bloqueada porque espera una respuesta de Joaquín; la columna está llena. En revisión hay una. Las flechas van de derecha a izquierda, porque el trabajo se tira: cuando Elena termina una revisión, queda un lugar y la columna de desarrollo puede pasarle una tarjeta; solo entonces entra una nueva desde «Por hacer». Una nota al pie: con la columna llena, quien queda libre ayuda a destrabar la tarjeta bloqueada en lugar de empezar otra.</figcaption></figure><div class="prose"><p>¿Por qué limitar ayuda, si parece que deja gente sin hacer nada? Por tres razones. La primera es el <b>cambio de contexto</b> (<i>context switching</i>): una persona que alterna entre cuatro tareas pierde tiempo cada vez que retoma una. La segunda es que el trabajo empezado y no terminado no le sirve a nadie: una historia al 90 % no la puede usar ningún paciente. La tercera es que el límite saca a la luz los problemas. Sin límite, cuando una tarjeta se bloquea esperando una respuesta, el equipo empieza otra y el bloqueo pasa inadvertido durante días; con límite, el tablero se traba y alguien tiene que resolverlo.</p><p>El laboratorio simula el tablero del equipo de reservas: treinta tarjetas, tres personas que desarrollan, una que revisa y treinta días de trabajo, con bloqueos al azar pero siempre los mismos (semilla fija), para que puedas comparar límites con justicia.</p></div><div class="lab" id="03-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Tablero Kanban simulado: sube y baja el límite de trabajo en curso y mira cómo cambian el tiempo de ciclo y los bloqueos</h3></div><p class="hint">Mueve el límite de trabajo en curso y mira el resumen: cuántas tarjetas se terminaron en treinta días, cuánto tardó cada una en promedio y cuántos días pasaron tarjetas bloqueadas. Después mueve el día para ver el tablero como estaba en ese momento. La gráfica de abajo marca dónde está tu límite entre todos los posibles. La simulación es la misma que corre <code>kanban.py</code> en el proyecto, con la misma semilla.</p><style>
+[id="03-lab-1"] .k31-tablero{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+[id="03-lab-1"] .k31-col{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:6px;min-width:0;display:flex;flex-direction:column;gap:5px}
+[id="03-lab-1"] .k31-col h4{margin:0;font:600 .7rem/1.2 var(--f-display);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+[id="03-lab-1"] .k31-col h4 b{color:var(--ink)}
+[id="03-lab-1"] .k31-col.k31-llena{border-color:var(--warm)}
+[id="03-lab-1"] .k31-chips{display:flex;flex-wrap:wrap;gap:3px}
+[id="03-lab-1"] .k31-chip{font:600 .66rem/1 var(--f-mono);padding:4px 4px 5px;border-radius:5px;border:1px solid var(--line);background:var(--paper);position:relative;overflow:hidden;min-width:2.3em;text-align:center}
+[id="03-lab-1"] .k31-chip i{position:absolute;left:0;bottom:0;height:3px;background:var(--accent)}
+[id="03-lab-1"] .k31-chip.k31-bloq{border-color:var(--warm);background:var(--warm-soft);color:var(--warm)}
+[id="03-lab-1"] .k31-chip.k31-hecha{border-color:var(--good);background:var(--good-soft)}
+[id="03-lab-1"] .k31-graf svg{width:100%;max-width:560px;height:auto;display:block}
+[id="03-lab-1"] .k31-graf text{font:500 15px var(--f-display);fill:var(--muted)}
+[id="03-lab-1"] .k31-graf .k31-barra{fill:var(--accent-soft);stroke:var(--accent)}
+[id="03-lab-1"] .k31-graf .k31-barra.k31-sel{fill:var(--accent)}
+[id="03-lab-1"] .k31-graf .k31-linea{fill:none;stroke:var(--warm);stroke-width:2}
+[id="03-lab-1"] .k31-graf .k31-punto{fill:var(--warm)}
+[id="03-lab-1"] .k31-graf .k31-eje{stroke:var(--line)}
+[id="03-lab-1"] .k31-ley{display:flex;flex-wrap:wrap;gap:4px 14px;font:500 .78rem var(--f-display);color:var(--muted)}
+[id="03-lab-1"] .k31-ley span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--accent)}
+[id="03-lab-1"] .k31-ley span.k31-l2::before{background:var(--warm);border-radius:50%}
+@media (max-width:560px){[id="03-lab-1"] .k31-tablero{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<p class="hint">Simulación con semilla fija: 30 tarjetas de 1 a 5 unidades de trabajo, tres personas que desarrollan (cada una avanza una unidad por día en una tarjeta), una que revisa hasta dos tarjetas por día, un 6 % de probabilidad diaria de que una tarjeta en desarrollo quede bloqueada dos días y una pérdida de eficiencia por cada tarjeta en desarrollo por encima de tres. Es el mismo modelo de <code>kanban.py</code>.</p>
+<div class="ctls">
+  <label class="ctl">Límite de trabajo en curso <input type="range" id="k31-wip" min="1" max="11" step="1" value="3" aria-describedby="k31-out"><output id="k31-wip-o">3</output></label>
+  <label class="ctl">Día <input type="range" id="k31-dia" min="0" max="30" step="1" value="30"><output id="k31-dia-o">30</output></label>
+</div>
+<div class="k31-tablero" id="k31-tablero" aria-label="Tablero del día elegido"></div>
+<div class="readout" id="k31-out" aria-live="polite"></div>
+<div class="k31-graf" id="k31-graf"></div>
+<div class="k31-ley"><span>tarjetas hechas en 30 días</span><span class="k31-l2">tiempo de ciclo promedio (días)</span></div></div><div class="prose"><p>Los números de la simulación cuentan la historia completa. Con límite 1, cada tarjeta tarda poco (4,3 días en promedio), pero el equipo termina solo 6 en treinta días, porque dos de las tres personas no tienen en qué trabajar. Con límite 3 termina 22 y cada una tarda 3,9 días. Con límite 5 termina 24, pero cada una ya tarda 5,5 días. Con límite 10 termina 16, y cada una tarda casi 13 días. Y sin límite el equipo empieza las treinta tarjetas el primer día y, al día treinta, no terminó ninguna. El modelo es simple a propósito (la pérdida por cambio de contexto es una constante inventada), pero la forma de la curva es la que ven los equipos reales: hay una zona buena, y pasarse es peor que quedarse corto.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Corre el tablero simulado con distintos límites</h3></div><p>Vas a correr la misma simulación del laboratorio desde el proyecto de ejemplo. Desde la carpeta <code>citas-ejemplo</code>, con el entorno virtual activado:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python -m cap03_metodologias.kanban --wip 3</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap03_metodologias.kanban --wip 0</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap03_metodologias.kanban --todos</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Con <code>--wip 3</code>, mira en qué columna quedó cada tarjeta el día treinta y el tiempo de ciclo promedio.</span></li><li><span>Con <code>--wip 0</code> (sin límite), compara la columna de desarrollo y el número de tarjetas hechas.</span></li><li><span>Con <code>--todos</code>, busca el límite que termina más tarjetas y el que tiene el tiempo de ciclo más corto. ¿Son el mismo?</span></li><li><span>Abre <code>cap03_metodologias/kanban.py</code>, cambia <code>COSTO_CAMBIO = 0.1</code> por <code>0.0</code> y corre <code>--todos</code> otra vez.</span></li></ol><p><b>Qué observar:</b> con límite 3 quedan 22 tarjetas hechas y 3,9 días de ciclo, igual que en el laboratorio. Sin límite, las treinta tarjetas están en desarrollo y ninguna en hecho. El límite que más termina (5) no es el que menos tarda (2 y 3): hay que elegir entre tardar poco por tarjeta y terminar mucho, y la zona de 3 a 5 es un buen equilibrio. Con el costo de cambio en cero, subir el límite ya no reduce lo que se termina (sin límite se terminan 28, igual que con 7), pero el tiempo de ciclo sigue creciendo hasta 21,3 días: aunque nadie pierda tiempo al saltar de tarea, cada tarjeta espera más su turno.</p></div></section>
+<section><h2>Estimar: horas, puntos de historia y planning poker</h2><div class="prose"><p>Joaquín pregunta lo que todo cliente pregunta: ¿para cuándo? Responder exige <b>estimar</b> (<i>estimate</i>): decir cuánto esfuerzo lleva algo antes de hacerlo. Es de lo más difícil del oficio, porque el software que se construye es, casi por definición, algo que no se construyó antes: si fuera igual a algo existente, se copiaría. Douglas Hofstadter lo resumió con humor en 1979, en su ley: siempre lleva más tiempo de lo que esperas, incluso si tienes en cuenta la ley de Hofstadter.</p><p>Hay dos formas comunes de estimar. La primera, en <b>horas</b> o días: «la cancelación son tres días». Es directa, pero mezcla cuánto trabajo es con cuán rápido trabaja quien lo hace, y se lee como una promesa de calendario. La segunda, en <b>puntos de historia</b> (<i>story points</i>): un número relativo que compara historias entre sí. «Cancelar una cita» vale 2 si «reservar una cita» vale 5, porque es menos de la mitad del trabajo, aunque nadie diga cuántas horas son. Los puntos nacieron en los equipos de programación extrema a fines de los noventa, y hasta algunos de sus creadores han escrito después que se usan mal cuando se convierten en una meta o en una medida de productividad de las personas.</p><p>La escala de puntos no es lineal. La más usada se parece a la sucesión de Fibonacci: 1, 2, 3, 5, 8, 13, 20, 40, 100. La razón es que, cuanto más grande es una historia, menos precisa es la estimación: entre 1 y 2 hay diferencia, pero discutir si algo es 14 o 15 no tiene sentido, y la escala no lo permite. Una historia de 13 o más suele ser una señal de que hay que partirla (el capítulo 2 explica cómo, con INVEST).</p><p>Para estimar en grupo, la técnica más extendida es el <b>planning poker</b>, que James Grenning describió en 2002 y que Mike Cohn popularizó en su libro <i>Agile Estimating and Planning</i> (2005). Su idea de fondo viene del método <b>Delphi</b> (<i>Wideband Delphi</i>), en el que expertos estiman por separado y después discuten las diferencias. Cada persona tiene un mazo con los números de la escala. El juego sigue siempre los mismos pasos:</p></div><figure class="fig fig-flujo" id="03-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 470" style="min-width:760px" role="img" aria-label="Una ronda de planning poker como diagrama de secuencia. Participantes: Lucía, la dueña de producto, que no vota; Bruno; Elena; y tú. Paso 1, Lucía lee la historia Reservar una cita y sus criterios. Paso 2, preguntas para aclarar. Paso 3, cada uno elige una carta en secreto. Paso 4, se dan vuelta a la vez: Bruno 3, Elena 8, tú 5. Paso 5, explican el más alto y el más bajo: Elena pensó en las pruebas de las cinco reglas. Paso 6, segunda ronda: 5, 5 y 5. El valor está en la conversación del paso 5.">
+<defs>
+<marker id="f03d4-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<rect x="30" y="16" width="130" height="44" rx="8" class="c-apl"/><text x="95" y="36" class="t t-b k-apl" text-anchor="middle">Lucía</text><text x="95" y="52" class="t t-xs t-m" text-anchor="middle">NO VOTA</text>
+<rect x="200" y="16" width="130" height="44" rx="8" class="c-tra"/><text x="265" y="43" class="t t-b k-tra" text-anchor="middle">Bruno</text>
+<rect x="370" y="16" width="130" height="44" rx="8" class="c-red"/><text x="435" y="43" class="t t-b k-red" text-anchor="middle">Elena</text>
+<rect x="540" y="16" width="130" height="44" rx="8" class="c-enl"/><text x="605" y="43" class="t t-b k-enl" text-anchor="middle">Tú</text>
+<path d="M95 60V440M265 60V440M435 60V440M605 60V440" class="vida"/>
+<path d="M95 92H601" class="ln" style="stroke-width:2" marker-end="url(#f03d4-a)"/>
+<text x="110" y="86" class="t t-s">① lee «Reservar una cita» y sus criterios de aceptación</text>
+<path d="M435 128H99" class="ln ln-d" marker-end="url(#f03d4-a)"/>
+<text x="120" y="122" class="t t-s">② «¿el consultorio lo elige el paciente?» «no, el primero libre»</text>
+<rect x="245" y="150" width="40" height="54" rx="5" class="caja"/><text x="265" y="182" class="t t-s t-m" text-anchor="middle">?</text>
+<rect x="415" y="150" width="40" height="54" rx="5" class="caja"/><text x="435" y="182" class="t t-s t-m" text-anchor="middle">?</text>
+<rect x="585" y="150" width="40" height="54" rx="5" class="caja"/><text x="605" y="182" class="t t-s t-m" text-anchor="middle">?</text>
+<text x="660" y="182" class="t t-s">③ cada uno elige en secreto</text>
+<rect x="245" y="222" width="40" height="54" rx="5" class="c-tra"/><text x="265" y="255" class="t t-b" text-anchor="middle">3</text>
+<rect x="415" y="222" width="40" height="54" rx="5" class="d-sis"/><text x="435" y="255" class="t t-b k-sis" text-anchor="middle">8</text>
+<rect x="585" y="222" width="40" height="54" rx="5" class="c-enl"/><text x="605" y="255" class="t t-b" text-anchor="middle">5</text>
+<text x="660" y="254" class="t t-s">④ se dan vuelta a la vez</text>
+<path d="M431 304H269" class="ln" style="stroke-width:2" marker-end="url(#f03d4-a)"/>
+<text x="290" y="298" class="t t-s">⑤ «son cinco reglas, cada una</text>
+<text x="290" y="328" class="t t-s">con sus casos borde»</text>
+<path d="M269 340H431" class="ln ln-d" marker-end="url(#f03d4-a)"/>
+<text x="290" y="358" class="t t-s">«pensé solo en guardar la cita»</text>
+<rect x="245" y="378" width="40" height="54" rx="5" class="c-enl"/><text x="265" y="411" class="t t-b" text-anchor="middle">5</text>
+<rect x="415" y="378" width="40" height="54" rx="5" class="c-enl"/><text x="435" y="411" class="t t-b" text-anchor="middle">5</text>
+<rect x="585" y="378" width="40" height="54" rx="5" class="c-enl"/><text x="605" y="411" class="t t-b" text-anchor="middle">5</text>
+<text x="660" y="410" class="t t-s">⑥ segunda ronda: 5 puntos</text>
+<rect x="690" y="60" width="190" height="100" rx="8" class="c-fis"/>
+<text x="700" y="84" class="t t-s t-b">Lo que vale no es el 5:</text>
+<text x="700" y="102" class="t t-s">es que Bruno se enteró</text>
+<text x="700" y="120" class="t t-s">de las cinco reglas antes</text>
+<text x="700" y="138" class="t t-s">de escribir el código.</text>
+<path d="M640 290H880" class="ln ln-d"/>
+<text x="660" y="312" class="t t-xs t-m">CARTAS A MÁS DE UN PASO</text>
+<text x="660" y="328" class="t t-xs t-m">DE DISTANCIA: SE HABLA</text>
+<text x="660" y="344" class="t t-xs t-m">Y SE VUELVE A VOTAR</text>
+<text x="30" y="462" class="t t-xs t-m">ESCALA DEL MAZO: 1 · 2 · 3 · 5 · 8 · 13 · 20 · 40 · 100 · ?</text>
+</svg></div><figcaption><b>Una ronda de planning poker.</b> Cuatro participantes arriba con sus líneas de vida: Lucía (la dueña de producto, que no vota), Bruno, Elena y tú. ① Lucía lee la historia «Reservar una cita» y sus criterios de aceptación. ② Preguntas para aclarar. ③ Cada uno elige una carta en secreto. ④ Se dan vuelta todas a la vez: Bruno muestra 3, Elena 8 y tú 5. ⑤ Como las cartas están lejos, explican el más alto y el más bajo: Elena pensó en las pruebas de las cinco reglas de la reserva, que Bruno no había tenido en cuenta. ⑥ Segunda ronda: 5, 5 y 5. A la derecha, una nota: el valor no está en el número final, sino en la conversación del paso ⑤.</figcaption></figure><div class="prose"><p>El paso que importa es mostrar las cartas <b>a la vez</b>. Si cada uno dijera su número en voz alta, el primero ancla a los demás: la persona con más experiencia dice «tres» y los demás ajustan su número hacia ahí. Con las cartas boca abajo, la diferencia entre un 3 y un 8 queda a la vista y obliga a hablar. A menudo la diferencia es de información: alguien sabe algo que los demás no.</p></div><div class="lab" id="03-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Planning poker: estima historias en ronda y compara con lo que tardaron de verdad</h3></div><p class="hint">Seis historias de la reserva de citas. Para cada una elige tu carta y dala vuelta junto con las de Bruno y Elena (simulados). Si las cartas están lejos, pide una segunda ronda y mira cómo se acercan. Al final, compara las estimaciones con los días que cada historia tardó de verdad (también simulados, con datos fijos) y mira qué se equivocó más: cada historia por separado o la suma.</p><style>
+[id="03-lab-2"] .p32-hist{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;display:grid;gap:4px}
+[id="03-lab-2"] .p32-hist b{font:600 .95rem var(--f-display)}
+[id="03-lab-2"] .p32-hist small{color:var(--muted);font:400 .8rem/1.4 var(--f-display)}
+[id="03-lab-2"] .p32-mesa{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+[id="03-lab-2"] .p32-jug{display:grid;justify-items:center;gap:4px;font:600 .78rem var(--f-display);color:var(--muted)}
+[id="03-lab-2"] .p32-carta{width:52px;height:72px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;font:700 1.3rem var(--f-mono);background:repeating-linear-gradient(45deg,var(--accent-soft) 0 6px,var(--card) 6px 12px);color:transparent;transition:transform .3s}
+[id="03-lab-2"] .p32-carta.p32-vista{background:var(--card);color:var(--ink);border-color:var(--accent)}
+[id="03-lab-2"] .p32-carta.p32-lejos{border-color:var(--warm);color:var(--warm)}
+@media (prefers-reduced-motion: reduce){[id="03-lab-2"] .p32-carta{transition:none}}
+[id="03-lab-2"] .p32-charla{font:400 .86rem/1.5 var(--f-body);border-left:3px solid var(--warm);padding:4px 10px;background:var(--warm-soft);border-radius:0 6px 6px 0}
+[id="03-lab-2"] .p32-charla:empty{display:none}
+[id="03-lab-2"] .p32-res{overflow-x:auto}
+[id="03-lab-2"] .p32-res table{border-collapse:collapse;width:100%;font:400 .8rem var(--f-display)}
+[id="03-lab-2"] .p32-res th,[id="03-lab-2"] .p32-res td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:right}
+[id="03-lab-2"] .p32-res th:first-child,[id="03-lab-2"] .p32-res td:first-child{text-align:left}
+[id="03-lab-2"] .p32-res .p32-mal{color:var(--warm);font-weight:600}
+[id="03-lab-2"] .p32-graf svg{width:100%;max-width:420px;height:auto;display:block}
+[id="03-lab-2"] .p32-graf text{font:500 13px var(--f-display);fill:var(--muted)}
+[id="03-lab-2"] .p32-graf .p32-eje{stroke:var(--line)}
+[id="03-lab-2"] .p32-graf .p32-ideal{stroke:var(--muted);stroke-dasharray:4 4}
+[id="03-lab-2"] .p32-graf .p32-pt{fill:var(--accent)}
+[id="03-lab-2"] .p32-graf .p32-pt.p32-mal{fill:var(--warm)}
+</style>
+<p class="hint">Simulado: las cartas de Bruno y Elena y los días que tardó cada historia son datos fijos inventados para el laboratorio. El equipo supone, por sus sprints anteriores, que un punto es más o menos un día de trabajo.</p>
+<div class="p32-hist" id="p32-hist" aria-live="polite"></div>
+<div class="btns" id="p32-mazo" role="group" aria-label="Tu carta"></div>
+<div class="p32-mesa" id="p32-mesa"></div>
+<div class="btns">
+  <button type="button" id="p32-vuelta" class="primary">Dar vuelta las cartas</button>
+  <button type="button" id="p32-ronda2">Segunda ronda</button>
+  <button type="button" id="p32-sig">Siguiente historia</button>
+  <button type="button" id="p32-rein">Empezar de nuevo</button>
+</div>
+<div class="p32-charla" id="p32-charla"></div>
+<div class="readout texto" id="p32-out" aria-live="polite"></div>
+<div class="p32-res" id="p32-res"></div>
+<div class="p32-graf" id="p32-graf"></div></div><div class="prose"><p>El laboratorio muestra algo que los equipos descubren pronto: las estimaciones individuales se equivocan mucho, a veces por el doble o la mitad, pero la suma se equivoca menos, porque unos errores compensan a otros. Por eso tiene sentido usar los puntos para planificar un conjunto de historias y no para prometer una historia en particular. Para ese conjunto se usa la <b>velocidad</b> (<i>velocity</i>): cuántos puntos terminó el equipo en cada sprint anterior. Un pronóstico honesto no da una fecha, da un rango: «con el peor sprint, cuatro sprints; con el mejor, dos».</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Estima el backlog con planning poker y pronostica cuántos sprints faltan</h3></div><p>Vas a estimar las cuatro historias sin puntos del backlog de la versión 2 y a calcular un rango con la velocidad del equipo. Si puedes, hazlo con dos o tres personas; si no, solo. Recorta seis papeles con los números 1, 2, 3, 5, 8 y 13. Desde la carpeta <code>citas-ejemplo</code>, con el entorno virtual activado:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python -m cap03_metodologias.velocidad</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Mira la salida: cuántos puntos tiene el backlog y qué historias faltan.</span></li><li><span>Para cada historia con <code>?</code>, cada persona elige un papel sin mostrarlo y lo dan vuelta a la vez. Si los números están a más de un paso, el más alto y el más bajo explican, y repiten.</span></li><li><span>Abre <code>cap03_metodologias/backlog.md</code> en tu editor, cambia cada <code>?</code> por el número acordado y guarda.</span></li><li><span>Corre <code>python -m cap03_metodologias.velocidad</code> otra vez.</span></li></ol><p><b>Qué observar:</b> con el backlog sin estimar, el programa dice 8 puntos, «1 sprint» en los tres escenarios y avisa que no cuenta las historias con <code>?</code>: un pronóstico con historias sin estimar es engañosamente optimista. Con tus números aparece un rango. Si estimaste 8, 5, 3 y 2, el backlog suma 26 puntos y faltan entre 2 y 4 sprints. Fíjate en que la diferencia entre el escenario bueno y el malo es el doble: esa incertidumbre es real y conviene decirla en voz alta, no esconderla detrás de un solo número.</p></div></section>
+<section><h2>Métricas del flujo: tiempo de ciclo y rendimiento</h2><div class="prose"><p>Los equipos que trabajan con Kanban (y cada vez más los que usan Scrum) prefieren medir lo que pasó a discutir lo que va a pasar. La Guía de Kanban pide cuatro <b>métricas del flujo</b> (<i>flow metrics</i>), todas fáciles de sacar de un tablero:</p><ul><li><b>Trabajo en curso</b> (<i>work in progress</i>, WIP): cuántas tarjetas están empezadas y sin terminar.</li><li><b>Rendimiento</b> (<i>throughput</i>): cuántas tarjetas se terminan por unidad de tiempo, por ejemplo por semana.</li><li><b>Edad del trabajo</b> (<i>work item age</i>): cuántos días lleva en curso cada tarjeta que todavía no terminó.</li><li><b>Tiempo de ciclo</b> (<i>cycle time</i>): cuántos días pasaron desde que alguien empezó una tarjeta hasta que quedó terminada.</li></ul><p>Muchos equipos miden además el <b>tiempo de entrega</b> (<i>lead time</i>): desde que se pidió algo hasta que se entregó. La diferencia importa. Para el equipo, la historia «Cancelar una cita» tardó tres días (su tiempo de ciclo). Para Joaquín, que la pidió el 2 de marzo, tardó once (su tiempo de entrega), porque pasó ocho días esperando en «por hacer». Si Joaquín se queja de que todo tarda, acortar el tiempo de ciclo no alcanza: hay que mirar también la espera.</p></div><figure class="fig fig-esquema" id="03-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 430" style="min-width:760px" role="img" aria-label="Tiempo de entrega, tiempo de ciclo y la ley de Little. Arriba, la línea de tiempo de la historia Cancelar una cita: se crea el 2 de marzo, espera en Por hacer, empieza el 10 y termina el 12. El tiempo de entrega es de 11 días y el tiempo de ciclo, dentro, de 3 días; la diferencia es espera. Abajo, la ley de Little como un tubo: el rendimiento, lo que sale por día, por el tiempo de ciclo, lo que tarda cada tarjeta adentro, es igual al trabajo en curso, lo que hay adentro. Con el rendimiento fijo, más trabajo en curso significa más tiempo de ciclo.">
+<defs>
+<marker id="f03d5-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<text x="20" y="30" class="t t-b">H4 · Cancelar una cita</text>
+<path d="M40 100H860" class="ln" style="stroke-width:2"/>
+<g class="t t-xs t-m" text-anchor="middle">
+<text x="70" y="124">2 MAR</text><text x="550" y="124">10 MAR</text><text x="790" y="124">12 MAR</text>
+</g>
+<circle cx="70" cy="100" r="7" class="c-apl"/>
+<circle cx="550" cy="100" r="7" class="c-tra"/>
+<circle cx="790" cy="100" r="7" class="c-enl"/>
+<text x="70" y="82" class="t t-s" text-anchor="middle">se pide (se crea)</text>
+<text x="550" y="82" class="t t-s" text-anchor="middle">alguien la empieza</text>
+<text x="790" y="82" class="t t-s" text-anchor="middle">queda hecha</text>
+<rect x="78" y="92" width="464" height="16" rx="3" class="caja" style="stroke-dasharray:4 3"/>
+<text x="310" y="104" class="t t-xs t-m" text-anchor="middle">ESPERA EN «POR HACER» · 8 DÍAS</text>
+<rect x="558" y="92" width="224" height="16" rx="3" class="c-tra"/>
+<path d="M70 150V162H790V150" class="ln" style="stroke-width:2"/>
+<text x="430" y="182" class="t t-s t-b" text-anchor="middle">tiempo de entrega (lead time): 11 días · lo que siente Joaquín</text>
+<path d="M550 140V134H790V140" class="ln" style="stroke-width:2;stroke:var(--c-tra)"/>
+<text x="670" y="52" class="t t-s t-b k-tra" text-anchor="middle">tiempo de ciclo: 3 días</text>
+<path d="M670 58V88" class="ln" marker-end="url(#f03d5-a)"/>
+<path d="M20 214H880" class="ln ln-d"/>
+<text x="20" y="242" class="t t-b">La ley de Little (1961)</text>
+<text x="20" y="262" class="t t-s t-m">en un sistema estable, en promedio</text>
+<path d="M160 300H700" class="ln"/>
+<path d="M160 370H700" class="ln"/>
+<rect x="160" y="300" width="540" height="70" class="c-tra" style="stroke:none"/>
+<g>
+<rect x="190" y="320" width="34" height="30" rx="4" class="caja"/><rect x="250" y="320" width="34" height="30" rx="4" class="caja"/><rect x="310" y="320" width="34" height="30" rx="4" class="caja"/><rect x="370" y="320" width="34" height="30" rx="4" class="caja"/><rect x="430" y="320" width="34" height="30" rx="4" class="caja"/>
+</g>
+<text x="590" y="340" class="t t-s t-b k-tra" text-anchor="middle">trabajo en curso</text>
+<text x="590" y="358" class="t t-s k-tra" text-anchor="middle">5 tarjetas</text>
+<path d="M90 335H150" class="ln" style="stroke-width:2" marker-end="url(#f03d5-a)"/>
+<path d="M710 335H790" class="ln" style="stroke-width:2" marker-end="url(#f03d5-a)"/>
+<text x="750" y="320" class="t t-s" text-anchor="middle">rendimiento</text>
+<text x="750" y="362" class="t t-s" text-anchor="middle">1 por día</text>
+<text x="430" y="398" class="t t-b" text-anchor="middle">trabajo en curso = rendimiento × tiempo de ciclo</text>
+<text x="430" y="420" class="t t-s t-m" text-anchor="middle">5 tarjetas = 1 por día × 5 días · con 10 en curso y el mismo rendimiento, cada una tarda 10 días</text>
+</svg></div><figcaption><b>Tiempo de entrega, tiempo de ciclo y la ley de Little.</b> Arriba, una línea de tiempo de la historia «Cancelar una cita»: se crea el 2 de marzo, espera en «por hacer», empieza el 10 y termina el 12. Una llave larga marca el tiempo de entrega (11 días) y una corta, dentro, el tiempo de ciclo (3 días); la diferencia es espera. Abajo, la ley de Little como un tubo: lo que entra por día (rendimiento) por lo que tarda cada cosa adentro (tiempo de ciclo) es lo que hay adentro (trabajo en curso). Con el rendimiento fijo, más trabajo en curso significa más tiempo de ciclo.</figcaption></figure><div class="prose"><p>Estas métricas están unidas por una fórmula que viene de la teoría de colas: la <b>ley de Little</b> (<i>Little's law</i>), que John Little demostró en 1961. En un sistema estable, el trabajo en curso promedio es igual al rendimiento por el tiempo de ciclo promedio. Dicho al revés: el tiempo de ciclo es el trabajo en curso dividido por el rendimiento. Si el equipo termina una tarjeta por día y tiene cinco en curso, cada tarjeta tarda, en promedio, cinco días. La consecuencia es la de la sección de Kanban, ahora con una fórmula: si el rendimiento no cambia (la capacidad del equipo es la que es), la única forma de acortar el tiempo de ciclo es tener menos trabajo en curso.</p><p>Con el tiempo de ciclo de las tarjetas terminadas se pueden hacer pronósticos sin estimar nada. En lugar de «esta historia son 5 puntos», el equipo dice «el 85 % de nuestras tarjetas termina en 9 días o menos»: es un dato, no una opinión, y viene con su probabilidad. Esa lectura en percentiles es la que recomiendan quienes trabajan con métricas del flujo, porque el promedio esconde las tarjetas que se trabaron.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Calcula las métricas del tablero de marzo</h3></div><p>El archivo <code>cap03_metodologias/tablero.csv</code> tiene doce historias de la reserva con las fechas en que se crearon, empezaron y terminaron. Vas a calcular sus métricas y a mover una tarjeta. Desde la carpeta <code>citas-ejemplo</code>, con el entorno virtual activado:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python -m cap03_metodologias.metricas</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap03_metodologias.metricas --hoy 2026-03-31</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Mira la tabla: el tiempo de ciclo y el tiempo de entrega de cada tarjeta. Busca las que más esperaron antes de empezar.</span></li><li><span>Lee el resumen: el promedio, el percentil 85, el rendimiento semanal y las tarjetas que envejecen.</span></li><li><span>Abre <code>tablero.csv</code> y pon <code>2026-03-26</code> como fecha de fin de <code>H6</code> (la última columna de su fila). Guarda y corre el primer comando otra vez.</span></li></ol><p><b>Qué observar:</b> «Ver las citas de un paciente» (<code>H5</code>) tardó 5 días de ciclo, pero 13 de entrega: esperó ocho días en «por hacer», igual que «Cancelar una cita» (<code>H4</code>). El 85 % de las tarjetas terminó en 9 días o menos, y el promedio es 5,2. La ley de Little da 6,9 días, no 5,2, porque las dos tarjetas en curso cuentan para el trabajo en curso pero todavía no tienen tiempo de ciclo; la ley vale para promedios de un sistema estable, y un tablero de un mes con tarjetas abiertas no lo es del todo. <code>H6</code>, el recordatorio, envejece: lleva 10 días en curso, más que casi todas las terminadas, y es la primera tarjeta de la que hablar en la reunión diaria. Al cerrarla quedan 10 tarjetas hechas y el promedio de ciclo pasa de 5,2 a 5,6 días: una tarjeta que se arrastra empeora la métrica justo cuando por fin termina.</p></div><div class="ml"><b>En la práctica</b><p><b>Dónde viven el tablero y las métricas hoy.</b> Casi ningún equipo usa ya un tablero de papel. Las herramientas más conocidas del mercado son Jira, Azure Boards, GitHub Projects, GitLab Issues, Linear y Trello: todas tienen tableros con columnas, límites de trabajo en curso y gráficos del flujo, como el <b>diagrama de flujo acumulado</b> (<i>cumulative flow diagram</i>), que muestra cuántas tarjetas había en cada columna cada día. Varias calculan solas el tiempo de ciclo y el rendimiento, y algunas hacen pronósticos con el <b>método de Montecarlo</b> (<i>Monte Carlo method</i>), que simula miles de futuros posibles a partir del rendimiento histórico. La tarjeta suele estar enlazada con la rama de código y la <b>pull request</b> (<i>pull request</i>, la petición para integrar un cambio) que la resuelven: cómo funcionan las ramas y las <i>pull requests</i> está en <a href="https://aaramirez.github.io/devops/temario.html" target="_blank" rel="noopener">DevOps</a> y cómo se revisan, en el capítulo 10.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p><b>Terminar antes de empezar: limitar el trabajo en curso.</b> El problema era organizar a un equipo que construye algo nuevo para un cliente que todavía no sabe del todo lo que quiere. La cascada lo resuelve con un plan completo al principio y sirve cuando los requisitos son estables, pero descubre los errores al final. Las metodologías ágiles acortan el ciclo: Scrum lo hace con sprints de duración fija, una dueña de producto que ordena el backlog y una revisión con el cliente en cada vuelta; Kanban, con un tablero que hace visible el flujo y un límite de trabajo en curso que obliga a terminar lo empezado. Estimar sigue siendo difícil: los puntos y el planning poker sirven más por la conversación que provocan que por el número, y los pronósticos honestos son rangos. Las métricas del flujo, unidas por la ley de Little, dicen la verdad sin estimar: con la misma capacidad, menos trabajo en curso es menos espera. En el capítulo siguiente el equipo empieza a escribir el código de la reserva, y la pregunta pasa a ser cómo escribirlo para que el próximo que lo lea lo entienda.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué advirtió Winston Royce en 1970 sobre el modelo de etapas en secuencia?</summary><p>Que, hecho así, es riesgoso e invita al fracaso, porque los problemas se descubren en las pruebas, al final, cuando corregirlos obliga a rehacer lo anterior. Proponía volver entre etapas, construir una versión piloto e involucrar al cliente.</p></details><details><summary>¿Qué significa la frase final de los valores del Manifiesto Ágil?</summary><p>Que los elementos de la derecha (procesos, documentación, contratos, planes) también tienen valor, pero cuando hay que elegir pesan más los de la izquierda. No dice que no haya documentación ni plan.</p></details><details><summary>¿Qué diferencia hay entre la dueña de producto y el Scrum Master?</summary><p>La dueña de producto decide qué se construye y en qué orden para maximizar el valor, y ordena el backlog. El Scrum Master cuida que el equipo use Scrum bien, facilita y quita obstáculos; no reparte tareas.</p></details><details><summary>¿Por qué en planning poker todos muestran la carta a la vez?</summary><p>Para evitar el anclaje: si el primero dice un número en voz alta, los demás ajustan el suyo hacia ese número. Con las cartas a la vez, las diferencias quedan a la vista y obligan a hablar de la información que cada uno tiene.</p></details><details><summary>Un equipo termina en promedio dos tarjetas por día y tiene diez en curso. Según la ley de Little, ¿cuánto tarda una tarjeta? ¿Qué cambiarías para que tarde la mitad?</summary><p>Diez dividido por dos: cinco días en promedio. Con el mismo rendimiento, para que tarde la mitad hay que tener la mitad de trabajo en curso, cinco tarjetas, por ejemplo con un límite de WIP.</p></details><details><summary>¿Qué diferencia hay entre tiempo de ciclo y tiempo de entrega?</summary><p>El tiempo de ciclo va desde que alguien empieza la tarjeta hasta que termina. El tiempo de entrega va desde que se pidió hasta que se entregó, y suma la espera antes de empezar.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué dice la ley de Weber-Fechner sobre cómo percibimos las diferencias y por qué se usa para justificar escalas de estimación que crecen cada vez más rápido?<small>Pista: busca «Weber-Fechner law estimation scale».</small></li><li>¿Qué es el «cono de la incertidumbre» y por qué hay quienes discuten los datos en que se apoya?<small>Pista: busca «cone of uncertainty Boehm McConnell» y «Bossavit leprechauns software engineering».</small></li><li>¿Qué es la falacia de la planificación (<i>planning fallacy</i>) y quiénes la describieron?<small>Pista: busca «planning fallacy Kahneman Tversky 1979».</small></li><li>¿Qué es el movimiento #NoEstimates y qué propone en lugar de estimar?<small>Pista: busca «NoEstimates Woody Zuill Vasco Duarte».</small></li><li>¿Qué es un sistema de producción <i>just in time</i> y qué papel tienen en él las tarjetas kanban?<small>Pista: busca «Toyota Production System just in time kanban Taiichi Ohno».</small></li><li>¿Qué es SAFe y por qué es tan discutido entre quienes trabajan con métodos ágiles?<small>Pista: busca «Scaled Agile Framework criticism».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://agilemanifesto.org/iso/es/manifesto.html" target="_blank" rel="noopener">Manifiesto por el Desarrollo Ágil de Software <small>los cuatro valores y los firmantes, en la traducción oficial al español</small></a><a class="vid" href="https://agilemanifesto.org/iso/es/principles.html" target="_blank" rel="noopener">Principios del Manifiesto Ágil <small>los doce principios, en español</small></a><a class="vid" href="https://scrumguides.org/scrum-guide.html" target="_blank" rel="noopener">The Scrum Guide <small>la guía oficial de Scrum de 2020, de Ken Schwaber y Jeff Sutherland, en inglés (en el mismo sitio está la traducción al español)</small></a><a class="vid" href="https://kanbanguides.org/english/" target="_blank" rel="noopener">The Kanban Guide <small>la guía breve de Kanban con sus prácticas y sus cuatro métricas del flujo, en inglés</small></a><a class="vid" href="https://www.mountaingoatsoftware.com/agile/planning-poker" target="_blank" rel="noopener">Planning Poker <small>la técnica explicada por Mike Cohn, con el mazo y los pasos, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="03-lab-1"]');
+  const $=s=>raiz.querySelector(s);
+  const N=30,DIAS=30,PERSONAS=3,REV=2,PB=0.06,DB=2,COSTO=0.1;
+  function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+  function simular(limite){
+    const az=mulberry32(2026),tj=[];
+    for(let i=0;i<N;i++){const tam=1+Math.floor(az()*5);tj.push({n:i+1,tam,falta:tam,col:'por',ini:0,dev:0,fin:0,bloq:0});}
+    const r2=mulberry32(7),fotos=[tj.map(t=>({n:t.n,col:t.col,p:0,b:false}))];
+    let sumaWip=0,diasBloq=0;
+    for(let dia=1;dia<=DIAS;dia++){
+      const enCurso=tj.filter(t=>t.col==='dev'||t.col==='rev');
+      for(const t of tj){if(t.col!=='por')continue;if(limite&&enCurso.length>=limite)break;t.col='dev';t.ini=dia;enCurso.push(t);}
+      sumaWip+=enCurso.length;
+      for(const t of tj){const r=r2();if(t.col==='dev'&&t.bloq===0&&r<PB)t.bloq=DB;}
+      const enDev=tj.filter(t=>t.col==='dev'),act=enDev.filter(t=>t.bloq===0);
+      diasBloq+=enDev.length-act.length;
+      const bloqHoy=new Set(enDev.filter(t=>t.bloq>0).map(t=>t.n));
+      if(act.length){
+        const ef=1/(1+COSTO*Math.max(0,enDev.length-PERSONAS)),por=PERSONAS*ef/act.length;
+        for(const t of act){t.falta-=Math.min(t.falta,1,por);if(t.falta<=1e-9){t.col='rev';t.dev=dia;}}
+      }
+      const cola=tj.filter(t=>t.col==='rev'&&t.dev<dia).sort((a,b)=>a.dev-b.dev||a.n-b.n);
+      cola.slice(0,REV).forEach(t=>{t.col='hecho';t.fin=dia;});
+      for(const t of tj)if(t.bloq>0)t.bloq--;
+      fotos.push(tj.map(t=>({n:t.n,col:t.col,p:t.col==='dev'?1-t.falta/t.tam:0,b:bloqHoy.has(t.n)&&t.col==='dev'})));
+    }
+    const hechas=tj.filter(t=>t.col==='hecho');
+    const ciclo=hechas.length?hechas.reduce((s,t)=>s+t.fin-t.ini+1,0)/hechas.length:0;
+    return {limite,hechas:hechas.length,ciclo,rend:hechas.length/DIAS,wip:sumaWip/DIAS,diasBloq,fotos};
+  }
+  const LIMITES=[1,2,3,4,5,6,7,8,9,10,0];
+  const RES=LIMITES.map(simular);
+  const f1=x=>x.toFixed(1).replace('.',','),f2=x=>x.toFixed(2).replace('.',',');
+  const nombre=l=>l===0?'sin límite':String(l);
+  const COLS=[['por','Por hacer'],['dev','Desarrollo'],['rev','Revisión'],['hecho','Hecho']];
+  function tablero(r,dia){
+    const foto=r.fotos[dia];
+    $('#k31-tablero').innerHTML=COLS.map(([c,t])=>{
+      const xs=foto.filter(x=>x.col===c);
+      const enCurso=foto.filter(x=>x.col==='dev'||x.col==='rev').length;
+      const llena=(c==='dev'||c==='rev')&&r.limite&&enCurso>=r.limite;
+      const chips=xs.map(x=>'<span class="k31-chip'+(x.b?' k31-bloq':'')+(c==='hecho'?' k31-hecha':'')+'" title="T'+x.n+(x.b?' (bloqueada)':'')+'">T'+x.n+(c==='dev'?'<i style="width:'+Math.round(x.p*100)+'%"></i>':'')+'</span>').join('');
+      return '<div class="k31-col'+(llena?' k31-llena':'')+'"><h4>'+t+' <b>'+xs.length+'</b></h4><div class="k31-chips">'+chips+'</div></div>';
+    }).join('');
+  }
+  function grafica(sel){
+    const W=560,H=230,iz=38,de=40,ar=16,ab=44,an=(W-iz-de)/LIMITES.length;
+    const maxH=N,maxC=Math.max(...RES.map(r=>r.ciclo));
+    const y1=v=>ar+(H-ar-ab)*(1-v/maxH),y2=v=>ar+(H-ar-ab)*(1-v/(Math.ceil(maxC/5)*5));
+    let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Tarjetas hechas y tiempo de ciclo para cada límite de trabajo en curso">';
+    s+='<line class="k31-eje" x1="'+iz+'" y1="'+(H-ab)+'" x2="'+(W-de)+'" y2="'+(H-ab)+'"/>';
+    [0,10,20,30].forEach(v=>{s+='<text x="'+(iz-6)+'" y="'+(y1(v)+4)+'" text-anchor="end">'+v+'</text>';});
+    const top=Math.ceil(maxC/5)*5;[0,top/2,top].forEach(v=>{s+='<text x="'+(W-de+6)+'" y="'+(y2(v)+4)+'">'+String(v).replace('.',',')+'</text>';});
+    let pts=[];
+    RES.forEach((r,i)=>{
+      const x=iz+i*an;
+      s+='<rect class="k31-barra'+(r.limite===sel?' k31-sel':'')+'" x="'+(x+an*0.18)+'" y="'+y1(r.hechas)+'" width="'+(an*0.64)+'" height="'+Math.max(0,H-ab-y1(r.hechas))+'" rx="2"/>';
+      s+='<text x="'+(x+an/2)+'" y="'+(H-ab+19)+'" text-anchor="middle">'+(r.limite===0?'∞':r.limite)+'</text>';
+      if(r.hechas)pts.push([x+an/2,y2(r.ciclo)]);
+    });
+    s+='<polyline class="k31-linea" points="'+pts.map(p=>p.join(',')).join(' ')+'"/>';
+    pts.forEach(p=>{s+='<circle class="k31-punto" cx="'+p[0]+'" cy="'+p[1]+'" r="3.5"/>';});
+    s+='<text x="'+((W)/2)+'" y="'+(H-2)+'" text-anchor="middle">límite de WIP (∞ = sin límite)</text></svg>';
+    $('#k31-graf').innerHTML=s;
+  }
+  function pintar(){
+    const v=+$('#k31-wip').value,lim=v===11?0:v,dia=+$('#k31-dia').value;
+    $('#k31-wip-o').textContent=nombre(lim);$('#k31-dia-o').textContent=dia;
+    const r=RES[LIMITES.indexOf(lim)];
+    tablero(r,dia);grafica(lim);
+    const mejor=RES.reduce((a,b)=>b.hechas>a.hechas?b:a);
+    let nota;
+    if(lim===0)nota='Sin límite, el primer día se empiezan las 30 tarjetas: todas avanzan un poco, ninguna llega al final.';
+    else if(lim<=2)nota='Con un límite tan bajo cada tarjeta tarda poco, pero hay personas sin tarjeta y se termina poco.';
+    else if(r.ciclo>8)nota='Mucho trabajo en curso: cada tarjeta espera su turno y el cambio de contexto resta capacidad.';
+    else nota='Zona de equilibrio: casi nadie queda sin trabajo y cada tarjeta espera poco.';
+    $('#k31-out').innerHTML='<div><span class="big">'+r.hechas+' de '+N+' tarjetas hechas</span> '+(lim?'con límite '+lim:'sin límite')+'</div>'+
+      '<div>Tiempo de ciclo promedio: '+(r.hechas?f1(r.ciclo)+' días':'no terminó ninguna')+'</div>'+
+      '<div>Rendimiento: '+f2(r.rend)+' tarjetas por día · WIP promedio: '+f1(r.wip)+'</div>'+
+      '<div>Días-tarjeta bloqueadas: '+r.diasBloq+(r.rend?' · Little: WIP / rendimiento = '+f1(r.wip/r.rend)+' días':'')+'</div>'+
+      '<div class="'+(lim===mejor.limite?'ok':(lim===0||r.ciclo>8?'warn':''))+'">'+nota+'</div>';
+  }
+  $('#k31-wip').addEventListener('input',pintar);
+  $('#k31-dia').addEventListener('input',pintar);
+  pintar();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="03-lab-2"]');
+  const $=s=>raiz.querySelector(s);
+  const ESCALA=[1,2,3,5,8,13];
+  const H=[
+    {id:'H12',t:'Ver el precio antes de reservar',c:'Al elegir un servicio se muestra su precio: 25, 15 o 10 USD.',b:[1,1],e:[1,1],real:1.5,charla:''},
+    {id:'H4',t:'Cancelar una cita',c:'Se cancela sin cargo hasta 24 horas antes; después, la cita queda con cargo.',b:[1,2],e:[3,3],real:2,charla:'Elena: la regla de las 24 horas necesita pruebas en el borde (24 horas justas, un minuto menos). Bruno: no había pensado en el cobro de la cita cancelada tarde.'},
+    {id:'H3',t:'Recibir la confirmación',c:'Al reservar, el paciente recibe un correo con la fecha, la hora, el consultorio y el precio.',b:[2,3],e:[3,3],real:4.5,charla:'Bruno: hay bibliotecas para enviar correos, es poco código. Elena: hay que decidir qué pasa si el envío falla, y probarlo.'},
+    {id:'H9',t:'Mover una cita a otro horario',c:'El paciente cambia la fecha u hora de su cita, con las mismas reglas que al reservar.',b:[2,3],e:[5,5],real:3.5,charla:'Elena: mover una cita es cancelar y reservar a la vez, con las dos reglas. ¿Qué pasa si el horario nuevo está ocupado? ¿Se pierde la cita vieja? Bruno: puedo reutilizar la reserva, pero hay que cuidar ese caso.'},
+    {id:'H2',t:'Reservar una cita',c:'Con anticipación de 2 horas, dentro del horario, fuera del almuerzo, una por paciente por día y en un consultorio libre.',b:[3,5],e:[8,5],real:7,charla:'Elena: son cinco reglas y cada una tiene sus casos borde (las 17:00 justas, la consulta de las 11:45 que pisa el almuerzo). Bruno: pensé solo en guardar la cita; tienes razón, las reglas son la mayor parte.'},
+    {id:'H7',t:'Agenda del día por consultorio',c:'Joaquín ve, para un día, las citas de cada uno de los tres consultorios.',b:[5,5],e:[5,5],real:4,charla:''}
+  ];
+  let i,ronda,mia,vistas,finales;
+  const paso=v=>ESCALA.indexOf(v);
+  function mediana(vs){const s=vs.slice().sort((a,b)=>a-b);return s[Math.floor(s.length/2)];}
+  function mazo(){
+    $('#p32-mazo').innerHTML=ESCALA.concat(['?']).map(v=>'<button type="button" data-v="'+v+'" aria-pressed="'+(String(mia)===String(v))+'">'+v+'</button>').join('');
+  }
+  function carta(nombre,v,vista,lejos){return '<div class="p32-jug"><div class="p32-carta'+(vista?' p32-vista':'')+(vista&&lejos?' p32-lejos':'')+'" aria-label="'+nombre+': '+(vista?v:'carta boca abajo')+'">'+(vista?v:'·')+'</div>'+nombre+'</div>';}
+  function votos(){const h=H[i];return {Bruno:h.b[ronda-1],Elena:h.e[ronda-1],'Tú':mia};}
+  function lejos(vs){const ns=Object.values(vs).filter(v=>v!=='?').map(paso);return Object.values(vs).includes('?')||Math.max(...ns)-Math.min(...ns)>=2;}
+  function mesa(){
+    const vs=votos(),lj=vistas&&lejos(vs);
+    $('#p32-mesa').innerHTML=carta('Bruno',vs.Bruno,vistas,lj)+carta('Elena',vs.Elena,vistas,lj)+carta('Tú',mia===null?'?':mia,vistas&&mia!==null,lj);
+  }
+  function historia(){
+    const h=H[i];
+    $('#p32-hist').innerHTML='<b>'+(i+1)+' de '+H.length+' · '+h.id+' · '+h.t+'</b><small>Lucía lee el criterio: '+h.c+'</small><small>Ronda '+ronda+'</small>';
+  }
+  function botones(){
+    if(i>=H.length){['#p32-vuelta','#p32-ronda2','#p32-sig'].forEach(x=>{$(x).disabled=true;});return;}
+    const vs=votos();
+    $('#p32-vuelta').disabled=vistas||mia===null;
+    $('#p32-ronda2').disabled=!(vistas&&ronda===1&&lejos(vs));
+    $('#p32-sig').disabled=!(vistas&&(ronda===2||!lejos(vs)))||i>=H.length;
+    $('#p32-sig').textContent=i===H.length-1?'Ver resultados':'Siguiente historia';
+  }
+  function pintar(){historia();mazo();mesa();botones();}
+  function iniciar(){i=0;ronda=1;mia=null;vistas=false;finales=[];$('#p32-charla').textContent='';$('#p32-res').innerHTML='';$('#p32-graf').innerHTML='';
+    $('#p32-out').textContent='Elige tu carta para la primera historia. Las de Bruno y Elena están boca abajo.';pintar();}
+  $('#p32-mazo').addEventListener('click',ev=>{
+    const b=ev.target.closest('button');if(!b||vistas||i>=H.length)return;
+    const v=b.dataset.v;mia=v==='?'?'?':+v;
+    if(ronda===2&&mia==='?'){mia=null;$('#p32-out').textContent='En la segunda ronda ya se habló: elige un número.';}
+    else $('#p32-out').textContent='Elegiste '+mia+'. Cuando estés listo, da vuelta las cartas: las tres a la vez.';
+    pintar();
+  });
+  $('#p32-vuelta').addEventListener('click',()=>{
+    vistas=true;const vs=votos(),h=H[i];
+    if(lejos(vs)&&ronda===1){
+      $('#p32-charla').textContent=h.charla||('Tu carta quedó lejos de las otras dos. Explica por qué pensaste en '+mia+': quizá sabes algo que ellos no, o al revés.');
+      $('#p32-out').textContent=(Object.values(vs).includes('?')?'Alguien mostró «?»: no tiene información suficiente. ':'Las cartas están a más de un paso de distancia. ')+'Explican el más alto y el más bajo, y se vuelve a votar.';
+    }else{
+      const ns=Object.values(vs).filter(v=>v!=='?'),fin=mediana(ns);
+      finales[i]=fin;
+      $('#p32-out').textContent='Las cartas están cerca: '+ns.join(', ')+'. La estimación queda en '+fin+' punto'+(fin>1?'s':'')+' (la carta del medio).';
+    }
+    pintar();
+  });
+  $('#p32-ronda2').addEventListener('click',()=>{ronda=2;vistas=false;mia=null;$('#p32-out').textContent='Segunda ronda, con lo que se habló. Elige tu carta otra vez.';pintar();});
+  $('#p32-sig').addEventListener('click',()=>{
+    if(i===H.length-1){i++;resultados();botones();return;}
+    i++;ronda=1;mia=null;vistas=false;$('#p32-charla').textContent='';
+    $('#p32-out').textContent='Nueva historia: elige tu carta.';pintar();
+  });
+  $('#p32-rein').addEventListener('click',iniciar);
+  function resultados(){
+    $('#p32-hist').innerHTML='<b>Resultados: lo estimado y lo que tardó cada historia</b><small>Un punto ≈ un día, según los sprints anteriores.</small>';
+    $('#p32-mazo').innerHTML='';$('#p32-mesa').innerHTML='';$('#p32-charla').textContent='';
+    let filas='',sumE=0,sumR=0,errs=[];
+    H.forEach((h,k)=>{const e=finales[k],err=(h.real-e)/e;sumE+=e;sumR+=h.real;errs.push(Math.abs(err));
+      filas+='<tr><td>'+h.id+' '+h.t+'</td><td>'+e+'</td><td>'+String(h.real).replace('.',',')+'</td><td class="'+(Math.abs(err)>=0.4?'p32-mal':'')+'">'+(err>=0?'+':'')+Math.round(err*100)+' %</td></tr>';});
+    const errSuma=(sumR-sumE)/sumE,errMedio=errs.reduce((a,b)=>a+b,0)/errs.length;
+    $('#p32-res').innerHTML='<table><thead><tr><th>Historia</th><th>Puntos</th><th>Días reales</th><th>Error</th></tr></thead><tbody>'+filas+'<tr><td><b>Suma</b></td><td><b>'+sumE+'</b></td><td><b>'+String(sumR).replace('.',',')+'</b></td><td><b>'+(errSuma>=0?'+':'')+Math.round(errSuma*100)+' %</b></td></tr></tbody></table>';
+    const W=420,Hh=230,iz=36,ab=34,ar=10,de=12,mx=Math.max(14,...finales),my=14;
+    const x=v=>iz+(W-iz-de)*v/mx,y=v=>ar+(Hh-ar-ab)*(1-v/my);
+    let s='<svg viewBox="0 0 '+W+' '+Hh+'" role="img" aria-label="Puntos estimados contra días reales de cada historia, con la línea de un punto por día"><line class="p32-eje" x1="'+iz+'" y1="'+(Hh-ab)+'" x2="'+(W-de)+'" y2="'+(Hh-ab)+'"/><line class="p32-eje" x1="'+iz+'" y1="'+ar+'" x2="'+iz+'" y2="'+(Hh-ab)+'"/>';
+    s+='<line class="p32-ideal" x1="'+x(0)+'" y1="'+y(0)+'" x2="'+x(Math.min(mx,my))+'" y2="'+y(Math.min(mx,my))+'"/>';
+    [0,5,10].forEach(v=>{s+='<text x="'+(iz-6)+'" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text><text x="'+x(v)+'" y="'+(Hh-ab+15)+'" text-anchor="middle">'+v+'</text>';});
+    H.forEach((h,k)=>{const e=finales[k],err=Math.abs((h.real-e)/e);s+='<circle class="p32-pt'+(err>=0.4?' p32-mal':'')+'" cx="'+x(e)+'" cy="'+y(h.real)+'" r="5"><title>'+h.id+': '+e+' puntos, '+h.real+' días</title></circle>';});
+    s+='<text x="'+((W+iz)/2)+'" y="'+(Hh-3)+'" text-anchor="middle">puntos estimados</text><text x="12" y="'+(ar+4)+'" >días</text></svg>';
+    $('#p32-graf').innerHTML=s;
+    $('#p32-out').textContent='Cada historia por separado se equivocó en promedio un '+Math.round(errMedio*100)+' %, pero la suma se equivocó un '+Math.round(Math.abs(errSuma)*100)+' %'+(Math.abs(errSuma)<errMedio?': unos errores compensaron a otros. Por eso los puntos sirven para planificar un conjunto de historias y no para prometer una sola.':'. Esta vez la suma no compensó: casi todas las historias se desviaron hacia el mismo lado, y eso indica un sesgo del equipo, no mala suerte.')+' Los puntos rojos están a más de un 40 % de su estimación.';
+  }
+  iniciar();
+})();
+</script>
+</body>
+</html>

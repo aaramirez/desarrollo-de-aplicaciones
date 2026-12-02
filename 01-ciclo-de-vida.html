@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El ciclo de vida · Ingeniería de software · Ingeniería de software</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El oficio de construir software en equipo: del requisito a producción, código limpio, patrones de diseño, manejo de errores, pruebas, arquitectura, revisión de código y programar con IA.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="ciclo-de-vida">
+<header class="topbar"><a class="brand" href="index.html">Ingeniería de <b>software</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 01 DE 11</span><h1>El ciclo de vida de una aplicación</h1><p class="lede">Un programa que funciona en tu computador está a mitad de camino. Antes hubo que decidir qué construir, y después hay que probarlo, instalarlo, cuidarlo y cambiarlo durante años. Este capítulo recorre ese camino completo con la petición que acompaña todo el curso, «queremos que los pacientes reserven citas en línea», y muestra quién interviene en cada etapa, en qué ambientes vive el programa y por qué la mayor parte del costo llega después de la primera entrega.</p></header>
+<section><h2>Qué es la ingeniería de software y por qué no basta con programar</h2><div class="prose"><p>Joaquín Ferrer administra <b>Clínica Ejemplo</b>, un centro de salud pequeño con tres consultorios. Cada mañana la línea telefónica se satura: los pacientes llaman para pedir hora, muchos cuelgan después de esperar y la recepción pasa el día anotando citas en una planilla. Un lunes, Joaquín reúne al equipo y lo dice en una frase: «queremos que los pacientes reserven citas en línea». Esa frase es el punto de partida de todo el curso. En cada capítulo la vas a ver transformarse: en historias de usuario, en un tablero de trabajo, en código limpio, en pruebas, en decisiones de arquitectura, en una revisión entre colegas y, al final, en código escrito con ayuda de un agente de IA.</p><p>Si sabes programar, quizá pienses que esto se resuelve en un fin de semana: un formulario, una tabla de horarios y listo. Para una persona que reserva sola, en su computador, puede ser. Pero Joaquín no pidió un programa para él. Pidió algo que van a usar cientos de pacientes desde sus celulares, que tiene que respetar las reglas de la clínica, que no puede perder una cita, que guarda datos de salud y que va a seguir funcionando, y cambiando, durante años. Lo que hay entre «un programa que funciona» y «un sistema que una clínica puede usar» es el tema de este curso.</p></div><div class="analogia"><b>Imagínalo así</b><p>Cocinar para tu familia y llevar la cocina de un restaurante usan las mismas técnicas: cortar, saltear, sazonar. Pero el restaurante agrega un oficio entero alrededor de la receta: decidir el menú con el dueño, comprar a proveedores, cumplir normas de higiene, repartir turnos, lograr que el plato salga igual el martes que el sábado, aunque lo prepare otra persona, y cambiar la carta sin cerrar el local. Programar es saber cocinar. La ingeniería de software es saber llevar la cocina.</p></div><div class="prose"><p>La <b>ingeniería de software</b> (<i>software engineering</i>) es la disciplina que se ocupa de ese oficio. La definición clásica, la del glosario del IEEE de 1990, habla de aplicar un enfoque sistemático, disciplinado y medible al desarrollo, la operación y el mantenimiento del software. Fíjate en las tres palabras del final: desarrollar es solo una de ellas. El nombre se volvió popular en octubre de 1968, cuando la OTAN reunió en Garmisch, Alemania, a programadores y científicos de varios países para discutir lo que llamaban la <b>crisis del software</b> (<i>software crisis</i>): proyectos que se atrasaban años, costaban varias veces lo previsto y entregaban sistemas que no hacían lo que se esperaba. Los organizadores eligieron la palabra «ingeniería» a propósito, como provocación: querían que construir software se pareciera más a construir puentes, con métodos, mediciones y responsabilidad.</p><p>Una forma moderna de decirlo viene del libro <i>Software Engineering at Google</i> (2020), de Titus Winters, Tom Manshreck y Hyrum Wright: la ingeniería de software es programación integrada en el tiempo. Un programa que corres una vez y tiras no necesita ingeniería. Uno que va a vivir cinco o diez años, que van a tocar decenas de personas y que tiene que adaptarse a cambios que nadie imagina hoy, sí. Cuanto más larga es la vida esperada del código, más importa todo lo que no es escribirlo.</p><p>Fred Brooks puso números a esa diferencia en <i>The Mythical Man-Month</i> (1975), uno de los libros más leídos del oficio. Distinguió cuatro cosas que se suelen llamar igual. Un <b>programa</b> que funciona para quien lo escribió. Un <b>producto de programación</b>, que otra persona puede usar, instalar y mantener: tiene que estar probado en casos raros, documentado y escrito para que lo entienda alguien más, y según Brooks cuesta al menos tres veces más. Un <b>sistema de programación</b>, un componente que encaja con otros a través de interfaces precisas, que también cuesta unas tres veces más. Y el <b>producto de sistema de programación</b>, que es las dos cosas a la vez: unas nueve veces el programa original. La reserva de citas de la clínica es de esta última clase. Los factores de Brooks son estimaciones de su experiencia en IBM, no una ley medida; lo que sigue vigente es la forma del argumento.</p></div><figure class="fig fig-esquema" id="01-diagrama-1"><div class="lienzo"><svg viewBox="0 0 780 440" style="min-width:640px" role="img" aria-label="Del programa al producto, según Brooks. Cuadrícula de dos por dos. Abajo a la izquierda, el programa que funciona para quien lo escribió, por uno. A la derecha, el producto de programación, probado, documentado y mantenible por otros, por tres. Arriba, el sistema de programación, que encaja con otros componentes a través de interfaces, por tres. Arriba a la derecha, el producto de sistema de programación, las dos cosas juntas, por nueve: allí está la reserva de citas de Clínica Ejemplo. Los factores son estimaciones publicadas por Brooks en 1975.">
+<defs>
+<marker id="i1d1-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<text x="30" y="30" class="t t-xs t-b t-m">DEL PROGRAMA AL PRODUCTO (BROOKS, 1975)</text>
+
+<path d="M70 400V70" class="ln" marker-end="url(#i1d1-fl)"/>
+<path d="M70 400H750" class="ln" marker-end="url(#i1d1-fl)"/>
+<text x="56" y="235" class="t t-s t-m" text-anchor="middle" transform="rotate(-90 56 235)">encaja con otros sistemas</text>
+<text x="410" y="428" class="t t-s t-m" text-anchor="middle">lo usan y lo mantienen otras personas</text>
+
+<rect x="100" y="250" width="250" height="130" rx="12" class="caja"/>
+<text x="120" y="280" class="t t-b">Programa</text>
+<text x="120" y="302" class="t t-s t-m">funciona para quien lo escribió,</text>
+<text x="120" y="320" class="t t-s t-m">con los datos que probó</text>
+<text x="330" y="366" class="t t-b" text-anchor="end">×1</text>
+
+<rect x="470" y="250" width="260" height="130" rx="12" class="c-tra"/>
+<text x="490" y="280" class="t t-b k-tra">Producto de programación</text>
+<text x="490" y="302" class="t t-s">probado en casos raros,</text>
+<text x="490" y="320" class="t t-s">documentado, mantenible por otros</text>
+<text x="710" y="366" class="t t-b k-tra" text-anchor="end">×3</text>
+
+<rect x="100" y="90" width="250" height="130" rx="12" class="c-red"/>
+<text x="120" y="120" class="t t-b k-red">Sistema de programación</text>
+<text x="120" y="142" class="t t-s">componente con interfaces</text>
+<text x="120" y="160" class="t t-s">precisas, junto a otros</text>
+<text x="330" y="206" class="t t-b k-red" text-anchor="end">×3</text>
+
+<rect x="470" y="90" width="260" height="130" rx="12" class="c-apl" style="stroke-width:2.5"/>
+<text x="490" y="120" class="t t-b k-apl">Producto de sistema</text>
+<text x="490" y="138" class="t t-b k-apl">de programación</text>
+<text x="490" y="160" class="t t-s">las dos cosas a la vez</text>
+<text x="490" y="180" class="t t-s t-b">aquí: la reserva de citas</text>
+<text x="710" y="206" class="t t-b k-apl" text-anchor="end">×9</text>
+
+<path d="M352 315H466" class="ln" marker-end="url(#i1d1-fl)"/>
+<text x="409" y="306" class="t t-xs t-m" text-anchor="middle">pruebas, docs</text>
+<path d="M225 248V224" class="ln" marker-end="url(#i1d1-fl)"/>
+<text x="235" y="240" class="t t-xs t-m">interfaces</text>
+<path d="M600 248V224" class="ln" marker-end="url(#i1d1-fl)"/>
+<path d="M352 155H466" class="ln" marker-end="url(#i1d1-fl)"/>
+<text x="30" y="56" class="t t-s t-m">Los factores son estimaciones de la experiencia de Brooks, no mediciones.</text>
+</svg></div><figcaption><b>Del programa al producto, según Brooks.</b> Una cuadrícula de dos por dos. Abajo a la izquierda, el programa que funciona para quien lo escribió (×1). Hacia la derecha, el producto de programación: probado, documentado y mantenible por otros (×3). Hacia arriba, el sistema de programación: encaja con otros componentes a través de interfaces (×3). Arriba a la derecha, las dos cosas juntas, el producto de sistema de programación (×9), que es donde está la reserva de citas de Clínica Ejemplo. Las flechas dicen qué se agrega en cada salto. Los factores son las estimaciones que Brooks publicó en 1975, no mediciones.</figcaption></figure></section>
+<section><h2>Las etapas: idea, análisis, diseño, construcción, pruebas, despliegue y operación</h2><div class="prose"><p>Todo software que se usa de verdad pasa por las mismas preguntas, en un orden que tiene sentido: ¿vale la pena?, ¿qué hay que construir exactamente?, ¿cómo lo vamos a construir?, ¿lo escribimos bien?, ¿hace lo que se pidió?, ¿cómo llega a los usuarios?, ¿funciona con usuarios de verdad? A esa secuencia se le llama <b>ciclo de vida del desarrollo de software</b> (<i>software development life cycle</i>, SDLC), y cada pregunta es una <b>etapa</b>. Los nombres cambian de un libro a otro; las preguntas no.</p></div><figure class="fig fig-esquema" id="01-diagrama-2"><div class="lienzo"><svg viewBox="0 0 860 530" style="min-width:660px" role="img" aria-label="El ciclo de vida como un ciclo. Siete etapas en un anillo, en el sentido de las agujas del reloj: idea, análisis, diseño, construcción, pruebas, despliegue y operación. Cada una con la pregunta que responde y lo que entrega a la siguiente: la petición, las historias, las decisiones, el código y sus pruebas, la versión aprobada, la versión instalada y los datos de uso. De la operación sale una flecha de vuelta a la idea. En el centro: el software no se entrega una vez, se cuida mientras se usa.">
+<defs><marker id="i1d2-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<ellipse cx="430" cy="268" rx="272" ry="192" class="ln ln-d" style="fill:none"/>
+<path d="M548.0 95.0L561.0 99.7" class="ln" style="stroke-width:2" marker-end="url(#i1d2-fl)"/>
+<path d="M695.2 225.3L698.1 235.4" class="ln" style="stroke-width:2" marker-end="url(#i1d2-fl)"/>
+<path d="M642.7 387.7L633.2 395.6" class="ln" style="stroke-width:2" marker-end="url(#i1d2-fl)"/>
+<path d="M430.0 460.0L415.4 459.7" class="ln" style="stroke-width:2" marker-end="url(#i1d2-fl)"/>
+<path d="M217.3 387.7L208.5 379.5" class="ln" style="stroke-width:2" marker-end="url(#i1d2-fl)"/>
+<path d="M164.8 225.3L168.5 215.3" class="ln" style="stroke-width:2" marker-end="url(#i1d2-fl)"/>
+<path d="M312.0 95.0L325.3 90.8" class="ln s-warm" style="stroke-width:2" marker-end="url(#i1d2-fl)"/>
+<rect x="338" y="40" width="184" height="72" rx="12" class="c-apl"/>
+<text x="430" y="64" class="t t-b k-apl" text-anchor="middle">① Idea</text>
+<text x="430" y="83" class="t t-s" text-anchor="middle">¿vale la pena?</text>
+<text x="430" y="101" class="t t-s t-m" text-anchor="middle">→ la petición</text>
+<rect x="551" y="112" width="184" height="72" rx="12" class="c-apl"/>
+<text x="643" y="136" class="t t-b k-apl" text-anchor="middle">② Análisis</text>
+<text x="643" y="155" class="t t-s" text-anchor="middle">¿qué exactamente?</text>
+<text x="643" y="173" class="t t-s t-m" text-anchor="middle">→ historias</text>
+<rect x="603" y="275" width="184" height="72" rx="12" class="c-tra"/>
+<text x="695" y="299" class="t t-b k-tra" text-anchor="middle">③ Diseño</text>
+<text x="695" y="318" class="t t-s" text-anchor="middle">¿cómo?</text>
+<text x="695" y="336" class="t t-s t-m" text-anchor="middle">→ decisiones</text>
+<rect x="456" y="405" width="184" height="72" rx="12" class="c-tra"/>
+<text x="548" y="429" class="t t-b k-tra" text-anchor="middle">④ Construcción</text>
+<text x="548" y="448" class="t t-s" text-anchor="middle">¿lo escribimos bien?</text>
+<text x="548" y="466" class="t t-s t-m" text-anchor="middle">→ código y pruebas</text>
+<rect x="220" y="405" width="184" height="72" rx="12" class="c-red"/>
+<text x="312" y="429" class="t t-b k-red" text-anchor="middle">⑤ Pruebas</text>
+<text x="312" y="448" class="t t-s" text-anchor="middle">¿hace lo pedido?</text>
+<text x="312" y="466" class="t t-s t-m" text-anchor="middle">→ versión aprobada</text>
+<rect x="73" y="275" width="184" height="72" rx="12" class="c-enl"/>
+<text x="165" y="299" class="t t-b k-enl" text-anchor="middle">⑥ Despliegue</text>
+<text x="165" y="318" class="t t-s" text-anchor="middle">¿cómo llega?</text>
+<text x="165" y="336" class="t t-s t-m" text-anchor="middle">→ versión instalada</text>
+<rect x="125" y="112" width="184" height="72" rx="12" class="c-enl"/>
+<text x="217" y="136" class="t t-b k-enl" text-anchor="middle">⑦ Operación</text>
+<text x="217" y="155" class="t t-s" text-anchor="middle">¿funciona de verdad?</text>
+<text x="217" y="173" class="t t-s t-m" text-anchor="middle">→ datos de uso</text>
+<text x="430" y="254" class="t t-b" text-anchor="middle">El software no se entrega una vez:</text>
+<text x="430" y="274" class="t t-b" text-anchor="middle">se cuida mientras se usa</text>
+<text x="300" y="81" class="t t-s t-b k-warm" text-anchor="end">vuelve a empezar</text>
+<text x="430" y="308" class="t t-s t-m" text-anchor="middle">En un equipo ágil, una vuelta puede durar días</text>
+</svg></div><figcaption><b>El ciclo de vida como un ciclo.</b> Siete etapas dispuestas en un anillo, en el sentido de las agujas del reloj: ① idea, ② análisis, ③ diseño, ④ construcción, ⑤ pruebas, ⑥ despliegue y ⑦ operación. Junto a cada una, la pregunta que responde y lo que entrega a la siguiente (la petición, las historias, las decisiones de diseño, el código, la versión aprobada, la versión instalada y los datos de uso). De la operación sale una flecha de vuelta a la idea: lo que se aprende con usuarios reales genera las peticiones siguientes. En el centro, la frase que resume el capítulo: el software no se entrega una vez, se cuida mientras se usa.</figcaption></figure><div class="prose"><p>Así se ve cada etapa con la petición de Joaquín:</p><ol class="steps"><li><span><b>Idea.</b> Joaquín explica el problema (la línea saturada, los pacientes que cuelgan) y Lucía Paredes, la dueña de producto del proyecto, ayuda a decidir si vale la pena y qué significa que salga bien: menos llamadas para reservar y menos horarios vacíos en la agenda.</span></li><li><span><b>Análisis</b> (<i>requirements analysis</i>). Lucía y Elena Vidal, la analista de calidad, conversan con Joaquín y con la recepción para convertir la frase en requisitos precisos: qué servicios se reservan, con cuánta anticipación, qué pasa con el almuerzo, quién puede cancelar. El resultado son <b>historias de usuario</b> con <b>criterios de aceptación</b>, el tema del capítulo 2.</span></li><li><span><b>Diseño</b> (<i>design</i>). Bruno Salas, el desarrollador, decide cómo se construye: qué piezas tiene el sistema, dónde se guardan las citas, cómo se envían los correos. Algunas de esas decisiones son difíciles de cambiar después, y por eso se escriben (capítulo 9).</span></li><li><span><b>Construcción</b> (<i>implementation</i>). Bruno escribe el código, con sus pruebas, en pasos pequeños que otra persona revisa (capítulos 4 a 8 y 10).</span></li><li><span><b>Pruebas</b> (<i>testing</i>). Elena comprueba que la versión hace lo que dicen los criterios de aceptación, incluidos los casos raros, como una consulta de 30 minutos que empieza a las 11:45 y chocaría con el almuerzo.</span></li><li><span><b>Despliegue</b> (<i>deployment</i>). La versión aprobada se instala en los servidores donde la usarán los pacientes, sin perder las citas que ya existen.</span></li><li><span><b>Operación</b> (<i>operations</i>). El sistema funciona con pacientes de verdad. Alguien vigila que esté disponible, responde cuando algo falla y mira cómo se usa. De ahí salen errores que corregir e ideas nuevas: Joaquín pide un recordatorio el día antes, y el ciclo vuelve a empezar.</span></li></ol><p>Un error frecuente es leer esta lista como un calendario: primero tres meses de análisis, después tres de diseño, y así. Ese modo de trabajar existe y se llama <b>cascada</b> (<i>waterfall</i>); el capítulo 3 cuenta cuándo funciona y por qué casi siempre se trabaja de otra manera. En un equipo ágil las siete etapas ocurren igual, pero en vueltas cortas: una historia pequeña puede pasar de la idea a producción en una semana, o en un día. Lo que no desaparece nunca es ninguna de las preguntas. Un equipo que «se salta» el análisis no deja de analizar: analiza tarde, cuando el código ya está escrito y el paciente ya encontró el problema.</p></div><div class="lab" id="01-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El viaje de un requisito: sigue la reserva de citas etapa por etapa hasta producción y mira quién interviene en cada una</h3></div><p class="hint">Avanza por las siete etapas con los botones o tocando cada una. En cada paso mira qué forma tiene la petición (una frase, una historia, un fragmento de código, una versión instalada) y qué roles del equipo se encienden. Después elige una etapa que el equipo se salta y vuelve a recorrer el viaje: al llegar a la operación verás qué le pasó a la clínica.</p><style>
+[id="01-lab-1"] .i1l1-pista{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+[id="01-lab-1"] .i1l1-pista button{font:600 .8rem var(--f-body);padding:6px 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+[id="01-lab-1"] .i1l1-pista button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+[id="01-lab-1"] .i1l1-pista button.salta{text-decoration:line-through;border-style:dashed;color:var(--warm)}
+[id="01-lab-1"] .i1l1-pista button.salta[aria-pressed="true"]{color:var(--paper);background:var(--warm);border-color:var(--warm)}
+[id="01-lab-1"] .i1l1-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:10px 0 6px}
+[id="01-lab-1"] .i1l1-art{border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px}
+[id="01-lab-1"] .i1l1-art.salta{border-color:var(--warm);border-style:dashed}
+[id="01-lab-1"] .i1l1-art h4{margin:0 0 6px;font:700 .95rem var(--f-body)}
+[id="01-lab-1"] .i1l1-art pre{font:500 .78rem/1.55 var(--f-mono);font-variant-ligatures:none;margin:0;white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere}
+[id="01-lab-1"] .i1l1-roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+[id="01-lab-1"] .i1l1-rol{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);opacity:.45}
+[id="01-lab-1"] .i1l1-rol.p{opacity:1}
+[id="01-lab-1"] .i1l1-rol.l{opacity:1;border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+[id="01-lab-1"] .i1l1-rol b{display:block;font-size:.85rem}
+[id="01-lab-1"] .i1l1-rol small{display:block;color:var(--muted);font-size:.75rem}
+[id="01-lab-1"] .i1l1-rol span{display:block;font-size:.8rem;margin-top:4px;line-height:1.35}
+[id="01-lab-1"] .readout.texto{display:block;line-height:1.55}
+</style>
+<div class="ctls">
+  <label class="ctl" for="i1l1-salta">El equipo se salta
+    <select id="i1l1-salta">
+      <option value="-1">ninguna etapa</option>
+      <option value="1">el análisis</option>
+      <option value="2">el diseño</option>
+      <option value="4">las pruebas</option>
+      <option value="5">el ensayo en preproducción</option>
+    </select>
+  </label>
+</div>
+<div class="i1l1-pista" id="i1l1-pista" role="group" aria-label="Etapas del ciclo de vida"></div>
+<div class="btns" role="group" aria-label="Avanzar">
+  <button type="button" id="i1l1-ant">← Anterior</button>
+  <button type="button" id="i1l1-sig">Siguiente →</button>
+  <button type="button" id="i1l1-ini">Volver a la idea</button>
+</div>
+<span class="i1l1-rot">La petición en esta etapa</span>
+<div class="i1l1-art" id="i1l1-art"></div>
+<span class="i1l1-rot">Quién interviene (resaltado: lleva la etapa)</span>
+<div class="i1l1-roles" id="i1l1-roles"></div>
+<div class="readout texto" id="i1l1-out" aria-live="polite"></div>
+<p class="hint">Simplificado: en un equipo ágil este viaje se repite por cada historia, en días y no en meses. Los roles son los de la figura «Quién interviene en cada etapa».</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Descarga el proyecto del curso y recorre el viaje desde la terminal</h3></div><p>Vas a bajar <code>citas-ejemplo</code>, el proyecto que acompaña todo el curso, crear un entorno virtual de Python, instalar sus tres paquetes de versión fija (<code>pytest</code>, <code>coverage</code> y <code>ruff</code>) y correr el primer programa. Necesitas Python 3.11 o más nuevo (mira tu versión con <code>python --version</code>, o <code>python3 --version</code> en macOS y Linux).</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd $HOME</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl.exe -L -o citas-ejemplo.zip https://aaramirez.github.io/desarrollo-de-aplicaciones/citas-ejemplo.zip</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Expand-Archive citas-ejemplo.zip -DestinationPath .</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd citas-ejemplo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pip install -r requirements.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap01_ciclo_de_vida.viaje</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pytest cap01_ciclo_de_vida</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl -L -o citas-ejemplo.zip https://aaramirez.github.io/desarrollo-de-aplicaciones/citas-ejemplo.zip</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>unzip citas-ejemplo.zip</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd citas-ejemplo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pip install -r requirements.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap01_ciclo_de_vida.viaje</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pytest cap01_ciclo_de_vida</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Lee la salida de <code>viaje</code>: las siete etapas, quién interviene en cada una y qué produce.</span></li><li><span>Abre <code>datos/clinica.json</code> en tu editor y compáralo con la segunda línea que imprimió el programa.</span></li><li><span>Corre <code>python -m cap01_ciclo_de_vida.viaje --etapa 5</code> y fíjate en quién aparece.</span></li><li><span>Mira el resultado de <code>pytest</code>.</span></li></ol><p><b>Qué observar:</b> el programa no inventa la clínica: lee los tres consultorios, el horario y los servicios de <code>clinica.json</code>, el mismo archivo que usarán todos los capítulos. En la etapa 5, «Pruebas», aparecen Elena (calidad) y Lucía (producto), y no Bruno: quien escribe el código no es quien decide si está terminado. <code>pytest</code> termina con <code>10 passed</code>. Si PowerShell no te deja activar el entorno porque «la ejecución de scripts está deshabilitada», ejecuta una vez <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code> y vuelve a intentarlo; si la terminal muestra mal las tildes, usa Windows Terminal o ejecuta <code>chcp 65001</code>.</p></div></section>
+<section><h2>Los roles de un equipo: producto, desarrollo, calidad, operación y negocio</h2><div class="prose"><p>En el laboratorio viste que cada etapa enciende a personas distintas. No es casualidad: cada etapa pide un punto de vista, y un equipo sano se organiza para que ninguno falte. Más que de cargos, conviene hablar de <b>roles</b> (<i>roles</i>): sombreros que alguien se pone. En un equipo grande cada rol es una persona o un equipo entero; en uno pequeño, una misma persona lleva dos o tres sombreros. Lo importante es que alguien se pregunte lo que cada rol se pregunta.</p><ul><li><b>Negocio</b> (<i>business</i>, también <i>stakeholders</i>, las partes interesadas). Quien tiene el problema y paga la solución. En el curso es Joaquín Ferrer. Responde a «¿para qué?»: qué gana la clínica, cuánto vale, qué reglas no se pueden romper.</li><li><b>Producto</b> (<i>product</i>). Traduce el problema del negocio en trabajo para el equipo y decide qué va primero. En el curso, Lucía Paredes, la <b>dueña de producto</b> (<i>product owner</i>). Responde a «¿qué, y en qué orden?».</li><li><b>Desarrollo</b> (<i>development</i>). Diseña y escribe el software, con sus pruebas automáticas. En el curso, Bruno Salas. Responde a «¿cómo?».</li><li><b>Calidad</b> (<i>quality assurance</i>, QA). Define cómo se sabe que algo está bien y lo comprueba, empezando por los criterios de aceptación. En el curso, Elena Vidal. Responde a «¿cómo sabemos que funciona, y qué puede salir mal?».</li><li><b>Operación</b> (<i>operations</i>). Instala, vigila y mantiene funcionando el sistema en producción, y responde cuando algo se cae. En el curso es un rol sin nombre propio, que en una clínica pequeña podría estar a cargo del mismo Bruno o de un proveedor de alojamiento. Responde a «¿sigue funcionando a las tres de la mañana?».</li></ul><p>A ese grupo se suman los <b>usuarios</b> (<i>users</i>): los pacientes y la recepción de la clínica. No son parte del equipo, pero sin ellos no hay a quién preguntarle si el sistema sirve.</p></div><figure class="fig fig-comparacion" id="01-diagrama-3"><div class="lienzo"><svg viewBox="0 0 860 400" style="min-width:680px" role="img" aria-label="Quién interviene en cada etapa. Tabla con cinco roles en las filas y siete etapas en las columnas. Círculo lleno: quién lleva la etapa; círculo vacío: quién participa. Negocio lleva la idea y participa en análisis, despliegue y operación. Producto lleva el análisis y participa en idea, pruebas y operación. Desarrollo lleva diseño y construcción y participa en el despliegue. Calidad lleva las pruebas y participa en análisis y construcción. Operación lleva despliegue y operación y participa en el diseño. Ninguna columna queda con un solo rol.">
+<text x="246" y="54" class="t t-s t-b" text-anchor="middle">Idea</text>
+<text x="338" y="54" class="t t-s t-b" text-anchor="middle">Análisis</text>
+<text x="430" y="54" class="t t-s t-b" text-anchor="middle">Diseño</text>
+<text x="522" y="54" class="t t-s t-b" text-anchor="middle">Construcción</text>
+<text x="614" y="54" class="t t-s t-b" text-anchor="middle">Pruebas</text>
+<text x="706" y="54" class="t t-s t-b" text-anchor="middle">Despliegue</text>
+<text x="798" y="54" class="t t-s t-b" text-anchor="middle">Operación</text>
+<rect x="20" y="76" width="814" height="46" rx="10" class="c-apl" style="fill-opacity:.35"/>
+<text x="34" y="98" class="t t-b k-apl">Negocio</text>
+<text x="34" y="115" class="t t-s t-m">Joaquín</text>
+<circle cx="246" cy="99" r="11" class="c-apl" style="stroke-width:3"/><circle cx="246" cy="99" r="6" class="k-apl" style="stroke:none"/>
+<circle cx="338" cy="99" r="9" class="caja" style="stroke-width:2"/>
+<text x="430" y="103" class="t t-s t-m" text-anchor="middle">·</text>
+<text x="522" y="103" class="t t-s t-m" text-anchor="middle">·</text>
+<text x="614" y="103" class="t t-s t-m" text-anchor="middle">·</text>
+<circle cx="706" cy="99" r="9" class="caja" style="stroke-width:2"/>
+<circle cx="798" cy="99" r="9" class="caja" style="stroke-width:2"/>
+<rect x="20" y="134" width="814" height="46" rx="10" class="c-tra" style="fill-opacity:.35"/>
+<text x="34" y="156" class="t t-b k-tra">Producto</text>
+<text x="34" y="173" class="t t-s t-m">Lucía</text>
+<circle cx="246" cy="157" r="9" class="caja" style="stroke-width:2"/>
+<circle cx="338" cy="157" r="11" class="c-tra" style="stroke-width:3"/><circle cx="338" cy="157" r="6" class="k-tra" style="stroke:none"/>
+<text x="430" y="161" class="t t-s t-m" text-anchor="middle">·</text>
+<text x="522" y="161" class="t t-s t-m" text-anchor="middle">·</text>
+<circle cx="614" cy="157" r="9" class="caja" style="stroke-width:2"/>
+<text x="706" y="161" class="t t-s t-m" text-anchor="middle">·</text>
+<circle cx="798" cy="157" r="9" class="caja" style="stroke-width:2"/>
+<rect x="20" y="192" width="814" height="46" rx="10" class="c-red" style="fill-opacity:.35"/>
+<text x="34" y="214" class="t t-b k-red">Desarrollo</text>
+<text x="34" y="231" class="t t-s t-m">Bruno</text>
+<text x="246" y="219" class="t t-s t-m" text-anchor="middle">·</text>
+<text x="338" y="219" class="t t-s t-m" text-anchor="middle">·</text>
+<circle cx="430" cy="215" r="11" class="c-red" style="stroke-width:3"/><circle cx="430" cy="215" r="6" class="k-red" style="stroke:none"/>
+<circle cx="522" cy="215" r="11" class="c-red" style="stroke-width:3"/><circle cx="522" cy="215" r="6" class="k-red" style="stroke:none"/>
+<text x="614" y="219" class="t t-s t-m" text-anchor="middle">·</text>
+<circle cx="706" cy="215" r="9" class="caja" style="stroke-width:2"/>
+<text x="798" y="219" class="t t-s t-m" text-anchor="middle">·</text>
+<rect x="20" y="250" width="814" height="46" rx="10" class="c-enl" style="fill-opacity:.35"/>
+<text x="34" y="272" class="t t-b k-enl">Calidad</text>
+<text x="34" y="289" class="t t-s t-m">Elena</text>
+<text x="246" y="277" class="t t-s t-m" text-anchor="middle">·</text>
+<circle cx="338" cy="273" r="9" class="caja" style="stroke-width:2"/>
+<text x="430" y="277" class="t t-s t-m" text-anchor="middle">·</text>
+<circle cx="522" cy="273" r="9" class="caja" style="stroke-width:2"/>
+<circle cx="614" cy="273" r="11" class="c-enl" style="stroke-width:3"/><circle cx="614" cy="273" r="6" class="k-enl" style="stroke:none"/>
+<text x="706" y="277" class="t t-s t-m" text-anchor="middle">·</text>
+<text x="798" y="277" class="t t-s t-m" text-anchor="middle">·</text>
+<rect x="20" y="308" width="814" height="46" rx="10" class="c-fis" style="fill-opacity:.35"/>
+<text x="34" y="330" class="t t-b k-fis">Operación</text>
+<text x="34" y="347" class="t t-s t-m">sin nombre</text>
+<text x="246" y="335" class="t t-s t-m" text-anchor="middle">·</text>
+<text x="338" y="335" class="t t-s t-m" text-anchor="middle">·</text>
+<circle cx="430" cy="331" r="9" class="caja" style="stroke-width:2"/>
+<text x="522" y="335" class="t t-s t-m" text-anchor="middle">·</text>
+<text x="614" y="335" class="t t-s t-m" text-anchor="middle">·</text>
+<circle cx="706" cy="331" r="11" class="c-fis" style="stroke-width:3"/><circle cx="706" cy="331" r="6" class="k-fis" style="stroke:none"/>
+<circle cx="798" cy="331" r="11" class="c-fis" style="stroke-width:3"/><circle cx="798" cy="331" r="6" class="k-fis" style="stroke:none"/>
+<circle cx="34" cy="384" r="9" class="c-red" style="stroke-width:3"/><text x="52" y="388" class="t t-s">lleva la etapa</text>
+<circle cx="180" cy="384" r="8" class="caja" style="stroke-width:2"/><text x="196" y="388" class="t t-s">participa</text>
+<text x="290" y="388" class="t t-s t-m">Calidad entra en el análisis, no solo al final. En un equipo pequeño, una persona lleva varios roles.</text>
+</svg></div><figcaption><b>Quién interviene en cada etapa.</b> Una tabla con los cinco roles en las filas (negocio, producto, desarrollo, calidad y operación) y las siete etapas en las columnas. Un círculo lleno marca quién lleva la etapa; uno vacío, quién participa. Negocio y producto se concentran al principio y al final (idea, análisis y operación); desarrollo, en el medio (diseño, construcción y despliegue); calidad aparece temprano, en el análisis, y no solo en las pruebas; operación entra en el diseño y es dueña del despliegue y la operación. Ninguna columna queda con un solo rol.</figcaption></figure><div class="prose"><p>La tabla muestra dos ideas que vale la pena subrayar. La primera: calidad entra en el análisis, no al final. Si Elena recién ve la reserva cuando ya está construida, solo puede encontrar errores; si participa al escribir los criterios de aceptación, los evita. La segunda: desarrollo y operación se tocan en el diseño y en el despliegue. Durante décadas fueron dos departamentos que se pasaban el problema por encima de una pared («en mi máquina funciona»); el movimiento <b>DevOps</b> nació para juntarlos, y es el tema del curso de <a href="https://aaramirez.github.io/devops/temario.html" target="_blank" rel="noopener">DevOps</a>.</p></div></section>
+<section><h2>Ambientes: desarrollo, pruebas, preproducción y producción</h2><div class="prose"><p>El mismo programa vive en varios lugares a la vez, y cada lugar tiene un propósito. A esos lugares se les llama <b>ambientes</b> (<i>environments</i>, también entornos).</p></div><div class="analogia"><b>Imagínalo así</b><p>Una obra de teatro no se estrena el día que se escribe. Los actores ensayan en una sala cualquiera, con ropa de calle y parando cada dos minutos (desarrollo). Después ensayan escenas completas para que el director las revise (pruebas). Antes del estreno hay un ensayo general en el teatro de verdad, con vestuario, luces y sonido, pero sin público (preproducción). Y por fin la función, con público que pagó la entrada, donde un error ya no se repite: se nota (producción).</p></div><div class="prose"><ul><li><b>Desarrollo</b> (<i>development</i>). El computador de Bruno. Allí escribe y prueba el código con datos inventados, puede romper cosas sin consecuencias y ve todo el detalle de lo que pasa.</li><li><b>Pruebas</b> (<i>testing</i>, también QA). Un servidor compartido donde Elena prueba cada versión con datos inventados que son los mismos en cada corrida, para que un resultado se pueda repetir. Los correos no les llegan a pacientes: van a un buzón de pruebas.</li><li><b>Preproducción</b> (<i>staging</i>, también <i>pre-production</i>). Una copia lo más fiel posible de producción: mismo tipo de servidor, misma configuración, a veces una copia de los datos reales con los datos personales borrados o cambiados. Allí Lucía y Joaquín aprueban la versión antes de que llegue a los pacientes, y allí se ensaya el despliegue.</li><li><b>Producción</b> (<i>production</i>). El sistema que usan los pacientes. Los datos son reales, los correos llegan y un error afecta a personas.</li></ul><p>La regla que ordena todo esto es simple: <b>el código es el mismo en los cuatro ambientes; lo que cambia es la configuración</b>. Si Bruno tuviera que editar el programa para pasarlo de pruebas a producción, lo que Elena aprobó ya no sería lo que se instala. Por eso la base de datos, la dirección del servidor de correo o el nivel de detalle de los registros se leen de afuera, casi siempre de <b>variables de entorno</b> (<i>environment variables</i>), valores que el sistema operativo le pasa al programa al arrancar. La idea se hizo popular con <i>The Twelve-Factor App</i>, un manifiesto de 2011 escrito por ingenieros de la plataforma Heroku, que la pone como su tercer factor: guardar la configuración en el entorno.</p></div><figure class="fig fig-flujo" id="01-diagrama-4"><div class="lienzo"><svg viewBox="0 0 880 470" style="min-width:700px" role="img" aria-label="Una versión de la reserva de citas, de ambiente en ambiente. Cuatro columnas: desarrollo, pruebas, preproducción y producción. La misma versión 1.4 viaja de una a otra sin cambiar. Lo que cambia: quién lo usa (Bruno; Elena; Lucía y Joaquín; los pacientes), qué datos tiene (inventados; inventados y repetibles; copia sin datos personales; reales), los correos (se imprimen; buzón de pruebas; buzón de pruebas; llegan a los pacientes) y qué permite pasar al siguiente (pruebas automáticas en verde; criterios de aceptación cumplidos; aprobación de producto). Abajo, una franja indica que un error cuesta más cuanto más a la derecha aparece.">
+<defs><marker id="i1d4-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<rect x="158" y="20" width="164" height="370" rx="12" class="c-red" style="fill-opacity:.3"/>
+<text x="240" y="46" class="t t-b k-red" text-anchor="middle">Desarrollo</text>
+<rect x="185" y="62" width="110" height="36" rx="8" class="caja"/>
+<text x="240" y="85" class="t t-s t-b t-mono" text-anchor="middle">versión 1.4</text>
+<path d="M297 80H363" class="ln" style="stroke-width:2" marker-end="url(#i1d4-fl)"/>
+<text x="240" y="140" class="t t-s" text-anchor="middle">Bruno</text>
+<text x="240" y="196" class="t t-s" text-anchor="middle">inventados</text>
+<text x="240" y="262" class="t t-s" text-anchor="middle">se imprimen</text>
+<text x="240" y="330" class="t t-s" text-anchor="middle">pruebas automáticas</text>
+<text x="240" y="346" class="t t-s" text-anchor="middle">en verde</text>
+<rect x="338" y="20" width="164" height="370" rx="12" class="c-tra" style="fill-opacity:.3"/>
+<text x="420" y="46" class="t t-b k-tra" text-anchor="middle">Pruebas</text>
+<rect x="365" y="62" width="110" height="36" rx="8" class="caja"/>
+<text x="420" y="85" class="t t-s t-b t-mono" text-anchor="middle">versión 1.4</text>
+<path d="M477 80H543" class="ln" style="stroke-width:2" marker-end="url(#i1d4-fl)"/>
+<text x="420" y="140" class="t t-s" text-anchor="middle">Elena</text>
+<text x="420" y="196" class="t t-s" text-anchor="middle">inventados y</text>
+<text x="420" y="212" class="t t-s" text-anchor="middle">repetibles</text>
+<text x="420" y="262" class="t t-s" text-anchor="middle">buzón de pruebas</text>
+<text x="420" y="330" class="t t-s" text-anchor="middle">criterios de</text>
+<text x="420" y="346" class="t t-s" text-anchor="middle">aceptación cumplidos</text>
+<rect x="518" y="20" width="164" height="370" rx="12" class="c-apl" style="fill-opacity:.3"/>
+<text x="600" y="46" class="t t-b k-apl" text-anchor="middle">Preproducción</text>
+<rect x="545" y="62" width="110" height="36" rx="8" class="caja"/>
+<text x="600" y="85" class="t t-s t-b t-mono" text-anchor="middle">versión 1.4</text>
+<path d="M657 80H723" class="ln" style="stroke-width:2" marker-end="url(#i1d4-fl)"/>
+<text x="600" y="140" class="t t-s" text-anchor="middle">Lucía y Joaquín</text>
+<text x="600" y="196" class="t t-s" text-anchor="middle">copia sin datos</text>
+<text x="600" y="212" class="t t-s" text-anchor="middle">personales</text>
+<text x="600" y="262" class="t t-s" text-anchor="middle">buzón de pruebas</text>
+<text x="600" y="330" class="t t-s" text-anchor="middle">aprobación</text>
+<text x="600" y="346" class="t t-s" text-anchor="middle">de producto</text>
+<rect x="698" y="20" width="164" height="370" rx="12" class="c-enl" style="fill-opacity:.3"/>
+<text x="780" y="46" class="t t-b k-enl" text-anchor="middle">Producción</text>
+<rect x="725" y="62" width="110" height="36" rx="8" class="caja"/>
+<text x="780" y="85" class="t t-s t-b t-mono" text-anchor="middle">versión 1.4</text>
+<text x="780" y="140" class="t t-s" text-anchor="middle">los pacientes</text>
+<text x="780" y="196" class="t t-s" text-anchor="middle">reales</text>
+<text x="780" y="262" class="t t-s" text-anchor="middle">llegan a los</text>
+<text x="780" y="278" class="t t-s" text-anchor="middle">pacientes</text>
+<text x="780" y="330" class="t t-s" text-anchor="middle">—</text>
+<text x="20" y="140" class="t t-xs t-b t-m">LO USA</text>
+<text x="20" y="196" class="t t-xs t-b t-m">DATOS</text>
+<path d="M20 166H862" class="ln ln-d"/>
+<text x="20" y="262" class="t t-xs t-b t-m">CORREOS</text>
+<path d="M20 232H862" class="ln ln-d"/>
+<text x="20" y="330" class="t t-xs t-b t-m">PARA PASAR</text>
+<path d="M20 300H862" class="ln ln-d"/>
+<text x="20" y="80" class="t t-xs t-b t-m">EL CÓDIGO</text><text x="20" y="96" class="t t-s t-m">no cambia</text>
+<text x="20" y="372" class="t t-s t-m">configuración:</text><text x="20" y="386" class="t t-s t-m">CITAS_AMBIENTE</text>
+<rect x="158" y="408" width="704" height="22" rx="6" class="c-fis" style="fill-opacity:.25"/>
+<rect x="158" y="408" width="176" height="22" class="k-warm" style="fill-opacity:0.12;stroke:none"/>
+<rect x="334" y="408" width="176" height="22" class="k-warm" style="fill-opacity:0.3;stroke:none"/>
+<rect x="510" y="408" width="176" height="22" class="k-warm" style="fill-opacity:0.55;stroke:none"/>
+<rect x="686" y="408" width="176" height="22" class="k-warm" style="fill-opacity:0.85;stroke:none"/>
+<text x="20" y="424" class="t t-s t-b">costo de un error</text>
+<text x="162" y="452" class="t t-s t-m">casi nada: lo ve Bruno</text>
+<text x="858" y="452" class="t t-s t-b k-warm" text-anchor="end">lo ve un paciente</text>
+</svg></div><figcaption><b>Una versión de la reserva de citas, de ambiente en ambiente.</b> Cuatro columnas de izquierda a derecha: desarrollo, pruebas, preproducción y producción. Arriba, la misma caja, «versión 1.4», viaja de una columna a la siguiente sin cambiar. Debajo de cada columna, lo que sí cambia: quién lo usa (Bruno; Elena; Lucía y Joaquín; los pacientes), qué datos tiene (inventados; inventados y repetibles; copia sin datos personales; reales), qué pasa con los correos (se imprimen; buzón de pruebas; buzón de pruebas; llegan a los pacientes) y qué decide el paso siguiente (pruebas automáticas en verde; criterios de aceptación cumplidos; aprobación de producto). Una franja abajo marca de claro a oscuro cuánto cuesta un error en cada ambiente.</figcaption></figure><div class="prose"><p>Los ambientes también explican una de las frases más repetidas del oficio: «en mi máquina funciona». Casi siempre significa que algo difiere entre ambientes sin que nadie lo sepa: otra versión de Python, un archivo que solo existe en el computador de Bruno, una variable de entorno que nadie configuró en el servidor. Cuanto más se parezcan los ambientes entre sí, y cuanto más automático sea el paso de uno a otro, menos sorpresas hay. Automatizar ese paso es la <b>entrega continua</b> (<i>continuous delivery</i>), y también es tema de <a href="https://aaramirez.github.io/devops/temario.html" target="_blank" rel="noopener">DevOps</a>.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Corre el mismo programa en los cuatro ambientes</h3></div><p>Vas a correr <code>ambientes.py</code>, que muestra la configuración de cada ambiente, cambiando solo una variable de entorno. Usa la misma terminal de la práctica anterior, con el entorno virtual activado y dentro de <code>citas-ejemplo</code>.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>python -m cap01_ciclo_de_vida.ambientes</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>$env:CITAS_AMBIENTE="pruebas"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap01_ciclo_de_vida.ambientes</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>$env:CITAS_AMBIENTE="produccion"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap01_ciclo_de_vida.ambientes</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>$env:CITAS_AMBIENTE="staging"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap01_ciclo_de_vida.ambientes</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Remove-Item Env:CITAS_AMBIENTE</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python -m cap01_ciclo_de_vida.ambientes</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>export CITAS_AMBIENTE=pruebas</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap01_ciclo_de_vida.ambientes</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>export CITAS_AMBIENTE=produccion</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap01_ciclo_de_vida.ambientes</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>export CITAS_AMBIENTE=staging</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap01_ciclo_de_vida.ambientes</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>unset CITAS_AMBIENTE</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Compara las salidas de <code>desarrollo</code> (la primera, sin variable), <code>pruebas</code> y <code>produccion</code>, línea por línea.</span></li><li><span>Fíjate en qué pasa con el nombre <code>staging</code>.</span></li><li><span>Abre <code>cap01_ciclo_de_vida/ambientes.py</code> y busca dónde se lee la variable.</span></li></ol><p><b>Qué observar:</b> el comando es idéntico las cuatro veces; solo cambió la variable. En desarrollo los correos «se imprimen en la terminal» y en producción «se envían a los pacientes», y solo producción tiene datos reales. Con <code>staging</code>, un nombre que este proyecto no usa, el programa no adivina: responde <code>Error: ambiente desconocido: 'staging'</code> con la lista de los válidos y sale con código 2. Es mejor que el programa se niegue a arrancar a que arranque en producción creyendo que está en pruebas. En el código, toda la diferencia entre ambientes está en una línea: <code>entorno.get("CITAS_AMBIENTE", "desarrollo")</code>.</p></div></section>
+<section><h2>El mantenimiento: donde se va la mayor parte del costo</h2><div class="prose"><p>La primera versión de la reserva de citas sale a producción un martes. Joaquín está contento, los pacientes reservan desde el celular y la línea telefónica respira. Para muchos programadores principiantes, ahí termina el proyecto. Para la clínica, ahí empieza la parte más larga: el <b>mantenimiento</b> (<i>software maintenance</i>), todo lo que se le hace al software después de entregarlo.</p><p>La norma internacional ISO/IEC 14764 lo divide en cuatro tipos, a partir de una clasificación que Bennet Lientz y Burton Swanson propusieron en 1980 después de estudiar cientos de organizaciones:</p><ul><li><b>Correctivo</b> (<i>corrective</i>): arreglar algo que no hace lo que se pidió. Un paciente logró reservar dos citas el mismo día.</li><li><b>Adaptativo</b> (<i>adaptive</i>): ajustar el sistema a un entorno que cambió. El país cambió su horario oficial, o el navegador más usado dejó de aceptar algo que el formulario usaba.</li><li><b>Perfectivo</b> (<i>perfective</i>): agregar o mejorar lo que los usuarios piden. El recordatorio del día antes.</li><li><b>Preventivo</b> (<i>preventive</i>): evitar un problema que todavía no ocurrió. Partir una función enorme antes de que alguien la rompa, o actualizar Python antes de que la versión vieja deje de recibir parches de seguridad.</li></ul></div><figure class="fig fig-esquema" id="01-diagrama-5"><div class="lienzo"><svg viewBox="0 0 860 420" style="min-width:680px" role="img" aria-label="Los cuatro tipos de mantenimiento y el costo de toda la vida de un sistema. Arriba, una barra con el costo total de la reserva de citas a lo largo de los años: un tramo corto para la primera versión y uno largo para el mantenimiento; las estimaciones publicadas suelen ir del 40 al 80 por ciento. Abajo, el mantenimiento abierto en cuatro cajas con un ejemplo de la clínica cada una: correctivo, dos citas el mismo día; adaptativo, cambio del horario oficial; perfectivo, recordatorio del día antes; preventivo, partir una función de 300 líneas. Tres de las cuatro no corrigen ningún error.">
+<text x="20" y="28" class="t t-xs t-b t-m">COSTO DE TODA LA VIDA DE LA RESERVA DE CITAS</text>
+<rect x="20" y="44" width="230" height="46" rx="10" class="c-tra"/>
+<text x="135" y="64" class="t t-b k-tra" text-anchor="middle">Primera versión</text>
+<text x="135" y="81" class="t t-s" text-anchor="middle">análisis a despliegue</text>
+<rect x="256" y="44" width="584" height="46" rx="10" class="c-apl"/>
+<text x="548" y="64" class="t t-b k-apl" text-anchor="middle">Mantenimiento: los años siguientes</text>
+<text x="548" y="81" class="t t-s" text-anchor="middle">las estimaciones publicadas suelen ir del 40 % al 80 % del total</text>
+<path d="M256 96L40 150M840 96L840 150" class="ln ln-d"/>
+<text x="820" y="128" class="t t-s t-m" text-anchor="end">Los tamaños son ilustrativos.</text>
+
+<rect x="20" y="156" width="196" height="200" rx="12" class="c-fis" style="stroke-width:2.5"/>
+<text x="36" y="184" class="t t-b k-fis">Correctivo</text>
+<text x="36" y="204" class="t t-s">arregla lo que no hace</text>
+<text x="36" y="220" class="t t-s">lo que se pidió</text>
+<text x="36" y="256" class="t t-xs t-b t-m">EN LA CLÍNICA</text>
+<text x="36" y="276" class="t t-s">un paciente reservó dos</text>
+<text x="36" y="292" class="t t-s">citas el mismo día</text>
+<text x="36" y="338" class="t t-s t-b k-warm">corrige un error</text>
+<rect x="228" y="156" width="196" height="200" rx="12" class="c-red"/>
+<text x="244" y="184" class="t t-b k-red">Adaptativo</text>
+<text x="244" y="204" class="t t-s">ajusta el sistema a un</text>
+<text x="244" y="220" class="t t-s">entorno que cambió</text>
+<text x="244" y="256" class="t t-xs t-b t-m">EN LA CLÍNICA</text>
+<text x="244" y="276" class="t t-s">el país cambió su</text>
+<text x="244" y="292" class="t t-s">horario oficial</text>
+<text x="244" y="338" class="t t-s t-m">no había error</text>
+<rect x="436" y="156" width="196" height="200" rx="12" class="c-tra"/>
+<text x="452" y="184" class="t t-b k-tra">Perfectivo</text>
+<text x="452" y="204" class="t t-s">agrega o mejora lo que</text>
+<text x="452" y="220" class="t t-s">piden los usuarios</text>
+<text x="452" y="256" class="t t-xs t-b t-m">EN LA CLÍNICA</text>
+<text x="452" y="276" class="t t-s">recordatorio el día</text>
+<text x="452" y="292" class="t t-s">antes de la cita</text>
+<text x="452" y="338" class="t t-s t-m">no había error</text>
+<rect x="644" y="156" width="196" height="200" rx="12" class="c-enl"/>
+<text x="660" y="184" class="t t-b k-enl">Preventivo</text>
+<text x="660" y="204" class="t t-s">evita un problema que</text>
+<text x="660" y="220" class="t t-s">todavía no ocurrió</text>
+<text x="660" y="256" class="t t-xs t-b t-m">EN LA CLÍNICA</text>
+<text x="660" y="276" class="t t-s">partir una función de</text>
+<text x="660" y="292" class="t t-s">300 líneas</text>
+<text x="660" y="338" class="t t-s t-m">no había error</text>
+<text x="20" y="390" class="t t-s t-m">Los cuatro tipos son los de la norma ISO/IEC 14764, a partir de la clasificación de Lientz y Swanson (1980).</text>
+<text x="20" y="408" class="t t-s t-m">Según Glass (2002), cerca del 60 % del mantenimiento son mejoras, no correcciones.</text>
+</svg></div><figcaption><b>Los cuatro tipos de mantenimiento y el costo de toda la vida de un sistema.</b> Arriba, una barra horizontal que representa el costo total de la reserva de citas a lo largo de los años: un tramo corto para el desarrollo de la primera versión y un tramo mucho más largo para el mantenimiento, con una nota que dice que las estimaciones publicadas suelen ir del 40 al 80 %. Abajo, el tramo de mantenimiento abierto en cuatro cajas, una por tipo, cada una con su ejemplo de la clínica: correctivo (dos citas el mismo día), adaptativo (cambio del horario oficial), perfectivo (recordatorio del día antes) y preventivo (partir una función de 300 líneas). Tres de las cuatro cajas no corrigen ningún error.</figcaption></figure><div class="prose"><p>¿Cuánto pesa el mantenimiento en el costo total? La respuesta honesta es «la mayor parte, pero la cifra exacta depende de cómo se cuente». Robert L. Glass, en <i>Facts and Fallacies of Software Engineering</i> (2002), resume la literatura así: entre el 40 % y el 80 % del costo de un sistema se va en mantenimiento, y alrededor del 60 % de ese mantenimiento son mejoras, no correcciones. Otras fuentes dan cifras más altas o más bajas, porque cambian lo que llaman «mantenimiento» y el tipo de sistema medido. Lo que coincide en todas es la forma: un sistema exitoso se usa durante años, y durante esos años no deja de cambiar. Meir Lehman lo formuló en los años setenta como la primera de sus leyes de la evolución del software: un programa que se usa en el mundo real tiene que cambiar continuamente, o se vuelve cada vez menos útil.</p><p>Esta es la razón de fondo de casi todo lo que viene en el curso. Los nombres claros, las funciones pequeñas, los patrones, las pruebas automáticas y las decisiones escritas no hacen más rápida la primera versión; a veces la hacen un poco más lenta. Lo que hacen es abaratar las cien versiones siguientes, que son las que pagan la mayor parte de la cuenta.</p><p>Hay otra idea famosa que suele acompañar a esta, y conviene contarla con cuidado: <b>un error cuesta más cuanto más tarde se descubre</b>. Barry Boehm la popularizó en <i>Software Engineering Economics</i> (1981) con datos de grandes proyectos de su época, en los que un error de requisitos encontrado en operación costaba decenas o hasta cien veces más que si se hubiera encontrado en el análisis. La cifra se repitió durante décadas, muchas veces sin la fuente. Laurent Bossavit, en <i>The Leprechauns of Software Engineering</i>, rastreó las versiones que circulan y mostró que muchas citan gráficos que nadie puede reconstruir. Y en 2017, Tim Menzies y sus colegas revisaron 171 proyectos de 2006 a 2014 y no encontraron ese efecto: en esos proyectos, arreglar un problema más tarde no costaba sistemáticamente más; con una salvedad importante, porque todos usaban un mismo método de trabajo muy disciplinado. La lectura sensata es esta: la multiplicación por cien no es una ley; lo que sí es cierto en cualquier proyecto es que un error descubierto tarde obliga a rehacer más cosas (la historia, el diseño, el código, las pruebas, la versión instalada) y puede haber afectado ya a personas.</p></div><div class="lab" id="01-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El costo de un error según la etapa en que se descubre</h3></div><p class="hint">Elige qué clase de error se cometió (un requisito mal entendido, una decisión de diseño o una línea de código) y en qué etapa se descubre. Las barras muestran las horas simuladas para arreglarlo en cada etapa y la lista dice qué hay que rehacer. Cambia el modelo entre el que crece con cada etapa, como en los datos de Boehm, y el plano, como en el estudio de 2017, y mira qué cambia y qué no.</p><style>
+[id="01-lab-2"] .i1l2-barras{display:grid;gap:6px;margin:10px 0}
+[id="01-lab-2"] .i1l2-fila{display:grid;grid-template-columns:110px 1fr 64px;align-items:center;gap:8px;font-size:.82rem}
+[id="01-lab-2"] .i1l2-fila .nom{color:var(--muted)}
+[id="01-lab-2"] .i1l2-fila.sel .nom{color:var(--ink);font-weight:700}
+[id="01-lab-2"] .i1l2-pista{background:var(--paper);border:1px solid var(--line);border-radius:6px;height:20px;position:relative;overflow:hidden}
+[id="01-lab-2"] .i1l2-bar{position:absolute;left:0;top:0;bottom:0;background:var(--accent);opacity:.6;transition:width .3s}
+[id="01-lab-2"] .i1l2-fila.sel .i1l2-bar{background:var(--warm);opacity:.85}
+[id="01-lab-2"] .i1l2-fila.antes .i1l2-pista{background:transparent;border-style:dashed}
+[id="01-lab-2"] .i1l2-fila .h{font:600 .78rem var(--f-mono);text-align:right}
+[id="01-lab-2"] .i1l2-rehacer{margin:6px 0 0;padding-left:1.2em;font-size:.85rem;line-height:1.5}
+[id="01-lab-2"] .readout.texto{display:block;line-height:1.55}
+@media (prefers-reduced-motion:reduce){[id="01-lab-2"] .i1l2-bar{transition:none}}
+@media (max-width:520px){[id="01-lab-2"] .i1l2-fila{grid-template-columns:86px 1fr 54px}}
+</style>
+<div class="ctls">
+  <label class="ctl" for="i1l2-tipo">El error es
+    <select id="i1l2-tipo">
+      <option value="req">un requisito mal entendido</option>
+      <option value="dis">una decisión de diseño</option>
+      <option value="cod">una línea de código</option>
+    </select>
+  </label>
+  <label class="ctl" for="i1l2-desc">Se descubre en <input type="range" id="i1l2-desc" min="1" max="6" step="1" value="6"> <output id="i1l2-desc-o"></output></label>
+</div>
+<div class="btns" role="group" aria-label="Modelo de costo">
+  <button type="button" id="i1l2-crece" aria-pressed="true">Crece con cada etapa (como Boehm, 1981)</button>
+  <button type="button" id="i1l2-plano" aria-pressed="false">Plano (como Menzies y otros, 2017)</button>
+</div>
+<div class="ctls" id="i1l2-fctl">
+  <label class="ctl" for="i1l2-f">Factor por etapa <input type="range" id="i1l2-f" min="1.2" max="3" step="0.1" value="2"> <output id="i1l2-f-o"></output></label>
+</div>
+<p class="hint" id="i1l2-que" style="margin:0"></p>
+<div class="i1l2-barras" id="i1l2-barras" aria-hidden="true"></div>
+<div class="readout texto" id="i1l2-out" aria-live="polite"></div>
+<p class="hint">Simulación con números ilustrativos: 2 horas si el error se arregla en la misma etapa en que se cometió, multiplicadas por el factor en cada etapa que pasa. No son datos de ningún proyecto. Lo que no depende del modelo es la lista de cosas que hay que rehacer.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Clasifica los cambios del primer año</h3></div><p>Vas a clasificar ocho cambios que la reserva de citas recibió en su primer año en producción (inventados para el curso) y a compararlos con la clasificación de referencia. Usa la terminal de las prácticas anteriores.</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python -m cap01_ciclo_de_vida.mantenimiento</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap01_ciclo_de_vida.mantenimiento --respuestas</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Corre el primer comando y anota en un papel, para cada cambio, si es correctivo, adaptativo, perfectivo o preventivo.</span></li><li><span>Corre el segundo y compara.</span></li><li><span>Cuenta cuántos de los ocho cambios corrigen un error.</span></li></ol><p><b>Qué observar:</b> solo dos de los ocho son correctivos; el programa termina con <code>Cambios que no corrigen un error: 6 de 8</code>. La mayor parte del mantenimiento no es arreglar errores sino adaptar y mejorar un sistema que se usa. Los dos más fáciles de confundir son el 4 (el país cambió su horario oficial), que parece un error pero es adaptativo porque el programa hacía lo que se pidió en un mundo que cambió, y el 5 (partir una función de 300 líneas), que es preventivo porque nada estaba fallando todavía.</p></div></section>
+<section><h2>La reserva de citas: la petición que recorre el curso</h2><div class="prose"><p>Ahora que conoces el ciclo completo, vale la pena fijar el ejemplo que vas a ver en cada capítulo, con todos sus datos.</p><p><b>Clínica Ejemplo</b> (ficticia) es un centro de salud pequeño con tres consultorios: Consultorio 1, Consultorio 2 y Consultorio 3. Atiende de lunes a viernes, de 08:00 a 17:00, con almuerzo de 12:00 a 13:00. Ofrece tres servicios: <b>Consulta general</b> (30 minutos, 25 USD), <b>Control</b> (15 minutos, 15 USD) y <b>Vacunación</b> (15 minutos, 10 USD). Sus reglas: se reserva con al menos 2 horas de anticipación, se cancela sin cargo hasta 24 horas antes, y cada paciente tiene como máximo una cita por día. Los pacientes no tienen nombre en el curso: aparecen con un identificador, como P-0042.</p><p>El equipo son cuatro personas, y cada una conserva su papel en todo el curso:</p><ul><li><b>Joaquín Ferrer</b>, administrador de la clínica, es quien hace la petición.</li><li><b>Lucía Paredes</b>, dueña de producto del proyecto de reservas, decide qué se construye y en qué orden.</li><li><b>Bruno Salas</b>, desarrollador, escribe el código y abre las <i>pull requests</i> (las propuestas de cambio que otra persona revisa antes de aceptarlas).</li><li><b>Elena Vidal</b>, analista de calidad, escribe los criterios de aceptación y revisa las pruebas.</li></ul></div><figure class="fig fig-mapa" id="01-diagrama-6"><div class="lienzo"><svg viewBox="0 0 880 508" style="min-width:700px" role="img" aria-label="La petición a lo largo del curso. Once estaciones, una por capítulo, agrupadas en las cuatro partes. En cada una, la forma que toma la reserva de citas y la carpeta del proyecto citas-ejemplo: 1 la frase de Joaquín y su viaje; 2 historias con criterios; 3 el tablero del equipo; 4 una validación que se entiende; 5 objetos que se crean y se envuelven; 6 la regla de precio intercambiable; 7 el error como valor de retorno; 8 la pirámide de pruebas y el rojo-verde; 9 el C4 y sus decisiones escritas; 10 la pull request revisada; 11 el agente que propone código.">
+<text x="200" y="32" class="t t-xs t-b t-m">CAPÍTULO</text><text x="400" y="32" class="t t-xs t-b t-m">LA RESERVA DE CITAS SE VUELVE…</text><text x="630" y="32" class="t t-xs t-b t-m">CARPETA EN CITAS-EJEMPLO</text>
+<rect x="20" y="53" width="150" height="32" rx="10" class="c-apl"/>
+<text x="34" y="73" class="t t-s t-b k-apl">Parte 1</text>
+<rect x="20" y="91" width="150" height="70" rx="10" class="c-tra"/>
+<text x="34" y="123" class="t t-s t-b k-tra">Parte 2</text>
+<text x="34" y="139" class="t t-s">Qué construir</text>
+<rect x="20" y="167" width="150" height="146" rx="10" class="c-red"/>
+<text x="34" y="237" class="t t-s t-b k-red">Parte 3</text>
+<text x="34" y="253" class="t t-s">Código que se entiende</text>
+<rect x="20" y="319" width="150" height="146" rx="10" class="c-enl"/>
+<text x="34" y="389" class="t t-s t-b k-enl">Parte 4</text>
+<text x="34" y="405" class="t t-s">Calidad y equipo</text>
+<path d="M200 69.0V449.0" class="ln" style="stroke-width:3"/>
+<circle cx="200" cy="69" r="13" class="c-apl" style="stroke-width:2"/>
+<text x="200" y="73" class="t t-s t-b" text-anchor="middle">1</text>
+<text x="224" y="73" class="t t-s t-b">El ciclo de vida</text>
+<text x="400" y="73" class="t t-s">la frase de Joaquín y su viaje</text>
+<text x="630" y="73" class="t t-s t-mono t-m">cap01_ciclo_de_vida/</text>
+<path d="M224 88H860" class="ln ln-d" style="opacity:.5"/>
+<circle cx="200" cy="107" r="13" class="caja" style="stroke-width:2"/>
+<text x="200" y="111" class="t t-s t-b" text-anchor="middle">2</text>
+<text x="224" y="111" class="t t-s t-b">Requisitos</text>
+<text x="400" y="111" class="t t-s">historias con criterios</text>
+<text x="630" y="111" class="t t-s t-mono t-m">cap02_requisitos/</text>
+<path d="M224 126H860" class="ln ln-d" style="opacity:.5"/>
+<circle cx="200" cy="145" r="13" class="caja" style="stroke-width:2"/>
+<text x="200" y="149" class="t t-s t-b" text-anchor="middle">3</text>
+<text x="224" y="149" class="t t-s t-b">Metodologías</text>
+<text x="400" y="149" class="t t-s">el tablero del equipo</text>
+<text x="630" y="149" class="t t-s t-mono t-m">cap03_metodologias/</text>
+<path d="M224 164H860" class="ln ln-d" style="opacity:.5"/>
+<circle cx="200" cy="183" r="13" class="caja" style="stroke-width:2"/>
+<text x="200" y="187" class="t t-s t-b" text-anchor="middle">4</text>
+<text x="224" y="187" class="t t-s t-b">Código limpio</text>
+<text x="400" y="187" class="t t-s">una validación que se entiende</text>
+<text x="630" y="187" class="t t-s t-mono t-m">cap04_codigo_limpio/</text>
+<path d="M224 202H860" class="ln ln-d" style="opacity:.5"/>
+<circle cx="200" cy="221" r="13" class="caja" style="stroke-width:2"/>
+<text x="200" y="225" class="t t-s t-b" text-anchor="middle">5</text>
+<text x="224" y="225" class="t t-s t-b">Patrones de diseño</text>
+<text x="400" y="225" class="t t-s">objetos que se crean y se envuelven</text>
+<text x="630" y="225" class="t t-s t-mono t-m">cap05_patrones_gof/</text>
+<path d="M224 240H860" class="ln ln-d" style="opacity:.5"/>
+<circle cx="200" cy="259" r="13" class="caja" style="stroke-width:2"/>
+<text x="200" y="263" class="t t-s t-b" text-anchor="middle">6</text>
+<text x="224" y="263" class="t t-s t-b">Comportamiento</text>
+<text x="400" y="263" class="t t-s">la regla de precio intercambiable</text>
+<text x="630" y="263" class="t t-s t-mono t-m">cap06_patrones_de_comportamiento/</text>
+<path d="M224 278H860" class="ln ln-d" style="opacity:.5"/>
+<circle cx="200" cy="297" r="13" class="caja" style="stroke-width:2"/>
+<text x="200" y="301" class="t t-s t-b" text-anchor="middle">7</text>
+<text x="224" y="301" class="t t-s t-b">Manejo de errores</text>
+<text x="400" y="301" class="t t-s">el error como valor de retorno</text>
+<text x="630" y="301" class="t t-s t-mono t-m">cap07_manejo_de_errores/</text>
+<path d="M224 316H860" class="ln ln-d" style="opacity:.5"/>
+<circle cx="200" cy="335" r="13" class="caja" style="stroke-width:2"/>
+<text x="200" y="339" class="t t-s t-b" text-anchor="middle">8</text>
+<text x="224" y="339" class="t t-s t-b">Pruebas</text>
+<text x="400" y="339" class="t t-s">la pirámide y el rojo-verde</text>
+<text x="630" y="339" class="t t-s t-mono t-m">cap08_pruebas/</text>
+<path d="M224 354H860" class="ln ln-d" style="opacity:.5"/>
+<circle cx="200" cy="373" r="13" class="caja" style="stroke-width:2"/>
+<text x="200" y="377" class="t t-s t-b" text-anchor="middle">9</text>
+<text x="224" y="377" class="t t-s t-b">Arquitectura</text>
+<text x="400" y="377" class="t t-s">el C4 y sus decisiones escritas</text>
+<text x="630" y="377" class="t t-s t-mono t-m">cap09_arquitectura_como_decision/</text>
+<path d="M224 392H860" class="ln ln-d" style="opacity:.5"/>
+<circle cx="200" cy="411" r="13" class="caja" style="stroke-width:2"/>
+<text x="200" y="415" class="t t-s t-b" text-anchor="middle">10</text>
+<text x="224" y="415" class="t t-s t-b">Revisión de código</text>
+<text x="400" y="415" class="t t-s">la pull request revisada</text>
+<text x="630" y="415" class="t t-s t-mono t-m">cap10_revision_de_codigo/</text>
+<path d="M224 430H860" class="ln ln-d" style="opacity:.5"/>
+<circle cx="200" cy="449" r="13" class="caja" style="stroke-width:2"/>
+<text x="200" y="453" class="t t-s t-b" text-anchor="middle">11</text>
+<text x="224" y="453" class="t t-s t-b">Programar con IA</text>
+<text x="400" y="453" class="t t-s">el agente que propone código</text>
+<text x="630" y="453" class="t t-s t-mono t-m">cap11_programar_con_ia/</text>
+<text x="20" y="492" class="t t-s t-m">Todas las carpetas comparten datos/clinica.json: la misma clínica, los mismos tres servicios y las mismas reglas.</text>
+</svg></div><figcaption><b>La petición a lo largo del curso.</b> Una línea vertical con once estaciones, una por capítulo; a la izquierda, las cuatro partes del curso que las agrupan. Junto a cada estación, la forma que toma la reserva de citas: la frase de Joaquín y su ciclo de vida (1), las historias con criterios (2), el tablero del equipo (3), una función de validación limpia (4), los patrones que crean y envuelven objetos (5), la regla de precio intercambiable (6), el error como valor de retorno (7), la pirámide de pruebas (8), el diagrama C4 y su registro de decisiones (9), la pull request revisada (10) y el agente que propone código (11). En la última columna, la carpeta del proyecto citas-ejemplo que corresponde a cada estación.</figcaption></figure><div class="prose"><p>Todo esto vive también en código. El proyecto <code>citas-ejemplo</code> que descargaste en la primera práctica tiene <code>datos/clinica.json</code> con la clínica, sus consultorios, servicios y reglas, y una carpeta por capítulo (<code>cap01_ciclo_de_vida</code>, <code>cap02_requisitos</code> y así hasta <code>cap11_programar_con_ia</code>), cada una con su <code>README.md</code>, su código y sus pruebas. Usa solo Python y tres paquetes: <code>pytest</code> para las pruebas, <code>coverage</code> para medir qué líneas prueban y <code>ruff</code> para revisar el estilo. No necesita base de datos de servidor, ni framework web, ni contenedores. Si un capítulo necesita una regla nueva (un descuento, una lista de espera, un recordatorio), la agrega y lo dice.</p></div><div class="ml"><b>En la práctica</b><p><b>Dónde vive el ciclo de vida hoy.</b> Cada etapa tiene sus herramientas, y conviene reconocerlas aunque cada equipo elija las suyas. Las peticiones y las historias viven en un gestor de trabajo, como GitHub Issues, Jira, Linear o Azure Boards. El código y su historia viven en un repositorio de Git alojado en servicios como GitHub, GitLab o Bitbucket, donde también se abren y revisan las <i>pull requests</i>. Las pruebas automáticas y el paso de un ambiente a otro los ejecuta un servicio de integración continua, como GitHub Actions o GitLab CI. Y en producción, herramientas de monitoreo y de registro de errores, como Grafana, Prometheus o Sentry, avisan cuando algo falla y muestran cómo se usa el sistema. Todos son ejemplos públicos; lo que importa es que cada etapa deja un rastro que el equipo puede consultar.</p></div></section>
+<section><h2>Los lenguajes, sus paradigmas y sus sistemas de tipos están en Lenguajes de programación, cap. 1 «Un lenguaje es un acuerdo: sintaxis, semántica y pragmática»; cada lenguaje, en su curso</h2><div class="prose"><p>Este curso no enseña un lenguaje: enseña lo que se hace alrededor del código, en cualquier lenguaje. El proyecto de ejemplo y las prácticas usan Python, y algunos fragmentos para leer están en Java, TypeScript, Go, Rust o Kotlin, siempre cortos y, cuando ayuda, con lo mismo en Python al lado. Qué es un lenguaje, qué distingue a un paradigma imperativo de uno funcional y qué significa que un lenguaje tenga tipos estáticos o dinámicos se explica en <a href="https://aaramirez.github.io/lenguajes-de-programacion/temario.html" target="_blank" rel="noopener">Lenguajes de programación, cap. 1 «Un lenguaje es un acuerdo: sintaxis, semántica y pragmática»</a>. Cada lenguaje tiene además su curso: <a href="https://aaramirez.github.io/programacion-python/temario.html" target="_blank" rel="noopener">Programación en Python</a>, <a href="https://aaramirez.github.io/javascript/temario.html" target="_blank" rel="noopener">JavaScript</a>, <a href="https://aaramirez.github.io/typescript/temario.html" target="_blank" rel="noopener">TypeScript</a>, <a href="https://aaramirez.github.io/go/temario.html" target="_blank" rel="noopener">Go</a> y <a href="https://aaramirez.github.io/rust/temario.html" target="_blank" rel="noopener">Rust</a>.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p><b>Ver el software como un ciclo y no como una entrega.</b> La petición de Joaquín no termina cuando Bruno escribe la última línea: pasa por siete preguntas (¿vale la pena?, ¿qué exactamente?, ¿cómo?, ¿lo escribimos bien?, ¿hace lo que se pidió?, ¿cómo llega?, ¿funciona de verdad?), cada una con roles que la responden, y vuelve a empezar con lo que se aprende en producción. El mismo código recorre cuatro ambientes, y lo único que cambia entre ellos es la configuración. Después de la primera versión llega la parte más larga y más cara, el mantenimiento, y la mayor parte no es corregir errores sino adaptar y mejorar. Por eso la ingeniería de software se mide en años: cada práctica del curso existe para que la versión cien sea tan fácil de cambiar como la primera. En el capítulo siguiente, Lucía y Elena se sientan con Joaquín a convertir su frase en historias que se puedan construir y comprobar.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué diferencia hay entre programar e ingeniería de software, según la idea de «programación integrada en el tiempo»?</summary><p>Programar es escribir código que funciona. La ingeniería de software agrega todo lo que hace falta para que ese código lo usen otros, lo mantengan otras personas y siga cambiando durante años: requisitos, pruebas, despliegue, operación y mantenimiento.</p></details><details><summary>Un equipo dice que «se saltó el análisis para ir más rápido». ¿Por qué la pregunta del análisis no desaparece?</summary><p>Porque alguien igual tiene que decidir qué hace el sistema en cada caso. Si no se decide antes, lo decide el programador al escribir el código, o se descubre en producción cuando un paciente encuentra el problema.</p></details><details><summary>¿Por qué Elena, de calidad, participa en el análisis y no solo en las pruebas?</summary><p>Porque al escribir los criterios de aceptación con producto evita errores en lugar de solo encontrarlos después, y porque así las pruebas comprueban lo que se acordó y no lo que cada uno entendió.</p></details><details><summary>¿Qué cambia y qué no cambia entre el ambiente de pruebas y el de producción?</summary><p>No cambia el código: es la misma versión. Cambia la configuración: la base de datos, los datos (inventados o reales), a dónde van los correos y el nivel de detalle de los registros.</p></details><details><summary>El país cambia su horario oficial y las citas aparecen corridas una hora. ¿Qué tipo de mantenimiento es arreglarlo y por qué?</summary><p>Adaptativo: el programa hacía lo que se le pidió, pero el entorno cambió. No es correctivo, porque no había un error respecto de lo pedido.</p></details><details><summary>¿Qué parte de la idea «un error cuesta cien veces más si se descubre tarde» está en discusión y qué parte no?</summary><p>Está en discusión la cifra y que sea una ley general: el estudio de 2017 sobre 171 proyectos no encontró ese efecto. No está en discusión que un error descubierto tarde obliga a rehacer más cosas y puede haber afectado ya a usuarios.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es el IEEE y por qué publica normas y glosarios de ingeniería de software?<small>Pista: busca «IEEE Std 610.12 glossary» y «SWEBOK».</small></li><li>¿Qué fue el programa Apollo para la historia del software y qué papel tuvo Margaret Hamilton?<small>Pista: busca «Margaret Hamilton Apollo guidance computer software engineering».</small></li><li>¿Qué es Heroku y qué son los otros once factores de <i>The Twelve-Factor App</i>?<small>Pista: busca «12factor.net».</small></li><li>¿Qué es el <i>Team Software Process</i> (TSP) y por qué sus proyectos pueden comportarse distinto de otros?<small>Pista: busca «Team Software Process Watts Humphrey».</small></li><li>¿Qué dicen las otras leyes de Lehman sobre la evolución del software, además de la del cambio continuo?<small>Pista: busca «Lehman's laws of software evolution».</small></li><li>¿Qué significa que una versión de Python «deje de recibir parches de seguridad» y cómo se sabe cuándo pasa?<small>Pista: busca «Python release status end of life devguide».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="http://homepages.cs.ncl.ac.uk/brian.randell/NATO/nato1968.PDF" target="_blank" rel="noopener">Software Engineering: Report of a conference sponsored by the NATO Science Committee (1968) <small>el informe original de la conferencia de Garmisch, con las discusiones sobre la crisis del software, en inglés</small></a><a class="vid" href="https://www.computer.org/education/bodies-of-knowledge/software-engineering" target="_blank" rel="noopener">SWEBOK: Software Engineering Body of Knowledge <small>la guía del IEEE Computer Society que organiza las áreas de la disciplina, del ciclo de vida al mantenimiento, en inglés</small></a><a class="vid" href="https://12factor.net/es/config" target="_blank" rel="noopener">La aplicación de doce factores: configuración <small>el factor que explica por qué la configuración se guarda en el entorno y no en el código, en español</small></a><a class="vid" href="https://arxiv.org/abs/1609.04886" target="_blank" rel="noopener">Are delayed issues harder to resolve? <small>el estudio de Menzies y sus colegas sobre 171 proyectos y el costo de arreglar tarde, en inglés</small></a><a class="vid" href="https://leanpub.com/leprechauns" target="_blank" rel="noopener">The Leprechauns of Software Engineering <small>el libro de Laurent Bossavit que rastrea el origen de cifras famosas del oficio, entre ellas la del costo de los defectos, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="01-lab-1"]');
+  const q=s=>raiz.querySelector(s);
+  const ROLES=[['neg','Negocio','Joaquín Ferrer'],['pro','Producto','Lucía Paredes'],['des','Desarrollo','Bruno Salas'],['cal','Calidad','Elena Vidal'],['ope','Operación','el equipo de operación']];
+  const ET=[
+    {n:'Idea',p:'¿Vale la pena?',art:'«Queremos que los pacientes reserven citas en línea.»\nPara qué: menos llamadas para reservar y menos horarios vacíos.',
+     r:{neg:[2,'Explica el problema: la línea saturada.'],pro:[1,'Ayuda a decidir qué significa que salga bien.']}},
+    {n:'Análisis',p:'¿Qué hay que construir exactamente?',art:'H2 · Reservar una cita\nComo paciente, quiero reservar un horario libre, para no tener que llamar.\nDado que son las 14:00 del lunes\nCuando intento reservar a las 15:00\nEntonces se rechaza: «al menos 2 horas de anticipación».',
+     r:{pro:[2,'Escribe las historias y las ordena.'],neg:[1,'Responde preguntas: almuerzo, cancelaciones.'],cal:[1,'Escribe los criterios de aceptación.']},
+     salto:'Bruno recibe la frase de Joaquín tal cual y decide él cada caso al escribir el código.'},
+    {n:'Diseño',p:'¿Cómo lo vamos a construir?',art:'Piezas: formulario web, servicio de reservas, base de datos de citas, envío de correos.\nDecisión escrita: las citas se guardan en una base con respaldo diario.',
+     r:{des:[2,'Elige las piezas y escribe las decisiones difíciles de cambiar.'],ope:[1,'Pregunta cómo se respalda y cómo se vigila.']},
+     salto:'Bruno empieza a escribir sin decidir cómo se guardan ni cómo se envían los avisos.'},
+    {n:'Construcción',p:'¿Lo escribimos bien?',art:'def reservar(paciente, servicio, inicio, ahora):\n    if inicio - ahora < timedelta(hours=2):\n        return Rechazo("al menos 2 horas de anticipación")\n    ...\nPull request #12: «Reservar una cita» (con 9 pruebas)',
+     r:{des:[2,'Escribe el código y sus pruebas, y abre la pull request.'],cal:[1,'Revisa que las pruebas cubran los criterios.']}},
+    {n:'Pruebas',p:'¿Hace lo que se pidió?',art:'Criterios de H2: 3 de 3 cumplidos.\nCaso raro: Consulta general a las 11:45 → rechazada (cruza el almuerzo).\nVersión 1.0 aprobada.',
+     r:{cal:[2,'Prueba la versión contra los criterios y busca casos raros.'],pro:[1,'Confirma que es lo que se pidió.']},
+     salto:'La versión pasa de construcción a producción sin que nadie la pruebe contra los criterios.'},
+    {n:'Despliegue',p:'¿Cómo llega sin romper nada?',art:'Ensayo en preproducción: OK.\nVersión 1.0 instalada en producción el martes a las 07:00.\nCitas existentes: 0 perdidas.',
+     r:{ope:[2,'Ensaya en preproducción e instala en producción.'],des:[1,'Acompaña la instalación.'],neg:[1,'Aprueba la versión en preproducción.']},
+     salto:'Se instala directo en producción un viernes en la noche, sin ensayo previo.'},
+    {n:'Operación',p:'¿Funciona con pacientes de verdad?',art:'Semana 1: 212 reservas en línea, llamadas para reservar en baja.\nPetición nueva de Joaquín: «un recordatorio el día antes».\n→ vuelve a empezar el ciclo',
+     r:{ope:[2,'Vigila que esté disponible y responde si algo falla.'],neg:[1,'Mira si bajaron las llamadas.'],pro:[1,'Convierte lo que se aprende en historias nuevas.']}}
+  ];
+  const CONSEC={
+    1:'Al operar, aparecen citas a las 12:15 (en pleno almuerzo) y pacientes con dos citas el mismo día: nadie preguntó por esas reglas. Bruno las agrega después, con el sistema en uso.',
+    2:'Al operar, Joaquín pide el recordatorio del día antes y Bruno descubre que nada guarda el teléfono del paciente ni sabe enviar avisos: hay que rehacer media aplicación.',
+    4:'Al operar, un paciente reserva una Consulta general a las 11:45 que termina en el almuerzo, y otro reserva con 30 minutos de anticipación. Los encuentra la recepción, no Elena.',
+    5:'Al operar, la versión instalada apunta a la base de datos de pruebas: las reservas del sábado en la mañana se guardan donde nadie las ve y los pacientes llegan sin cita.'
+  };
+  let paso=0;
+  const pista=q('#i1l1-pista');
+  ET.forEach((e,i)=>{const b=document.createElement('button');b.type='button';b.textContent=(i+1)+'. '+e.n;b.addEventListener('click',()=>{paso=i;render();});pista.appendChild(b);});
+  function render(){
+    const salta=+q('#i1l1-salta').value;
+    pista.querySelectorAll('button').forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===paso));b.classList.toggle('salta',i===salta);});
+    q('#i1l1-ant').disabled=paso===0;q('#i1l1-sig').disabled=paso===ET.length-1;
+    const e=ET[paso],saltada=paso===salta;
+    const art=q('#i1l1-art');art.classList.toggle('salta',saltada);art.textContent='';
+    const h=document.createElement('h4');h.textContent=(paso+1)+'. '+e.n+': '+e.p;art.appendChild(h);
+    const pre=document.createElement('pre');
+    pre.textContent=saltada?'(etapa saltada) '+e.salto:(paso===6&&salta>=0?'Semana 1: problemas en producción.\nReclamos en la recepción.\n→ vuelve a empezar el ciclo, con un error que corregir':e.art);
+    art.appendChild(pre);
+    const cont=q('#i1l1-roles');cont.textContent='';let nl=0,np=0;
+    ROLES.forEach(([k,nom,per])=>{const v=saltada?null:e.r[k];const d=document.createElement('div');
+      d.className='i1l1-rol'+(v?(v[0]===2?' l':' p'):'');if(v){v[0]===2?nl++:np++;}
+      d.innerHTML='<b></b><small></small><span></span>';d.querySelector('b').textContent=nom;d.querySelector('small').textContent=per;
+      d.querySelector('span').textContent=v?v[1]:'—';cont.appendChild(d);});
+    let m='Etapa '+(paso+1)+' de 7: <b>'+e.n+'</b>. ';
+    if(saltada)m+='<span class="warn">El equipo se salta esta etapa.</span> Nadie se pone este sombrero: la pregunta «'+e.p+'» queda sin responder, pero no desaparece.';
+    else m+='Intervienen '+(nl+np)+' de 5 roles ('+nl+' la lleva'+(np?', '+np+' participa'+(np>1?'n':''):'')+').';
+    if(paso===6){m+=salta>=0?' <span class="warn">Consecuencia:</span> '+CONSEC[salta]+' Ese arreglo vuelve como mantenimiento correctivo, y ahora con pacientes afectados.':' <span class="ok">Sin etapas saltadas:</span> lo que llega de producción son ideas nuevas, no reclamos.';}
+    else if(salta>paso&&salta>=0)m+=' Más adelante el equipo se saltará «'+ET[salta].n.toLowerCase()+'»: sigue avanzando hasta la operación.';
+    q('#i1l1-out').innerHTML=m;
+  }
+  q('#i1l1-ant').addEventListener('click',()=>{if(paso>0){paso--;render();}});
+  q('#i1l1-sig').addEventListener('click',()=>{if(paso<ET.length-1){paso++;render();}});
+  q('#i1l1-ini').addEventListener('click',()=>{paso=0;render();});
+  q('#i1l1-salta').addEventListener('change',render);
+  render();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="01-lab-2"]');
+  const q=s=>raiz.querySelector(s);
+  const ETAPAS=['Idea','Análisis','Diseño','Construcción','Pruebas','Despliegue','Operación'];
+  const TIPOS={
+    req:{nace:1,txt:'nadie preguntó por el almuerzo: el sistema acepta citas de 12:00 a 13:00.',pac:23},
+    dis:{nace:2,txt:'las citas se guardan sin consultorio: la recepción no puede ver la agenda por consultorio.',pac:0},
+    cod:{nace:3,txt:'la regla de las 2 horas usa «mayor que» y rechaza una reserva hecha justo 2 horas antes.',pac:9}
+  };
+  const REHACER=['','la historia y sus criterios de aceptación','el diseño y lo que depende de él','el código y sus pruebas automáticas','la prueba de aceptación de la versión','una versión nueva, con su ensayo y su despliegue','corregir las citas ya guardadas y avisar a los pacientes afectados'];
+  let modelo='crece';
+  const horas=(nace,k,f)=>modelo==='plano'?2:2*Math.pow(f,k-nace);
+  const fmtH=h=>h<10?h.toFixed(1).replace('.',','):Math.round(h).toLocaleString('es');
+  function render(){
+    const t=TIPOS[q('#i1l2-tipo').value];const f=+q('#i1l2-f').value;
+    const desc=q('#i1l2-desc');desc.min=String(t.nace);if(+desc.value<t.nace)desc.value=String(t.nace);
+    const k=+desc.value;
+    q('#i1l2-desc-o').textContent=ETAPAS[k];q('#i1l2-f-o').textContent='×'+f.toFixed(1).replace('.',',');
+    q('#i1l2-fctl').style.display=modelo==='crece'?'':'none';
+    q('#i1l2-crece').setAttribute('aria-pressed',String(modelo==='crece'));q('#i1l2-plano').setAttribute('aria-pressed',String(modelo==='plano'));
+    q('#i1l2-que').textContent='Se comete en «'+ETAPAS[t.nace]+'»: '+t.txt;
+    const max=Math.max(...ETAPAS.map((_,i)=>i>=t.nace?horas(t.nace,i,f):0));
+    const cont=q('#i1l2-barras');cont.textContent='';
+    ETAPAS.forEach((n,i)=>{const fila=document.createElement('div');
+      fila.className='i1l2-fila'+(i===k?' sel':'')+(i<t.nace?' antes':'');
+      const h=i>=t.nace?horas(t.nace,i,f):0;
+      fila.innerHTML='<span class="nom"></span><span class="i1l2-pista"><span class="i1l2-bar"></span></span><span class="h"></span>';
+      fila.querySelector('.nom').textContent=n;fila.querySelector('.h').textContent=i<t.nace?'—':fmtH(h)+' h';
+      fila.querySelector('.i1l2-bar').style.width=(i<t.nace?0:Math.max(2,100*h/max))+'%';cont.appendChild(fila);});
+    const h=horas(t.nace,k,f),h0=horas(t.nace,t.nace,f);
+    const lista=REHACER.slice(t.nace+1,k+1);
+    let m='Descubierto en <b>'+ETAPAS[k]+'</b>: arreglarlo toma <b>'+fmtH(h)+' horas</b> simuladas';
+    m+=k===t.nace?', lo mínimo: se arregla en la misma etapa en que se cometió.':(modelo==='crece'?', '+fmtH(h/h0)+' veces lo que costaba en «'+ETAPAS[t.nace]+'».':', lo mismo que en «'+ETAPAS[t.nace]+'»: en este modelo el tiempo no crece.');
+    m+='<br>Además de arreglarlo, hay que rehacer: '+(k===t.nace?'nada más.':'');
+    q('#i1l2-out').innerHTML=m;
+    if(k>t.nace){const ul=document.createElement('ul');ul.className='i1l2-rehacer';
+      [REHACER[t.nace]].concat(lista).forEach(x=>{const li=document.createElement('li');li.textContent=x;ul.appendChild(li);});
+      q('#i1l2-out').appendChild(ul);
+      const p=document.createElement('p');p.style.margin='6px 0 0';
+      p.innerHTML=(k===6&&t.pac?'<span class="warn">En operación el error ya tocó a personas:</span> '+t.pac+' citas simuladas mal hechas antes de descubrirlo. ':'')+
+        (modelo==='plano'?'Aunque las horas no crezcan, la lista sí: '+(lista.length+1)+' cosas que tocar en lugar de una.':'Cambia al modelo plano: las horas se igualan, pero la lista de cosas que rehacer sigue igual de larga.');
+      q('#i1l2-out').appendChild(p);}
+  }
+  q('#i1l2-tipo').addEventListener('change',render);
+  q('#i1l2-desc').addEventListener('input',render);
+  q('#i1l2-f').addEventListener('input',render);
+  q('#i1l2-crece').addEventListener('click',()=>{modelo='crece';render();});
+  q('#i1l2-plano').addEventListener('click',()=>{modelo='plano';render();});
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arquitectura como decisión · Ingeniería de software · Ingeniería de software</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El oficio de construir software en equipo: del requisito a producción, código limpio, patrones de diseño, manejo de errores, pruebas, arquitectura, revisión de código y programar con IA.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="arquitectura-como-decision">
+<header class="topbar"><a class="brand" href="index.html">Ingeniería de <b>software</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 09 DE 11</span><h1>Arquitectura como decisión: ADR, C4 y atributos de calidad</h1><p class="lede">La arquitectura de un sistema no es un dibujo con cajas ni una lista de tecnologías: son las pocas decisiones que después cuesta mucho cambiar. Este capítulo sigue a la reserva de citas de Clínica Ejemplo mientras el equipo decide dónde guardar las citas y cómo mandar los recordatorios: cómo se convierte «que sea rápido y que no se caiga» en atributos de calidad que se pueden medir, por qué ganar en uno casi siempre es perder en otro, cómo se deja cada decisión por escrito en un ADR y cómo se dibuja el sistema en los cuatro niveles del modelo C4.</p></header>
+<section><h2>Qué es arquitectura y qué no</h2><div class="prose"><p>Hasta el capítulo 8, el trabajo de Bruno Salas en la reserva de citas cabía en una función o en una clase: si mañana descubre un nombre más claro, lo cambia en dos minutos y las pruebas le dicen si rompió algo. Pero hay preguntas que el equipo tuvo que contestar antes de escribir la primera línea, y que no se cambian en dos minutos: ¿dónde se guardan las citas?, ¿la página habla directo con la base de datos o pasa por una API?, ¿el correo de confirmación se manda en el momento o después? Esas preguntas son la arquitectura.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en la remodelación de una casa. Pintar una pared es una tarde de trabajo; si no te gusta, la vuelves a pintar. Mover una pared de carga es otra cosa: hay que apuntalar el techo, pedir un ingeniero, romper el piso. Nadie discute la pintura con el arquitecto, pero sí dónde van las paredes que sostienen la casa. La arquitectura de un sistema son sus paredes de carga.</p></div><div class="prose"><p>No hay una definición única. La norma ISO/IEC/IEEE 42010 habla de los conceptos o propiedades fundamentales de un sistema: sus elementos, sus relaciones y los principios de su diseño y su evolución. Grady Booch, uno de los creadores del lenguaje de modelado UML, la resumió de forma más útil para el día a día: toda arquitectura es diseño, pero no todo diseño es arquitectura; la arquitectura son las decisiones de diseño significativas, y lo significativo se mide por el <b>costo de cambiarlas</b>. Martin Fowler, en su artículo «Who Needs an Architect?» (2003), cita a Ralph Johnson, uno de los cuatro autores de <i>Design Patterns</i>: la arquitectura son «las decisiones que te gustaría tomar bien desde el principio», y también «lo importante, sea lo que sea».</p><p>Las tres ideas apuntan al mismo lugar: la <b>arquitectura de software</b> (<i>software architecture</i>) es el conjunto de decisiones de un sistema que después cuesta mucho cambiar, y que por eso conviene pensar con cuidado y dejar por escrito. En la reserva de citas, algunas lo son y otras no:</p><div class="tbl"><table><thead><tr><th>Decisión</th><th>¿Arquitectura?</th><th>Por qué</th></tr></thead><tbody><tr><td>El nombre de la función que calcula el cargo</td><td>No</td><td>Se cambia en minutos; el editor renombra todos los usos</td></tr><tr><td>El color del botón «Reservar»</td><td>No</td><td>Una línea de CSS</td></tr><tr><td>Dónde se guardan las citas (un archivo, SQLite, un servidor de base de datos)</td><td>Sí</td><td>Cambiarla obliga a migrar los datos y a reescribir cómo se leen</td></tr><tr><td>Si la página habla con una API o directo con la base</td><td>Sí</td><td>Define qué piezas existen y quién depende de quién</td></tr><tr><td>Si el recordatorio se manda en el momento o desde un proceso aparte</td><td>Sí</td><td>Cambia qué pasa cuando el correo no responde</td></tr><tr><td>El lenguaje en que se escribe la API</td><td>Sí</td><td>Cambiarlo es reescribir todo</td></tr></tbody></table></div></div><figure class="fig fig-esquema" id="09-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 330" style="min-width:760px" role="img" aria-label="Decisiones de la reserva de citas ordenadas por lo que cuesta cambiarlas. De barato a caro: el nombre de una variable, el color de un botón, la biblioteca para formatear fechas, el formato del JSON de la API, dónde se guardan las citas y el lenguaje de la API. Una línea punteada separa el diseño del día a día, a la izquierda, de la arquitectura, a la derecha. A la izquierda, puertas de dos vías: se prueba y, si no sirve, se vuelve atrás. A la derecha, puertas de una vía: se piensa y se escribe un ADR.">
+<defs>
+<marker id="f09d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<text x="450" y="26" class="t t-b" text-anchor="middle">¿Cuánto cuesta cambiar esta decisión mañana?</text>
+<rect x="470" y="44" width="410" height="196" rx="12" class="c-apl" style="fill-opacity:.35"/>
+<text x="860" y="66" class="t t-xs k-apl" text-anchor="end">ARQUITECTURA</text>
+<text x="40" y="66" class="t t-xs t-m">DISEÑO DEL DÍA A DÍA</text>
+<path d="M465 44V250" class="ln ln-d"/>
+<rect x="30" y="86" width="130" height="58" rx="8" class="caja"/>
+<text x="95" y="110" class="t t-s" text-anchor="middle">nombre de</text>
+<text x="95" y="126" class="t t-s" text-anchor="middle">una variable</text>
+<rect x="175" y="86" width="130" height="58" rx="8" class="caja"/>
+<text x="240" y="110" class="t t-s" text-anchor="middle">color del botón</text>
+<text x="240" y="126" class="t t-s" text-anchor="middle">«Reservar»</text>
+<rect x="320" y="86" width="135" height="58" rx="8" class="caja"/>
+<text x="387" y="110" class="t t-s" text-anchor="middle">biblioteca para</text>
+<text x="387" y="126" class="t t-s" text-anchor="middle">formatear fechas</text>
+<rect x="480" y="86" width="125" height="58" rx="8" class="caja"/>
+<text x="542" y="110" class="t t-s" text-anchor="middle">formato del</text>
+<text x="542" y="126" class="t t-s" text-anchor="middle">JSON de la API</text>
+<rect x="615" y="86" width="125" height="58" rx="8" class="c-apl"/>
+<text x="677" y="110" class="t t-s t-b" text-anchor="middle">dónde se guardan</text>
+<text x="677" y="126" class="t t-s t-b" text-anchor="middle">las citas</text>
+<rect x="750" y="86" width="120" height="58" rx="8" class="c-apl"/>
+<text x="810" y="110" class="t t-s t-b" text-anchor="middle">lenguaje</text>
+<text x="810" y="126" class="t t-s t-b" text-anchor="middle">de la API</text>
+<text x="95" y="166" class="t t-xs t-m" text-anchor="middle">MINUTOS</text>
+<text x="240" y="166" class="t t-xs t-m" text-anchor="middle">UNA LÍNEA</text>
+<text x="387" y="166" class="t t-xs t-m" text-anchor="middle">UNA TARDE</text>
+<text x="542" y="166" class="t t-xs t-m" text-anchor="middle">AVISAR A CLIENTES</text>
+<text x="677" y="166" class="t t-xs t-m" text-anchor="middle">MIGRAR DATOS</text>
+<text x="810" y="166" class="t t-xs t-m" text-anchor="middle">REESCRIBIR</text>
+<path d="M30 200H870" class="ln" style="stroke-width:3" marker-end="url(#f09d1-a)"/>
+<text x="30" y="224" class="t t-s t-b">barato de cambiar</text>
+<text x="868" y="224" class="t t-s t-b" text-anchor="end">caro de cambiar</text>
+<rect x="30" y="262" width="420" height="52" rx="10" class="caja"/>
+<text x="240" y="284" class="t t-s t-b" text-anchor="middle">Puertas de dos vías</text>
+<text x="240" y="302" class="t t-s t-m" text-anchor="middle">se prueba y, si no sirve, se vuelve atrás</text>
+<rect x="470" y="262" width="410" height="52" rx="10" class="c-apl"/>
+<text x="675" y="284" class="t t-s t-b" text-anchor="middle">Puertas de una vía</text>
+<text x="675" y="302" class="t t-s" text-anchor="middle">se piensa con calma y se escribe un ADR</text>
+</svg></div><figcaption><b>Decisiones de la reserva de citas, ordenadas por lo que cuesta cambiarlas.</b> Una flecha horizontal va de «barato de cambiar» a la izquierda a «caro de cambiar» a la derecha. Sobre ella, en orden: el nombre de una variable, el color de un botón, la biblioteca para formatear fechas, el formato del JSON de la API, dónde se guardan las citas, el lenguaje de la API. Una línea punteada vertical separa el diseño del día a día (izquierda, en gris) de la arquitectura (derecha, en color). Debajo, dos rótulos: a la izquierda «puertas de dos vías: se prueba y, si no sirve, se vuelve atrás»; a la derecha «puertas de una vía: se piensa, se escribe un ADR».</figcaption></figure><div class="prose"><p>Jeff Bezos usó en su carta a los accionistas de Amazon de 2015 una imagen que se volvió popular entre arquitectos: hay decisiones que son <b>puertas de una sola vía</b> (una vez que cruzas, volver cuesta muchísimo) y otras que son <b>puertas de dos vías</b> (si no te gusta lo que hay del otro lado, regresas). Las primeras merecen análisis cuidadoso; las segundas, rapidez. Tratar todo como de una vía paraliza al equipo en reuniones sobre el color del botón; tratar todo como de dos vías decide en cinco minutos dónde viven los datos.</p><p>Y la arquitectura <b>no</b> es un diagrama (el diagrama la muestra, pero las decisiones existen aunque nadie las dibuje), ni la lista de tecnologías de moda (una tecnología es la consecuencia de una decisión), ni un documento enorme que se escribe al principio y no se vuelve a abrir: en un equipo ágil se decide de a poco, cuando aparece la pregunta, y queda escrita en documentos cortos.</p></div></section>
+<section><h2>Atributos de calidad: rendimiento, disponibilidad, seguridad, mantenibilidad</h2><div class="prose"><p>Cuando Joaquín Ferrer, el administrador de Clínica Ejemplo, pidió las reservas en línea, dijo dos cosas: lo que quería que hiciera («que los pacientes reserven y cancelen sus citas») y cómo quería que lo hiciera («que sea rápido, que no se caiga y que los datos de los pacientes estén seguros»). En el capítulo 2 las segundas se llamaron requisitos no funcionales, y son las que mandan en la arquitectura: casi cualquiera puede reservar una cita, pero no cualquiera lo hace en un segundo con 200 pacientes a la vez.</p><p>A esas cualidades se las llama <b>atributos de calidad</b> (<i>quality attributes</i>): propiedades medibles de un sistema que dicen qué tan bien hace lo que hace. La norma ISO/IEC 25010 los ordena en un modelo de calidad del producto (eficiencia de desempeño, compatibilidad, fiabilidad, seguridad, mantenibilidad y otros). Para empezar alcanza con cuatro:</p><ul><li><b>Rendimiento</b> (<i>performance</i>): qué tan rápido responde y cuánto trabajo aguanta. Se mide con la <b>latencia</b> (<i>latency</i>), el tiempo que tarda una respuesta, y con el <b>rendimiento por unidad de tiempo</b> (<i>throughput</i>), cuántas peticiones atiende por segundo. La latencia se informa con percentiles: «el 95 % responde en menos de 1 segundo» dice más que un promedio, que esconde a quien esperó diez.</li><li><b>Disponibilidad</b> (<i>availability</i>): qué fracción del tiempo el sistema funciona cuando alguien lo necesita. Se expresa en porcentaje, y el porcentaje se nombra por sus nueves: «tres nueves» es 99,9 %.</li><li><b>Seguridad</b> (<i>security</i>): que solo quien debe pueda ver o cambiar cada dato. Se parte en <b>confidencialidad</b> (<i>confidentiality</i>), <b>integridad</b> (<i>integrity</i>) y disponibilidad. Los datos de salud la vuelven prioritaria aquí. Cómo se ataca y se defiende un sistema está en <a href="https://aaramirez.github.io/seguridad-informatica/temario.html" target="_blank" rel="noopener">Seguridad informática</a>.</li><li><b>Mantenibilidad</b> (<i>maintainability</i>): qué tan fácil es cambiar el sistema sin romperlo. Los capítulos 4 a 8 la cuidaron en pequeño; la arquitectura la protege en grande, separando las piezas para que un cambio en una no obligue a tocar las demás.</li></ul><p>El problema es que «rápido», «que no se caiga» y «seguro» no se pueden medir, y lo que no se mide no se comprueba. Len Bass, Paul Clements y Rick Kazman, del Instituto de Ingeniería de Software (SEI) de la Universidad Carnegie Mellon, propusieron en su libro <i>Software Architecture in Practice</i> una forma de escribirlos que obliga a precisar: el <b>escenario de atributo de calidad</b> (<i>quality attribute scenario</i>). Tiene seis partes, y se parece mucho a un criterio de aceptación del capítulo 2:</p></div><figure class="fig fig-flujo" id="09-diagrama-2"><div class="lienzo"><svg viewBox="0 0 920 330" style="min-width:780px" role="img" aria-label="Un escenario de atributo de calidad, de izquierda a derecha. Uno, fuente: 200 pacientes. Dos, estímulo: abren la agenda al mismo tiempo. Tres, artefacto: la API de reservas, dentro de cuatro, el entorno: operación normal, lunes a las 07:00. Cinco, respuesta: devuelve las horas libres. Seis, medida de la respuesta: en menos de 1 segundo para el 95 por ciento de las peticiones. Debajo, el pedido original de Joaquín, que sea rápido, se vuelve medible.">
+<defs>
+<marker id="f09d2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<rect x="10" y="40" width="140" height="80" rx="10" class="caja"/>
+<text x="80" y="62" class="t t-xs t-m" text-anchor="middle">① FUENTE</text>
+<text x="80" y="86" class="t t-b" text-anchor="middle">200 pacientes</text>
+<rect x="175" y="40" width="160" height="80" rx="10" class="caja"/>
+<text x="255" y="62" class="t t-xs t-m" text-anchor="middle">② ESTÍMULO</text>
+<text x="255" y="86" class="t t-s" text-anchor="middle">abren la agenda</text>
+<text x="255" y="102" class="t t-s" text-anchor="middle">al mismo tiempo</text>
+<rect x="360" y="22" width="200" height="146" rx="12" class="d-oper" style="fill-opacity:.4"/>
+<text x="460" y="40" class="t t-xs k-oper" text-anchor="middle">④ ENTORNO</text>
+<text x="460" y="156" class="t t-xs k-oper" text-anchor="middle">OPERACIÓN NORMAL, LUNES 07:00</text>
+<rect x="385" y="52" width="150" height="80" rx="10" class="c-apl"/>
+<text x="460" y="74" class="t t-xs k-apl" text-anchor="middle">③ ARTEFACTO</text>
+<text x="460" y="98" class="t t-b" text-anchor="middle">API de reservas</text>
+<rect x="585" y="40" width="145" height="80" rx="10" class="caja"/>
+<text x="657" y="62" class="t t-xs t-m" text-anchor="middle">⑤ RESPUESTA</text>
+<text x="657" y="86" class="t t-s" text-anchor="middle">devuelve las</text>
+<text x="657" y="102" class="t t-s" text-anchor="middle">horas libres</text>
+<rect x="755" y="40" width="155" height="80" rx="10" class="c-enl"/>
+<text x="832" y="62" class="t t-xs k-enl" text-anchor="middle">⑥ MEDIDA</text>
+<text x="832" y="86" class="t t-s t-b" text-anchor="middle">&lt; 1 s para el</text>
+<text x="832" y="102" class="t t-s t-b" text-anchor="middle">95 % de peticiones</text>
+<path d="M150 80H171" class="ln" marker-end="url(#f09d2-a)"/>
+<path d="M335 80H381" class="ln" marker-end="url(#f09d2-a)"/>
+<path d="M535 80H581" class="ln" marker-end="url(#f09d2-a)"/>
+<path d="M730 80H751" class="ln" marker-end="url(#f09d2-a)"/>
+<rect x="250" y="226" width="420" height="78" rx="12" class="caja" style="stroke-dasharray:4 4"/>
+<text x="460" y="252" class="t t-xs t-m" text-anchor="middle">EL PEDIDO ORIGINAL DE JOAQUÍN</text>
+<text x="460" y="282" class="t t-b t-m" text-anchor="middle">«que sea rápido»</text>
+<path d="M460 224V176" class="ln ln-d" marker-end="url(#f09d2-a)"/>
+<text x="472" y="204" class="t t-s">se vuelve medible y se puede probar</text>
+</svg></div><figcaption><b>Un escenario de atributo de calidad, de izquierda a derecha.</b> Seis cajas unidas por flechas. ① Fuente: «200 pacientes». ② Estímulo: «abren la agenda al mismo tiempo». Las dos entran a ③ Artefacto: «la API de reservas», dentro de un recuadro que es ④ Entorno: «operación normal, lunes a las 07:00». De la API sale ⑤ Respuesta: «devuelve las horas libres», y de ella ⑥ Medida de la respuesta: «en menos de 1 s para el 95 % de las peticiones». Debajo, en gris, el pedido original de Joaquín: «que sea rápido», con una flecha hacia el escenario que dice «se vuelve medible».</figcaption></figure><div class="prose"><p>La <b>fuente</b> (<i>source</i>) es quién provoca la situación; el <b>estímulo</b> (<i>stimulus</i>), lo que pasa; el <b>artefacto</b> (<i>artifact</i>), la parte del sistema que lo recibe; el <b>entorno</b> (<i>environment</i>), en qué condiciones; la <b>respuesta</b> (<i>response</i>), qué debe hacer el sistema, y la <b>medida de la respuesta</b> (<i>response measure</i>), el número que dice si se cumplió.</p><p>Con el mismo molde, Lucía Paredes, la dueña de producto, y Elena Vidal, la analista de calidad, escribieron con Joaquín los demás escenarios. Disponibilidad: «si se cae el servidor de la API en horario de atención, el sistema vuelve a aceptar reservas en menos de 15 minutos y no se pierde ninguna cita confirmada». Seguridad: «si alguien que no inició sesión pide las citas de un paciente, el sistema responde que no está autorizado y registra el intento». Mantenibilidad: «agregar un servicio nuevo, por ejemplo Odontología, toma menos de un día de trabajo y no cambia el código de las reglas de reserva». Cada uno se puede probar, y cada uno empuja la arquitectura hacia un lado distinto.</p><h3>La disponibilidad, con números</h3><p>Los nueves engañan, porque 99 % suena casi perfecto. Pero un año tiene 525.600 minutos, y el 1 % restante son 5.256 minutos, casi cuatro días caído. Cada nueve más divide ese tiempo por diez, y suele multiplicar el esfuerzo.</p><div class="tbl"><table><thead><tr><th>Disponibilidad</th><th>Caído como máximo al año</th><th>Al mes (30 días)</th></tr></thead><tbody><tr><td>99 %</td><td>3,7 días</td><td>7 h 12 min</td></tr><tr><td>99,9 %</td><td>8 h 46 min</td><td>43,2 min</td></tr><tr><td>99,99 %</td><td>52,6 min</td><td>4,3 min</td></tr><tr><td>99,999 %</td><td>5,3 min</td><td>26 s</td></tr></tbody></table></div><p>Dos reglas explican casi todas las decisiones de disponibilidad. Cuando un pedido necesita <b>varias piezas en serie</b> (la aplicación web, la API y la base de datos), las disponibilidades se multiplican y el total es peor que la peor pieza: tres al 99,5 % dan 98,5 %. Cuando hay <b>copias en paralelo</b> y basta con una, el sistema falla solo si fallan todas: dos copias al 99,5 % dan 99,9975 %, si fallan de forma independiente. La redundancia mejora solo la pieza que se duplica.</p><p>La tercera palanca se olvida: el tiempo de reparación. La disponibilidad de una pieza es el <b>tiempo medio entre fallas</b> (<i>MTBF</i>, <i>mean time between failures</i>) dividido por la suma de ese tiempo y el <b>tiempo medio de reparación</b> (<i>MTTR</i>, <i>mean time to repair</i>). Un servidor que falla una vez al mes y tarda cuatro horas en volver da 99,45 %; si una alarma avisa enseguida y alguien lo reinicia en 15 minutos, el mismo servidor da 99,97 %, sin comprar nada. Los objetivos de disponibilidad que se acuerdan con el negocio y cómo se operan (SLO, presupuestos de error, guardias) son parte de <a href="https://aaramirez.github.io/devops/temario.html" target="_blank" rel="noopener">DevOps</a>.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Calcula los nueves de la reserva de citas</h3></div><p>Vas a comprobar las dos reglas con las cuentas del proyecto. Necesitas <code>citas-ejemplo</code> con su entorno virtual, como en el capítulo 1. Desde la raíz del proyecto:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>.venv\Scripts\activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap09_arquitectura_como_decision.disponibilidad</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap09_arquitectura_como_decision.disponibilidad</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Busca en la primera tabla cuánto puede caerse al mes un sistema de tres nueves.</span></li><li><span>Lee el bloque de la reserva de citas: en serie, con dos copias de la API y con dos copias de todo.</span></li><li><span>Abre <code>cap09_arquitectura_como_decision/disponibilidad.py</code>, cambia en <code>main()</code> la disponibilidad de <code>base</code> de <code>0.995</code> a <code>0.9999</code> y vuelve a correrlo. Al terminar, deshaz el cambio.</span></li></ol><p><b>Qué observar:</b> tres nueves son 43,2 minutos al mes. Las tres piezas al 99,5 % en serie dan 98,507 %, unos 5,4 días caídos al año; duplicar solo la API sube el total a apenas 99,000 %, porque la web y la base siguen solas, y hace falta duplicar las tres para llegar a 99,993 %. En el paso 3 mejora la línea en serie, pero la web y la API siguen limitando el total: manda el eslabón más débil. Al final, reparar en 15 minutos en lugar de 4 horas sube un servidor de 99,448 % a 99,965 %.</p></div></section>
+<section><h2>Compromisos: no se puede tener todo</h2><div class="prose"><p>Si todos los atributos pudieran subir a la vez, la arquitectura sería fácil. No funciona así: casi cada táctica que mejora un atributo empeora otro, o el costo, o la complejidad. A esa tensión se la llama <b>compromiso</b> (<i>trade-off</i>), y elegir bien los compromisos es el centro del trabajo de arquitectura.</p></div><div class="analogia"><b>Imagínalo así</b><p>Un auto no puede ser a la vez el más rápido, el que menos gasta, el más barato y el más espacioso. El deportivo gana en velocidad y pierde en consumo y precio; la camioneta familiar gana en espacio y pierde en velocidad. Ninguno está mal hecho: cada uno eligió qué sacrificar. Por eso no existe «la mejor arquitectura», sino la que mejor encaja con lo que se pide.</p></div><div class="prose"><p>En la reserva de citas aparecen los compromisos clásicos:</p><ul><li><b>Disponibilidad contra consistencia.</b> Una copia de la base en otro servidor mantiene las reservas si la primera se cae. Pero si las dos aceptan reservas mientras no se hablan, dos pacientes pueden quedarse con la misma hora. Se gana disponibilidad y se arriesga la <b>consistencia</b> (<i>consistency</i>): que todos vean los mismos datos.</li><li><b>Rendimiento contra frescura.</b> Guardar en memoria las horas libres (una <b>caché</b>, <i>cache</i>) abre la agenda al instante, pero la lista puede estar unos segundos vieja.</li><li><b>Seguridad contra facilidad de uso.</b> Un código enviado al teléfono en cada reserva protege la cuenta, pero complica la reserva a quien solo quiere ver al médico.</li><li><b>Mantenibilidad contra rendimiento.</b> Capas y módulos con interfaces claras facilitan el cambio, a cambio de algo más de trabajo en cada llamada.</li><li><b>Todo contra el costo.</b> Cada copia, cada servidor más y cada herramienta de monitoreo se paga cada mes, y alguien tiene que entenderla.</li></ul></div><figure class="fig fig-esquema" id="09-diagrama-3"><div class="lienzo"><svg viewBox="0 0 920 330" style="min-width:780px" role="img" aria-label="Las tácticas de la reserva de citas y lo que cada una mejora o empeora. Copia de la base de datos: mejora disponibilidad; empeora consistencia; empeora mantenibilidad; empeora costo. Caché de horas libres: mejora rendimiento; empeora consistencia; mejora facilidad de uso; empeora mantenibilidad. Código por teléfono al reservar: mejora seguridad; empeora facilidad de uso; empeora costo. Capas y módulos: empeora rendimiento; mejora mantenibilidad. Alarmas y reinicio rápido: mejora disponibilidad; empeora costo. Ninguna fila mejora todo; las alarmas y las capas son las que menos pagan.">
+<text x="20" y="30" class="t t-b">Táctica</text>
+<text x="297" y="30" class="t t-s t-b" text-anchor="middle">rendimiento</text>
+<text x="391" y="30" class="t t-s t-b" text-anchor="middle">disponibilidad</text>
+<text x="486" y="30" class="t t-s t-b" text-anchor="middle">consistencia</text>
+<text x="580" y="30" class="t t-s t-b" text-anchor="middle">seguridad</text>
+<text x="674" y="22" class="t t-s t-b" text-anchor="middle">facilidad</text>
+<text x="674" y="36" class="t t-s t-b" text-anchor="middle">de uso</text>
+<text x="769" y="30" class="t t-s t-b" text-anchor="middle">mantenibilidad</text>
+<text x="863" y="30" class="t t-s t-b" text-anchor="middle">costo</text>
+<path d="M10 46H910" class="ln"/>
+<rect x="10" y="56" width="900" height="38" rx="6" class="caja"/>
+<text x="22" y="80" class="t t-s">Copia de la base de datos</text>
+<text x="297" y="81" class="t t-m" text-anchor="middle">–</text>
+<text x="391" y="81" class="t t-b" text-anchor="middle" style="fill:var(--good)">▲</text>
+<text x="486" y="81" class="t t-b" text-anchor="middle" style="fill:var(--warm)">▼</text>
+<text x="580" y="81" class="t t-m" text-anchor="middle">–</text>
+<text x="674" y="81" class="t t-m" text-anchor="middle">–</text>
+<text x="769" y="81" class="t t-b" text-anchor="middle" style="fill:var(--warm)">▼</text>
+<text x="863" y="81" class="t t-b" text-anchor="middle" style="fill:var(--warm)">▼</text>
+<rect x="10" y="100" width="900" height="38" rx="6" class="caja"/>
+<text x="22" y="124" class="t t-s">Caché de horas libres</text>
+<text x="297" y="125" class="t t-b" text-anchor="middle" style="fill:var(--good)">▲</text>
+<text x="391" y="125" class="t t-m" text-anchor="middle">–</text>
+<text x="486" y="125" class="t t-b" text-anchor="middle" style="fill:var(--warm)">▼</text>
+<text x="580" y="125" class="t t-m" text-anchor="middle">–</text>
+<text x="674" y="125" class="t t-b" text-anchor="middle" style="fill:var(--good)">▲</text>
+<text x="769" y="125" class="t t-b" text-anchor="middle" style="fill:var(--warm)">▼</text>
+<text x="863" y="125" class="t t-m" text-anchor="middle">–</text>
+<rect x="10" y="144" width="900" height="38" rx="6" class="caja"/>
+<text x="22" y="168" class="t t-s">Código por teléfono al reservar</text>
+<text x="297" y="169" class="t t-m" text-anchor="middle">–</text>
+<text x="391" y="169" class="t t-m" text-anchor="middle">–</text>
+<text x="486" y="169" class="t t-m" text-anchor="middle">–</text>
+<text x="580" y="169" class="t t-b" text-anchor="middle" style="fill:var(--good)">▲</text>
+<text x="674" y="169" class="t t-b" text-anchor="middle" style="fill:var(--warm)">▼</text>
+<text x="769" y="169" class="t t-m" text-anchor="middle">–</text>
+<text x="863" y="169" class="t t-b" text-anchor="middle" style="fill:var(--warm)">▼</text>
+<rect x="10" y="188" width="900" height="38" rx="6" class="caja"/>
+<text x="22" y="212" class="t t-s">Capas y módulos</text>
+<text x="297" y="213" class="t t-b" text-anchor="middle" style="fill:var(--warm)">▼</text>
+<text x="391" y="213" class="t t-m" text-anchor="middle">–</text>
+<text x="486" y="213" class="t t-m" text-anchor="middle">–</text>
+<text x="580" y="213" class="t t-m" text-anchor="middle">–</text>
+<text x="674" y="213" class="t t-m" text-anchor="middle">–</text>
+<text x="769" y="213" class="t t-b" text-anchor="middle" style="fill:var(--good)">▲</text>
+<text x="863" y="213" class="t t-m" text-anchor="middle">–</text>
+<rect x="10" y="232" width="900" height="38" rx="6" class="caja"/>
+<text x="22" y="256" class="t t-s">Alarmas y reinicio rápido</text>
+<text x="297" y="257" class="t t-m" text-anchor="middle">–</text>
+<text x="391" y="257" class="t t-b" text-anchor="middle" style="fill:var(--good)">▲</text>
+<text x="486" y="257" class="t t-m" text-anchor="middle">–</text>
+<text x="580" y="257" class="t t-m" text-anchor="middle">–</text>
+<text x="674" y="257" class="t t-m" text-anchor="middle">–</text>
+<text x="769" y="257" class="t t-m" text-anchor="middle">–</text>
+<text x="863" y="257" class="t t-b" text-anchor="middle" style="fill:var(--warm)">▼</text>
+<text x="22" y="302" class="t t-s"><tspan style="fill:var(--good)">▲</tspan> mejora   <tspan style="fill:var(--warm)">▼</tspan> empeora (en costo: cuesta más)   – no lo toca</text>
+<text x="22" y="324" class="t t-s t-b">Ninguna fila es toda verde: elegir una táctica es elegir qué se paga.</text>
+</svg></div><figcaption><b>Las tácticas y lo que cada una tira hacia arriba y hacia abajo.</b> Cinco filas, una por táctica de la reserva de citas: copia de la base de datos, caché de horas libres, código por teléfono al reservar, capas y módulos, alarmas y reinicio rápido. Siete columnas: rendimiento, disponibilidad, consistencia, seguridad, facilidad de uso, mantenibilidad y costo. En cada celda, un triángulo verde hacia arriba si la táctica mejora ese atributo, uno naranja hacia abajo si lo empeora (en el costo, si cuesta más) y un guion si no lo toca. Ninguna fila es toda verde; las alarmas y las capas son las que menos pagan.</figcaption></figure><div class="prose"><p>El SEI formalizó esta mirada en el <b>método de análisis de compromisos de arquitectura</b> (<i>ATAM</i>, <i>Architecture Tradeoff Analysis Method</i>), publicado alrededor del año 2000: en un taller se ordenan los escenarios por importancia y dificultad, y se buscan los <b>puntos de compromiso</b>, decisiones que afectan a varios atributos en direcciones opuestas. Un proyecto pequeño no necesita el taller, pero sí su pregunta: ¿qué atributo importa más aquí, y cuál estamos dispuestos a sacrificar?</p><p>Joaquín fue claro después del mes de prueba: nunca dos pacientes a la misma hora en el mismo consultorio. La integridad de la agenda está por encima de la disponibilidad de 24 horas (la clínica atiende de lunes a viernes de 08:00 a 17:00) y de poder crecer a muchas sedes. Ese orden de prioridades permite decidir, y queda escrito en el ADR de la sección siguiente.</p></div><div class="lab" id="09-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Balanza de atributos: sube la disponibilidad y mira qué pasa con el costo y la complejidad</h3></div><p class="hint">Elige la disponibilidad que pide el negocio y activa las tácticas una por una: una segunda copia de la aplicación, una réplica de la base de datos, alarmas con reinicio rápido y un segundo centro de datos. El laboratorio calcula la disponibilidad que logras, los minutos caídos al mes y al año, el costo mensual relativo y la complejidad, y dice qué atributo pagó cada mejora. Busca la combinación más barata que cumple tres nueves, y luego intenta llegar a cinco. Los números de las piezas son simulados.</p><style>
+[id="09-lab-2"] .ba-rot{font:600 .74rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+[id="09-lab-2"] .ba-bloque{display:grid;gap:8px}
+[id="09-lab-2"] .ba-tacticas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px}
+[id="09-lab-2"] .ba-tacticas label{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--card);font:500 .9rem var(--f-display);line-height:1.3}
+[id="09-lab-2"] .ba-tacticas label small{display:block;font:400 .8rem var(--f-body);color:var(--muted)}
+[id="09-lab-2"] .ba-tacticas input{margin-top:3px}
+[id="09-lab-2"] .ba-cadena{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:500 .84rem var(--f-display)}
+[id="09-lab-2"] .ba-pieza{border:2px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--card);text-align:center;min-width:0}
+[id="09-lab-2"] .ba-pieza b{display:block;font:600 .78rem var(--f-mono)}
+[id="09-lab-2"] .ba-pieza.ba-doble{border-color:var(--good);box-shadow:4px 4px 0 -1px var(--card),4px 4px 0 1px var(--good)}
+[id="09-lab-2"] .ba-medidores{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+[id="09-lab-2"] .ba-med{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--card);display:grid;gap:4px;min-width:0}
+[id="09-lab-2"] .ba-med strong{font:700 1.25rem var(--f-display)}
+[id="09-lab-2"] .ba-barra{height:12px;border-radius:6px;background:var(--paper);border:1px solid var(--line);overflow:hidden}
+[id="09-lab-2"] .ba-barra i{display:block;height:100%;background:var(--accent);transition:width .3s}
+[id="09-lab-2"] .ba-barra.ba-mal i{background:var(--warm)}
+[id="09-lab-2"] .ba-barra.ba-bien i{background:var(--good)}
+@media (prefers-reduced-motion: reduce){[id="09-lab-2"] .ba-barra i{transition:none}}
+[id="09-lab-2"] .ba-ok{color:var(--good);font-weight:700}
+[id="09-lab-2"] .ba-no{color:var(--warm);font-weight:700}
+</style>
+<p class="hint">Simulado: cada pieza tiene un tiempo entre fallas y de reparación inventado; el costo y la complejidad son unidades relativas, no dinero. Las copias se suponen independientes, y pasar de una a otra funciona el 99,995 % de las veces.</p>
+<div class="ba-bloque">
+  <span class="ba-rot">1. Lo que pide el negocio</span>
+  <div class="btns" id="ba-obj" role="group" aria-label="Disponibilidad pedida">
+    <button type="button" data-v="0.99" aria-pressed="false">99 %</button>
+    <button type="button" data-v="0.995" aria-pressed="false">99,5 %</button>
+    <button type="button" data-v="0.999" aria-pressed="true">99,9 %</button>
+    <button type="button" data-v="0.9995" aria-pressed="false">99,95 %</button>
+    <button type="button" data-v="0.9999" aria-pressed="false">99,99 %</button>
+    <button type="button" data-v="0.99999" aria-pressed="false">99,999 %</button>
+  </div>
+</div>
+<div class="ba-bloque">
+  <span class="ba-rot">2. Las tácticas</span>
+  <div class="ba-tacticas">
+    <label><input type="checkbox" id="ba-app"><span>Segunda copia de la aplicación<small>dos servidores y un balanceador que reparte</small></span></label>
+    <label><input type="checkbox" id="ba-db"><span>Réplica de la base de datos<small>una copia que toma el lugar de la principal si cae</small></span></label>
+    <label><input type="checkbox" id="ba-mon"><span>Alarmas y reinicio rápido<small>la reparación baja de 4 horas a 30 minutos</small></span></label>
+    <label><input type="checkbox" id="ba-dc"><span>Segundo centro de datos<small>todo duplicado en otro lugar</small></span></label>
+  </div>
+</div>
+<div class="ba-cadena" id="ba-cadena" aria-hidden="true"></div>
+<div class="ba-medidores">
+  <div class="ba-med"><span class="ba-rot">Disponibilidad lograda</span><strong id="ba-disp"></strong><span id="ba-caida"></span></div>
+  <div class="ba-med"><span class="ba-rot">Caído al mes: logrado contra permitido</span><div class="ba-barra" id="ba-b1"><i></i></div><div class="ba-barra" id="ba-b2"><i></i></div><span id="ba-mins"></span></div>
+  <div class="ba-med"><span class="ba-rot">Costo mensual relativo</span><div class="ba-barra"><i id="ba-costo"></i></div><span id="ba-costo-t"></span></div>
+  <div class="ba-med"><span class="ba-rot">Complejidad</span><div class="ba-barra"><i id="ba-comp"></i></div><span id="ba-comp-t"></span></div>
+</div>
+<div class="readout texto" id="ba-out" aria-live="polite"></div></div></section>
+<section><h2>Registros de decisiones de arquitectura (ADR)</h2><div class="prose"><p>Seis meses después del lanzamiento llega al equipo una desarrolladora nueva. Ve que las citas están en SQLite, una base de datos en un archivo, y piensa: «esto no escala, hay que pasarlo a un servidor». No sabe que el equipo ya lo pensó ni que nadie en la clínica administraría ese servidor. Sin esa historia tiene dos malas opciones: aceptar la decisión sin entenderla o cambiarla sin saber qué rompe.</p></div><div class="analogia"><b>Imagínalo así</b><p>La historia médica de un paciente no guarda solo el tratamiento: guarda por qué el médico lo eligió, con los datos que tenía ese día. El médico que lo atiende un año después la lee antes de cambiar nada. Un registro de decisiones de arquitectura es la historia médica del sistema.</p></div><div class="prose"><p>El <b>registro de decisión de arquitectura</b> (<i>ADR</i>, <i>Architecture Decision Record</i>) es un documento corto que guarda una sola decisión con su contexto y sus consecuencias. Lo propuso Michael Nygard el 15 de noviembre de 2011 en «Documenting Architecture Decisions»: en lugar de un gran documento que nadie actualiza, archivos de una o dos páginas guardados en el mismo repositorio que el código. Cada ADR tiene cinco partes:</p><ul><li><b>Título</b>: una frase corta con la decisión, numerada. «3. Guardar las citas en SQLite con una restricción única».</li><li><b>Estado</b> (<i>status</i>): propuesta, aceptada, rechazada, obsoleta o reemplazada por otra.</li><li><b>Contexto</b> (<i>context</i>): las fuerzas en juego: el problema, las restricciones y los atributos de calidad que importan.</li><li><b>Decisión</b> (<i>decision</i>): lo que se decidió, en voz activa: «Vamos a…». Conviene nombrar las opciones descartadas.</li><li><b>Consecuencias</b> (<i>consequences</i>): lo bueno y lo malo que viene después. Toda decisión tiene costos.</li></ul><p>Nygard pedía escribirlos como «una conversación con un futuro desarrollador». Este es el ADR 3 del proyecto, un poco recortado (completo en <code>cap09_arquitectura_como_decision/adr/</code>):</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln"># 3. Guardar las citas en SQLite con una restricción única</span>
+<span class="ln"></span>
+<span class="ln">Fecha: 2026-10-26</span>
+<span class="ln"></span>
+<span class="ln">## Estado</span>
+<span class="ln"></span>
+<span class="ln">Aceptada</span>
+<span class="ln"></span>
+<span class="ln">## Contexto</span>
+<span class="ln"></span>
+<span class="ln">Durante el mes de prueba (ver la 2) hubo dos reservas dobles: dos pacientes con la misma hora en el mismo</span>
+<span class="ln">consultorio, porque dos reservas llegaron casi a la vez y cada una leyó el archivo antes de que la otra lo</span>
+<span class="ln">escribiera. […] La clínica sigue sin nadie que administre un servidor de base de datos.</span>
+<span class="ln"></span>
+<span class="ln">Atributos de calidad en juego: integridad de los datos (lo más importante), simplicidad de operación, rendimiento</span>
+<span class="ln">suficiente para tres consultorios.</span>
+<span class="ln"></span>
+<span class="ln">## Decisión</span>
+<span class="ln"></span>
+<span class="ln">Vamos a guardar las citas en SQLite, la base de datos en un archivo que viene con Python (`sqlite3`), con una</span>
+<span class="ln">restricción única sobre (consultorio, inicio). […]</span>
+<span class="ln"></span>
+<span class="ln">## Consecuencias</span>
+<span class="ln"></span>
+<span class="ln">- La regla «una hora, una cita» la garantiza la base, no la buena voluntad del código. […]</span>
+<span class="ln">- SQLite admite un solo escritor a la vez. Con tres consultorios sobra; si la clínica abre sedes y las reservas</span>
+<span class="ln">  crecen mucho, habrá que revisar esta decisión (y escribir la que la reemplace).</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 27 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El detalle más importante del formato: las decisiones <b>no se borran</b>. Primero el equipo guardó las citas en un archivo JSON (ADR 2), razonable para un mes de prueba. Cuando las reservas dobles mostraron su límite, nadie editó el ADR 2: se escribió el 3 con lo aprendido y el 2 pasó a «Reemplazada por la 3». Quien llega lee los dos y ve también lo que ya se probó y no funcionó. Por eso los números no se reutilizan.</p></div><figure class="fig fig-flujo" id="09-diagrama-4"><div class="lienzo"><svg viewBox="0 0 920 360" style="min-width:780px" role="img" aria-label="El ciclo de vida de un ADR. De Propuesta salen dos flechas: se acepta en la revisión, hacia Aceptada, y se descarta, hacia Rechazada. De Aceptada salen otras dos: ya no aplica, hacia Obsoleta, y otra decisión la cambia, hacia Reemplazada por la N. A la derecha, los ADR de la reserva de citas: el 1 y el 3 aceptados, el 2 reemplazado por el 3 y el 4 propuesto. Abajo, la regla: el archivo nunca se borra; cambia su estado.">
+<defs>
+<marker id="f09d4-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<rect x="20" y="120" width="130" height="54" rx="27" class="c-tra"/>
+<text x="85" y="152" class="t t-b k-tra" text-anchor="middle">Propuesta</text>
+<rect x="250" y="50" width="130" height="54" rx="27" class="c-enl"/>
+<text x="315" y="82" class="t t-b k-enl" text-anchor="middle">Aceptada</text>
+<rect x="250" y="200" width="130" height="54" rx="27" class="caja"/>
+<text x="315" y="232" class="t t-b t-m" text-anchor="middle">Rechazada</text>
+<rect x="480" y="20" width="150" height="50" rx="25" class="caja"/>
+<text x="555" y="50" class="t t-b t-m" text-anchor="middle">Obsoleta</text>
+<rect x="480" y="100" width="150" height="50" rx="25" class="d-sis"/>
+<text x="555" y="122" class="t t-s t-b k-sis" text-anchor="middle">Reemplazada</text>
+<text x="555" y="139" class="t t-s k-sis" text-anchor="middle">por la N</text>
+<path d="M150 136C190 110 210 90 246 80" class="ln" style="stroke-width:2" marker-end="url(#f09d4-a)"/>
+<text x="238" y="64" class="t t-s" text-anchor="end">se acepta en la revisión</text>
+<path d="M150 160C190 190 210 210 246 224" class="ln" marker-end="url(#f09d4-a)"/>
+<text x="150" y="236" class="t t-s">se descarta</text>
+<path d="M380 70C420 60 440 48 476 46" class="ln" marker-end="url(#f09d4-a)"/>
+<text x="392" y="40" class="t t-s">ya no aplica</text>
+<path d="M380 86C420 100 440 118 476 122" class="ln" style="stroke-width:2" marker-end="url(#f09d4-a)"/>
+<text x="374" y="128" class="t t-s">otra la cambia</text>
+<path d="M660 10V270" class="ln ln-d"/>
+<text x="790" y="30" class="t t-xs t-m" text-anchor="middle">LOS ADR DE LA RESERVA DE CITAS</text>
+<rect x="690" y="44" width="200" height="40" rx="8" class="c-enl"/>
+<text x="702" y="69" class="t t-s"><tspan class="t-b">0001</tspan> registrar decisiones</text>
+<rect x="690" y="94" width="200" height="40" rx="8" class="d-sis"/>
+<text x="702" y="119" class="t t-s"><tspan class="t-b">0002</tspan> citas en JSON</text>
+<rect x="690" y="144" width="200" height="40" rx="8" class="c-enl"/>
+<text x="702" y="169" class="t t-s"><tspan class="t-b">0003</tspan> citas en SQLite</text>
+<rect x="690" y="194" width="200" height="40" rx="8" class="c-tra"/>
+<text x="702" y="219" class="t t-s"><tspan class="t-b">0004</tspan> recordatorios</text>
+<path d="M890 114C915 124 915 154 894 162" class="ln" style="stroke-width:2" marker-end="url(#f09d4-a)"/>
+<text x="680" y="254" class="t t-xs t-m">VERDE ACEPTADA · NARANJA REEMPLAZADA · MORADO PROPUESTA</text>
+<rect x="20" y="296" width="880" height="48" rx="10" class="caja"/>
+<text x="460" y="326" class="t t-b" text-anchor="middle">El archivo nunca se borra ni se reescribe: cambia su estado, y la decisión nueva va en un número nuevo.</text>
+</svg></div><figcaption><b>El ciclo de vida de un ADR, con los del proyecto.</b> Un estado inicial, «Propuesta», del que salen dos flechas: «se acepta en la revisión» hacia «Aceptada» y «se descarta» hacia «Rechazada». De «Aceptada» salen otras dos: «ya no aplica» hacia «Obsoleta» y «otra decisión la cambia» hacia «Reemplazada por la N». A la derecha, los cuatro ADR de la reserva de citas, cada uno en su estado: el 1 y el 3 en Aceptada, el 2 en Reemplazada con una flecha que apunta al 3, y el 4 en Propuesta. Abajo, la regla: el archivo nunca se borra; cambia su estado.</figcaption></figure><div class="prose"><p>¿Qué merece un ADR? Lo que costaría caro cambiar y alguien va a preguntar «¿por qué así?»: dónde viven los datos, cómo se comunican las piezas, qué es síncrono y qué asíncrono, qué biblioteca grande se adopta, qué no se va a hacer. No lo merece lo que el código ya explica o se cambia en una tarde: eso es pintura.</p><p>Hay variantes: <b>MADR</b> (<i>Markdown Architectural Decision Records</i>) agrega las opciones con sus pros y contras, y las <b>declaraciones Y</b> (<i>Y-statements</i>) de Olaf Zimmermann lo comprimen en una frase («en el contexto de…, frente a…, decidimos…, para lograr…, aceptando…»). El Technology Radar de Thoughtworks puso los ADR livianos en su anillo «adoptar» en 2018, con la recomendación de guardarlos en el control de versiones y no en una wiki, para que cambien junto al código.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Lista, revisa y escribe un ADR</h3></div><p>Vas a ver los cuatro ADR del proyecto, crear el quinto y ver qué le falta. Desde la raíz de <code>citas-ejemplo</code>, con el entorno virtual activado:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python -m cap09_arquitectura_como_decision.adr listar</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap09_arquitectura_como_decision.adr nuevo "Mandar recordatorios por SMS"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap09_arquitectura_como_decision.adr revisar</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>En la lista, mira el estado de cada uno y abre el ADR 2 y el ADR 3 en tu editor: busca qué dice cada uno del otro.</span></li><li><span>Crea el ADR 5 y corre <code>revisar</code>. Lee los tres problemas.</span></li><li><span>Escribe el contexto, la decisión y las consecuencias del ADR 5 en cinco o seis líneas: Joaquín pregunta si los recordatorios pueden ir por mensaje de texto, que cuesta por mensaje. Vuelve a correr <code>revisar</code>.</span></li><li><span>Al terminar, borra el archivo <code>0005-…md</code>: las pruebas del proyecto esperan cuatro ADR.</span></li></ol><p><b>Qué observar:</b> el ADR 2 dice «Reemplazada por la 3» y el 3 empieza su contexto con «ver la 2»: la historia se lee en los dos sentidos. Recién creado, el ADR 5 está «Propuesta» y <code>revisar</code> responde <code>5 ADR revisados, 3 problemas</code> y sale con código 1, lo que necesitaría una revisión automática para frenar una <i>pull request</i> con un ADR a medias. En el paso 3 lo difícil no es el formato, sino las consecuencias: qué cuesta cada mensaje y cómo comprobarías que los pacientes leen más un SMS que un correo.</p></div></section>
+<section><h2>El modelo C4: contexto, contenedores, componentes y código</h2><div class="prose"><p>Los dibujos de arquitectura tienen mala fama: flechas sin rótulos, colores sin significado, un diagrama que mezcla servidores, clases y personas. Simon Brown propuso el <b>modelo C4</b> (<i>C4 model</i>) para ordenarlos, a partir de los cursos de arquitectura que daba a equipos de desarrollo: sus raíces son de 2006 a 2009 y el nombre «C4» se usó por primera vez a comienzos de 2011, inspirado en UML y en el modelo de vistas 4+1. La idea es tener <b>varios diagramas de un mismo modelo</b>, cada uno con un nivel de detalle, en lugar de uno que intenta mostrarlo todo.</p></div><div class="analogia"><b>Imagínalo así</b><p>Un mapa en el teléfono no muestra a la vez el país y el número de cada casa. Alejado ves países; acercas y aparecen ciudades, barrios y al final cada calle. Es el mismo mapa, y cada nivel responde una pregunta distinta. El modelo C4 es ese zoom aplicado a un sistema.</p></div><div class="prose"><p>Las cuatro C son los cuatro niveles:</p><ol class="steps"><li><span><b>Contexto del sistema</b> (<i>system context</i>): el sistema como una sola caja, las personas que lo usan y los otros sistemas con los que habla. No hay tecnología: se entiende sin saber programar, y es el diagrama que se le muestra a Joaquín. Aquí: el paciente y la recepción usan «Reservas en línea», que habla con un servicio de correo y con el sistema administrativo que factura.</span></li><li><span><b>Contenedores</b> (<i>containers</i>): el zoom dentro del sistema. Un <b>contenedor</b>, en C4, es algo que tiene que estar corriendo (o guardando datos) para que el sistema funcione: una aplicación web en el navegador, una API en un servidor, una base de datos, una tarea programada. La palabra <b>no tiene nada que ver con Docker</b>; la página del modelo lo aclara con un «Not Docker!». Aquí aparecen tecnologías y protocolos: la aplicación web llama a la API (Python) con JSON sobre HTTPS, la API usa la base SQLite y la tarea de recordatorios lee la base y pide los correos.</span></li><li><span><b>Componentes</b> (<i>components</i>): el zoom dentro de un contenedor. En la API: las rutas HTTP, el servicio de reservas con las reglas, el calendario de horas libres y el repositorio que habla con la base.</span></li><li><span><b>Código</b> (<i>code</i>): el zoom dentro de un componente, con sus clases e interfaces (un diagrama de clases de UML, por ejemplo). El propio modelo <b>no recomienda</b> dibujarlo salvo para los componentes más importantes o complejos: los editores lo generan cuando hace falta.</span></li></ol></div><figure class="fig fig-arquitectura" id="09-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 440" style="min-width:780px" role="img" aria-label="La reserva de citas en los cuatro niveles del C4, cada panel un zoom del anterior. Nivel 1, contexto: Paciente y Recepción usan Reservas en línea, que manda correos por el Servicio de correo y avisa al Sistema administrativo, externos. Nivel 2, contenedores: dentro de Reservas en línea, la Aplicación web, la API de reservas, la Base de datos SQLite y la tarea de Recordatorios, unidas por JSON sobre HTTPS y SQL. Nivel 3, componentes de la API: Rutas HTTP, Servicio de reservas, Calendario y Repositorio de citas. Nivel 4, código del Servicio de reservas: las clases ServicioDeReservas y Cita y la interfaz RepositorioDeCitas. Debajo, para quién es cada nivel: todos, el equipo, quien trabaja en la API y quien trabaja en ese componente.">
+<defs><marker id="f09d5-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<rect x="8" y="40" width="210" height="320" rx="12" class="caja" style="fill-opacity:.4"/>
+<text x="113" y="28" class="t t-b" text-anchor="middle">1 · Contexto</text>
+<text x="113" y="382" class="t t-s t-m" text-anchor="middle">para todos,</text>
+<text x="113" y="398" class="t t-s t-m" text-anchor="middle">también Joaquín</text>
+<circle cx="224" cy="196" r="5" class="caja" style="stroke-width:2"/><path d="M227 200L232 205" class="ln" style="stroke-width:2"/>
+<rect x="230" y="40" width="210" height="320" rx="12" class="caja" style="fill-opacity:.4"/>
+<text x="335" y="28" class="t t-b" text-anchor="middle">2 · Contenedores</text>
+<text x="335" y="382" class="t t-s t-m" text-anchor="middle">para el equipo</text>
+<text x="335" y="398" class="t t-s t-m" text-anchor="middle">de desarrollo</text>
+<circle cx="446" cy="196" r="5" class="caja" style="stroke-width:2"/><path d="M449 200L454 205" class="ln" style="stroke-width:2"/>
+<rect x="452" y="40" width="210" height="320" rx="12" class="caja" style="fill-opacity:.4"/>
+<text x="557" y="28" class="t t-b" text-anchor="middle">3 · Componentes</text>
+<text x="557" y="382" class="t t-s t-m" text-anchor="middle">para quien trabaja</text>
+<text x="557" y="398" class="t t-s t-m" text-anchor="middle">en la API</text>
+<circle cx="668" cy="196" r="5" class="caja" style="stroke-width:2"/><path d="M671 200L676 205" class="ln" style="stroke-width:2"/>
+<rect x="674" y="40" width="210" height="320" rx="12" class="caja" style="fill-opacity:.4"/>
+<text x="779" y="28" class="t t-b" text-anchor="middle">4 · Código</text>
+<text x="779" y="382" class="t t-s t-m" text-anchor="middle">para quien trabaja en</text>
+<text x="779" y="398" class="t t-s t-m" text-anchor="middle">ese componente (opcional)</text>
+<rect x="16" y="56" width="92" height="40" rx="8" class="c-tra"/>
+<text x="62" y="73" class="t t-s t-b" text-anchor="middle">Paciente</text>
+<text x="62" y="88" class="t t-xs t-m" text-anchor="middle">PERSONA</text>
+<rect x="118" y="56" width="92" height="40" rx="8" class="c-tra"/>
+<text x="164" y="73" class="t t-s t-b" text-anchor="middle">Recepción</text>
+<text x="164" y="88" class="t t-xs t-m" text-anchor="middle">PERSONA</text>
+<rect x="33" y="150" width="160" height="54" rx="8" class="c-apl"/>
+<text x="113" y="174" class="t t-s t-b" text-anchor="middle">Reservas en línea</text>
+<text x="113" y="189" class="t t-xs t-m" text-anchor="middle">SISTEMA</text>
+<rect x="14" y="270" width="96" height="44" rx="8" class="d-inet"/>
+<text x="62" y="289" class="t t-s t-b" text-anchor="middle">Correo</text>
+<text x="62" y="304" class="t t-xs t-m" text-anchor="middle">EXTERNO</text>
+<rect x="116" y="270" width="96" height="44" rx="8" class="d-inet"/>
+<text x="164" y="289" class="t t-s t-b" text-anchor="middle">Administrativo</text>
+<text x="164" y="304" class="t t-xs t-m" text-anchor="middle">EXTERNO</text>
+<path d="M62 96L98 146" class="ln" marker-end="url(#f09d5-a)"/>
+<path d="M164 96L128 146" class="ln" marker-end="url(#f09d5-a)"/>
+<path d="M98 204L68 266" class="ln" marker-end="url(#f09d5-a)"/>
+<path d="M128 204L158 266" class="ln" marker-end="url(#f09d5-a)"/>
+<rect x="236" y="52" width="198" height="296" rx="10" class="caja" style="fill:none;stroke-dasharray:5 4"/>
+<text x="244" y="68" class="t t-xs k-apl">RESERVAS EN LÍNEA</text>
+<rect x="260" y="78" width="150" height="42" rx="8" class="c-apl"/>
+<text x="335" y="96" class="t t-s t-b" text-anchor="middle">Aplicación web</text>
+<text x="335" y="111" class="t t-xs t-m" text-anchor="middle">HTML Y JS</text>
+<rect x="260" y="160" width="150" height="42" rx="8" class="c-apl"/>
+<text x="335" y="178" class="t t-s t-b" text-anchor="middle">API de reservas</text>
+<text x="335" y="193" class="t t-xs t-m" text-anchor="middle">PYTHON</text>
+<rect x="242" y="262" width="92" height="48" rx="20" class="c-apl"/>
+<text x="288" y="283" class="t t-s t-b" text-anchor="middle">Base de datos</text>
+<text x="288" y="298" class="t t-xs t-m" text-anchor="middle">SQLITE</text>
+<rect x="344" y="262" width="86" height="48" rx="8" class="c-apl"/>
+<text x="387" y="283" class="t t-s t-b" text-anchor="middle">Recordatorios</text>
+<text x="387" y="298" class="t t-xs t-m" text-anchor="middle">TAREA</text>
+<path d="M335 120V156" class="ln" marker-end="url(#f09d5-a)"/>
+<text x="342" y="142" class="t t-xs t-m" text-anchor="start">JSON/HTTPS</text>
+<path d="M310 202L292 258" class="ln" marker-end="url(#f09d5-a)"/>
+<text x="290" y="234" class="t t-xs t-m" text-anchor="end">SQL</text>
+<path d="M344 286H338" class="ln" marker-end="url(#f09d5-a)"/>
+<text x="466" y="62" class="t t-xs t-m">DENTRO DE LA API</text>
+<rect x="482" y="74" width="150" height="40" rx="8" class="c-red"/>
+<text x="557" y="91" class="t t-s t-b" text-anchor="middle">Rutas HTTP</text>
+<text x="557" y="106" class="t t-xs t-m" text-anchor="middle">COMPONENTE</text>
+<rect x="460" y="152" width="112" height="46" rx="8" class="c-red"/>
+<text x="516" y="172" class="t t-s t-b" text-anchor="middle">Servicio de</text>
+<text x="516" y="187" class="t t-xs t-m" text-anchor="middle">RESERVAS</text>
+<rect x="580" y="152" width="76" height="46" rx="8" class="c-red"/>
+<text x="618" y="172" class="t t-s t-b" text-anchor="middle">Calendario</text>
+<text x="618" y="187" class="t t-xs t-m" text-anchor="middle">LIBRES</text>
+<rect x="482" y="262" width="150" height="44" rx="8" class="c-red"/>
+<text x="557" y="281" class="t t-s t-b" text-anchor="middle">Repositorio de citas</text>
+<text x="557" y="296" class="t t-xs t-m" text-anchor="middle">SQL</text>
+<path d="M538 114L522 148" class="ln" marker-end="url(#f09d5-a)"/>
+<path d="M592 114L612 148" class="ln" marker-end="url(#f09d5-a)"/>
+<path d="M572 175H576" class="ln" marker-end="url(#f09d5-a)"/>
+<path d="M516 198L538 258" class="ln" marker-end="url(#f09d5-a)"/>
+<path d="M618 198L592 258" class="ln" marker-end="url(#f09d5-a)"/>
+<rect x="684" y="58" width="190" height="58" rx="4" class="caja" style="stroke-width:1.6"/>
+<text x="779" y="74" class="t t-s t-b t-mono" text-anchor="middle">ServicioDeReservas</text>
+<path d="M684 80H874" class="ln"/>
+<text x="692" y="96" class="t t-xs t-mono">+ reservar(...)</text>
+<text x="692" y="112" class="t t-xs t-mono">+ cancelar(...)</text>
+<rect x="680" y="192" width="70" height="74" rx="4" class="caja" style="stroke-width:1.6"/>
+<text x="715" y="208" class="t t-s t-b t-mono" text-anchor="middle">Cita</text>
+<path d="M680 214H750" class="ln"/>
+<text x="688" y="230" class="t t-xs t-mono">id</text>
+<text x="688" y="246" class="t t-xs t-mono">inicio</text>
+<text x="688" y="262" class="t t-xs t-mono">estado</text>
+<rect x="756" y="188" width="124" height="72" rx="4" class="caja" style="stroke-width:1.6"/>
+<text x="818" y="204" class="t t-xs t-m" text-anchor="middle">«INTERFAZ»</text>
+<text x="818" y="218" class="t t-s t-b t-mono" text-anchor="middle">RepositorioDeCitas</text>
+<path d="M756 224H880" class="ln"/>
+<text x="764" y="240" class="t t-xs t-mono">+ guardar()</text>
+<text x="764" y="256" class="t t-xs t-mono">+ del_dia()</text>
+<path d="M734 116L718 188" class="ln" marker-end="url(#f09d5-a)"/>
+<path d="M824 116L824 184" class="ln" marker-end="url(#f09d5-a)"/>
+<text x="779" y="320" class="t t-xs t-m" text-anchor="middle">LO GENERA EL EDITOR</text>
+<text x="450" y="430" class="t t-s t-b" text-anchor="middle">Un solo modelo, cuatro acercamientos: cada nivel abre una caja del anterior.</text>
+</svg></div><figcaption><b>La reserva de citas en los cuatro niveles del C4.</b> Cuatro paneles de izquierda a derecha, cada uno un zoom del anterior, unidos por una lupa. Nivel 1, contexto: Paciente y Recepción (personas) usan «Reservas en línea» (caja de color), que manda correos por el Servicio de correo y avisa al Sistema administrativo (cajas grises, externas). Nivel 2, contenedores: dentro de un borde punteado «Reservas en línea», la Aplicación web, la API de reservas, la Base de datos SQLite (cilindro) y la tarea de Recordatorios, con flechas rotuladas «JSON/HTTPS» y «SQL». Nivel 3, componentes de la API: Rutas HTTP, Servicio de reservas, Calendario y Repositorio de citas. Nivel 4, código del Servicio de reservas: las clases ServicioDeReservas, Cita y la interfaz RepositorioDeCitas. Bajo cada panel, para quién es: todos; el equipo; quien trabaja en la API; quien trabaja en ese componente.</figcaption></figure><div class="prose"><p>El modelo no impone una notación: basta con un título, una leyenda, y que cada caja diga su nombre, su tipo, su tecnología y qué hace. Las flechas van en una dirección y llevan rótulo, porque una flecha sin rótulo obliga a adivinar. Además de los cuatro niveles, C4 propone diagramas complementarios: el de <b>despliegue</b> (<i>deployment</i>), que muestra en qué servidores corre cada contenedor, y el <b>dinámico</b> (<i>dynamic</i>), que muestra el orden de las llamadas en un caso de uso concreto.</p><p>Cada vez más, los diagramas se escriben como texto en el repositorio, junto a los ADR (<b>diagramas como código</b>, <i>diagrams as code</i>). Brown creó Structurizr, con un lenguaje para describir el modelo una vez y sacar de él las vistas. Un pedazo del modelo de la reserva de citas, en <code>cap09_arquitectura_como_decision/c4/reserva-de-citas.dsl</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">reservas = softwareSystem "Reservas en línea" "Ofrece las horas libres y toma las reservas." {</span>
+<span class="ln">    web = container "Aplicación web" "Las pantallas de reservar y cancelar." "HTML y JavaScript"</span>
+<span class="ln">    api = container "API de reservas" "Aplica las reglas y guarda las citas." "Python"</span>
+<span class="ln">    base = container "Base de datos" "Las citas, una por consultorio y hora (ADR 3)." "SQLite"</span>
+<span class="ln">}</span>
+<span class="ln">paciente -&gt; web "Usa" "HTTPS"</span>
+<span class="ln">web -&gt; api "Pide horas libres y reserva" "JSON sobre HTTPS"</span>
+<span class="ln">api -&gt; base "Lee y escribe citas" "SQL"</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El modelo se escribe <b>una vez</b> y las vistas lo filtran: la de contexto muestra <code>reservas</code> como una caja y la de contenedores la abre. Un cambio se edita en una línea y llega a todas las vistas. Otras herramientas públicas entienden la misma idea: Mermaid tiene una sintaxis C4 (<code>C4Context</code>, <code>C4Container</code>) que se dibuja en el navegador, y PlantUML tiene la biblioteca C4-PlantUML.</p></div><div class="lab" id="09-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Dibuja la reserva de citas en los cuatro niveles del C4 y acerca o aleja el zoom</h3></div><p class="hint">Toca una caja con lupa para entrar en ella: el sistema se abre en sus contenedores, la API en sus componentes y el servicio de reservas en sus clases. Usa la ruta de arriba para alejar el zoom. En cada nivel, el laboratorio dice para quién es el diagrama, cuántos elementos tiene y qué pregunta responde, y lista sus relaciones con su rótulo. Prueba a buscar en qué nivel aparece por primera vez la palabra SQLite, y en cuál desaparece el paciente.</p><style>
+[id="09-lab-1"] .c4-ruta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+[id="09-lab-1"] .c4-ruta button[aria-current="step"]{border-color:var(--accent);background:var(--accent-soft);font-weight:700}
+[id="09-lab-1"] .c4-ruta span{color:var(--muted)}
+[id="09-lab-1"] .c4-lienzo{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px;padding:12px;border:1px dashed var(--line);border-radius:12px;background:var(--paper)}
+[id="09-lab-1"] .c4-borde{grid-column:1/-1;font:600 .74rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+[id="09-lab-1"] .c4-caja{border:2px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);display:grid;gap:3px;min-width:0;align-content:start}
+[id="09-lab-1"] .c4-caja b{font:700 .95rem var(--f-display);overflow-wrap:anywhere}
+[id="09-lab-1"] .c4-caja small{font:600 .68rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+[id="09-lab-1"] .c4-caja p{font-size:.85rem;line-height:1.35;color:var(--ink)}
+[id="09-lab-1"] .c4-caja code{font-size:.76rem}
+[id="09-lab-1"] .c4-persona{border-color:var(--c-tra);background:var(--c-tra-s)}
+[id="09-lab-1"] .c4-sistema,[id="09-lab-1"] .c4-contenedor{border-color:var(--c-apl);background:var(--c-apl-s)}
+[id="09-lab-1"] .c4-componente{border-color:var(--c-red);background:var(--c-red-s)}
+[id="09-lab-1"] .c4-clase{border-color:var(--ink);border-radius:4px;font-family:var(--f-mono)}
+[id="09-lab-1"] .c4-externo{border-color:var(--d-inet);background:var(--d-inet-s);border-style:dashed}
+[id="09-lab-1"] .c4-fuera{opacity:.75}
+[id="09-lab-1"] .c4-nuevo{box-shadow:0 0 0 3px var(--accent-soft)}
+[id="09-lab-1"] .c4-caja button{justify-self:start;margin-top:4px}
+[id="09-lab-1"] ul.c4-rels{margin:0;padding-left:20px;font-size:.88rem;line-height:1.5}
+[id="09-lab-1"] ul.c4-rels code{font-size:.78rem}
+[id="09-lab-1"] .c4-rot{font:600 .74rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+</style>
+<div class="c4-ruta" id="c4-ruta" role="navigation" aria-label="Nivel del C4"></div>
+<div class="c4-lienzo" id="c4-lienzo"></div>
+<span class="c4-rot">Relaciones de este nivel</span>
+<ul class="c4-rels" id="c4-rels"></ul>
+<div class="readout texto" id="c4-out" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Dibuja el contexto en Mermaid Live</h3></div><p>Vas a dibujar el nivel 1 escrito como texto en el editor público de Mermaid, que no pide registro. Abre <a href="https://mermaid.live" target="_blank" rel="noopener">mermaid.live</a>, borra el ejemplo del panel de código y pega el contenido de <code>cap09_arquitectura_como_decision/c4/contexto.mmd</code>, que tiene esta forma (aquí, recortado):</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">C4Context</span>
+<span class="ln">  title Nivel 1, contexto: las reservas en línea de Clínica Ejemplo</span>
+<span class="ln">  Person(paciente, "Paciente", "Reserva, consulta y cancela sus citas.")</span>
+<span class="ln">  System(reservas, "Reservas en línea", "Ofrece las horas libres, toma las reservas y aplica las reglas de la clínica.")</span>
+<span class="ln">  System_Ext(correo, "Servicio de correo", "Envía confirmaciones y recordatorios.")</span>
+<span class="ln">  Rel(paciente, reservas, "Reserva y cancela citas", "HTTPS")</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps"><li><span>Mira el diagrama que aparece a la derecha y compáralo con el nivel 1 del laboratorio.</span></li><li><span>Agrega una persona: <code>Person(joaquin, "Administración", "Revisa las reservas del mes.")</code> y una relación <code>Rel(joaquin, reservas, "Consulta el informe")</code>.</span></li><li><span>Reemplaza el contenido por el de <code>c4/contenedores.mmd</code> y busca qué cajas nuevas aparecen.</span></li></ol><p><b>Qué observar:</b> en el nivel 1 no aparece ninguna tecnología salvo el protocolo de las flechas, y el servicio de correo se dibuja distinto (es externo, <code>System_Ext</code>). Al pegar el nivel 2 aparece un borde con el nombre del sistema y adentro sus contenedores, entre ellos la base SQLite con forma de cilindro (<code>ContainerDb</code>). El dibujo lo acomoda Mermaid: si las cajas quedan en un orden raro, cambia el orden de las líneas.</p></div></section>
+<section><h2>Cómo elegir una arquitectura</h2><div class="prose"><p>Queda la pregunta que más asusta: ¿cómo se elige? No hay receta, pero sí un proceso que evita los dos errores comunes: elegir lo que está de moda y elegir lo que el equipo ya conoce sin preguntarse si sirve.</p></div><figure class="fig fig-flujo" id="09-diagrama-6"><div class="lienzo"><svg viewBox="0 0 900 430" style="min-width:760px" role="img" aria-label="Cómo se toma una decisión de arquitectura, como un ciclo de cinco pasos. Uno, impulsores: los escenarios de calidad más importantes y las restricciones. Dos, opciones: dos o tres alternativas reales. Tres, evaluar: cada escenario contra cada opción. Cuatro, decidir y escribir un ADR. Cinco, comprobar con una prueba o una medición. Desde el paso cinco, una flecha punteada vuelve al uno: si cambió el contexto, se escribe el ADR que reemplaza al anterior. En el centro, el ejemplo: dónde guardar las citas.">
+<defs>
+<marker id="f09d6-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<ellipse cx="450" cy="215" rx="130" ry="62" class="c-apl" style="fill-opacity:.5"/>
+<text x="450" y="206" class="t t-xs k-apl" text-anchor="middle">EJEMPLO</text>
+<text x="450" y="228" class="t t-b" text-anchor="middle">¿dónde guardar las citas?</text>
+<rect x="330" y="14" width="240" height="78" rx="12" class="caja"/>
+<text x="450" y="38" class="t t-b" text-anchor="middle">① Impulsores</text>
+<text x="450" y="58" class="t t-s t-m" text-anchor="middle">escenarios de calidad clave</text>
+<text x="450" y="74" class="t t-s t-m" text-anchor="middle">y restricciones fijas</text>
+<rect x="640" y="120" width="240" height="78" rx="12" class="caja"/>
+<text x="760" y="144" class="t t-b" text-anchor="middle">② Opciones</text>
+<text x="760" y="164" class="t t-s t-m" text-anchor="middle">JSON, SQLite o un servidor</text>
+<text x="760" y="180" class="t t-s t-m" text-anchor="middle">de base de datos</text>
+<rect x="570" y="300" width="240" height="78" rx="12" class="caja"/>
+<text x="690" y="324" class="t t-b" text-anchor="middle">③ Evaluar</text>
+<text x="690" y="344" class="t t-s t-m" text-anchor="middle">cada escenario contra</text>
+<text x="690" y="360" class="t t-s t-m" text-anchor="middle">cada opción</text>
+<rect x="90" y="300" width="240" height="78" rx="12" class="c-enl"/>
+<text x="210" y="324" class="t t-b k-enl" text-anchor="middle">④ Decidir y escribir</text>
+<text x="210" y="344" class="t t-s" text-anchor="middle">un ADR: contexto, decisión</text>
+<text x="210" y="360" class="t t-s" text-anchor="middle">y consecuencias</text>
+<rect x="20" y="120" width="240" height="78" rx="12" class="caja"/>
+<text x="140" y="144" class="t t-b" text-anchor="middle">⑤ Comprobar</text>
+<text x="140" y="164" class="t t-s t-m" text-anchor="middle">dos reservas a la vez:</text>
+<text x="140" y="180" class="t t-s t-m" text-anchor="middle">¿una queda rechazada?</text>
+<path d="M570 60C640 70 700 90 740 116" class="ln" style="stroke-width:2" marker-end="url(#f09d6-a)"/>
+<path d="M770 198C770 240 750 270 720 296" class="ln" style="stroke-width:2" marker-end="url(#f09d6-a)"/>
+<path d="M570 340H334" class="ln" style="stroke-width:2" marker-end="url(#f09d6-a)"/>
+<path d="M150 300C130 260 130 230 134 202" class="ln" style="stroke-width:2" marker-end="url(#f09d6-a)"/>
+<path d="M150 120C170 80 240 56 326 52" class="ln ln-d" marker-end="url(#f09d6-a)"/>
+<text x="30" y="70" class="t t-s">cambió el contexto:</text>
+<text x="30" y="86" class="t t-s">ADR que reemplaza</text>
+<text x="450" y="414" class="t t-s t-m" text-anchor="middle">Los estilos concretos (monolito, hexagonal, microservicios…) son opciones del paso ②: están en Backend y APIs.</text>
+</svg></div><figcaption><b>Cómo se toma una decisión de arquitectura, como un ciclo.</b> Cinco pasos en círculo, en el sentido del reloj. ① Impulsores: los dos o tres escenarios de calidad más importantes y las restricciones (presupuesto, equipo, plazos). ② Opciones: dos o tres alternativas reales, no una sola. ③ Evaluar: recorrer cada escenario con cada opción y anotar los compromisos. ④ Decidir y escribir: un ADR con el contexto, la decisión y las consecuencias. ⑤ Comprobar: una prueba de concepto o una medición que confirme lo que se supuso. Desde ⑤, una flecha punteada vuelve a ① con el rótulo «cambió el contexto: se escribe el ADR que reemplaza al anterior». En el centro, el ejemplo: «¿dónde guardar las citas?».</figcaption></figure><div class="prose"><ol class="steps"><li><span><b>Los impulsores</b> (<i>architectural drivers</i>). Antes de mirar tecnologías, los dos o tres escenarios que más importan y las restricciones fijas: presupuesto, equipo, plazos, lo que ya existe. En la clínica: la integridad de la agenda, nadie que administre servidores y un equipo pequeño que programa en Python.</span></li><li><span><b>Las opciones</b>. Al menos dos de verdad; con una sola no hay decisión, hay costumbre. Para las citas: JSON con un candado en el código, SQLite o un servidor de base de datos.</span></li><li><span><b>Evaluar</b>. Cada escenario contra cada opción: ¿dos reservas simultáneas?, ¿quién la administra?, ¿y si la clínica crece? Alcanza una tabla pequeña.</span></li><li><span><b>Decidir y escribir</b>. La decisión va a un ADR, con las opciones descartadas y las consecuencias que se aceptan.</span></li><li><span><b>Comprobar</b>. Lo supuesto se confirma con algo que corre: una prueba con dos reservas simultáneas contra SQLite, una medición de la latencia con datos de un año. Si se automatiza, avisa cuando un cambio futuro rompe el atributo.</span></li></ol><p>Dos consejos completan el proceso. <b>Empieza simple</b>: cada pieza agregada es algo más que puede fallar, que hay que entender y que hay que pagar. Dan McKinley lo llamó en 2015 «elegir tecnología aburrida» (<i>choose boring technology</i>): cada equipo tiene pocas «fichas de innovación» para gastar, y conviene gastarlas donde el negocio gana algo, no en la base de datos. Y <b>no decidas todo el primer día</b>: las puertas de dos vías pueden esperar; las de una vía merecen una conversación hoy.</p><p>Este capítulo es dueño del método para decidir y documentar; los <b>estilos concretos</b> que aparecen entre las opciones se explican en los cursos de cada tipo de aplicación. Monolito, monolito modular, capas, arquitectura hexagonal, microservicios, arquitectura orientada a eventos y sus compromisos están en <a href="https://aaramirez.github.io/backend/temario.html" target="_blank" rel="noopener">Backend y APIs</a>; cómo se organiza una aplicación en el navegador (componentes, estado, arquitectura por funcionalidades, micro frontends), en <a href="https://aaramirez.github.io/frontend/temario.html" target="_blank" rel="noopener">Frontend</a>; y los patrones de una app móvil (MVVM, MVI, arquitectura limpia, <i>offline-first</i>), en <a href="https://aaramirez.github.io/aplicaciones-moviles/temario.html" target="_blank" rel="noopener">Aplicaciones móviles</a>. Con este capítulo, cada estilo se lee como lo que es: una respuesta posible, con sus compromisos, a unos impulsores concretos.</p></div><div class="ml"><b>En la práctica</b><p>En los equipos que usan ADR, los registros viven en una carpeta del repositorio (<code>docs/adr/</code> o <code>doc/architecture/decisions/</code> son nombres frecuentes) y entran por <i>pull request</i> como cualquier cambio, así que la decisión se revisa y se discute antes de aceptarla; el estado «Propuesta» dura lo que dura esa revisión. Hay herramientas públicas que ayudan sin ser obligatorias: adr-tools, de Nat Pryce, crea y enlaza los archivos desde la línea de comandos (como hace en pequeño <code>adr.py</code> del proyecto), y Log4brains publica la colección como un sitio navegable. Los diagramas C4 se guardan al lado, como texto (Structurizr DSL, Mermaid o C4-PlantUML), para que el dibujo no se aleje del código. Y vale la idea de Nygard: un ADR corto que existe vale más que un documento perfecto que nadie escribió.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p><b>Decidir por escrito: cada decisión con su contexto, sus opciones y sus consecuencias.</b> La arquitectura no es el dibujo ni la lista de tecnologías, sino las pocas decisiones de un sistema que después cuesta mucho cambiar, las paredes de carga de la casa. Para tomarlas bien, primero se convierte el «que sea rápido y que no se caiga» en escenarios de atributos de calidad que se pueden medir: rendimiento, disponibilidad, seguridad y mantenibilidad, con su fuente, su estímulo y su medida. Después se acepta que no se puede tener todo: cada táctica mejora un atributo y paga en otro, y elegir es decir qué se sacrifica. La decisión queda en un ADR de una o dos páginas, en el repositorio, que no se borra cuando cambia, sino que se reemplaza por otro. Y el sistema se dibuja con el zoom del modelo C4: contexto para todos, contenedores para el equipo, componentes para quien trabaja adentro, y el código solo cuando de verdad ayuda. En el capítulo siguiente, esas decisiones y todo el código del equipo pasan por otro filtro: la revisión entre personas.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué distingue una decisión de arquitectura de una decisión de diseño cualquiera?</summary><p>El costo de cambiarla. Renombrar una función se deshace en minutos; cambiar dónde se guardan los datos obliga a migrarlos y a reescribir partes del sistema.</p></details><details><summary>¿Por qué «que sea rápido» no sirve como requisito y cómo se arregla?</summary><p>Porque no se puede medir ni comprobar. Se reescribe como un escenario de atributo de calidad con fuente, estímulo, artefacto, entorno, respuesta y una medida concreta, por ejemplo «en menos de 1 segundo para el 95 % de las peticiones».</p></details><details><summary>Tres piezas en serie tienen cada una 99,5 % de disponibilidad. ¿Cuánto da el total y por qué duplicar solo una no basta?</summary><p>Unos 98,5 %, porque en serie las disponibilidades se multiplican. Duplicar una pieza mejora solo esa pieza; el total queda limitado por las que siguen solas.</p></details><details><summary>¿Qué cambia si el tiempo de reparación de un servidor baja de 4 horas a 15 minutos?</summary><p>Su disponibilidad sube (de 99,45 % a 99,97 % si falla una vez al mes), porque la disponibilidad es el tiempo entre fallas dividido por ese tiempo más el de reparación. Se mejora sin comprar otra copia.</p></details><details><summary>¿Qué se hace con un ADR cuando la decisión cambia?</summary><p>No se borra ni se edita para que parezca que siempre fue así: se escribe un ADR nuevo con lo aprendido y el estado del anterior pasa a «Reemplazada por la N». Los números no se reutilizan.</p></details><details><summary>¿Qué es un contenedor en el modelo C4 y qué no es?</summary><p>Algo que tiene que estar corriendo o guardando datos para que el sistema funcione: una aplicación web, una API, una base de datos, una tarea programada. No tiene relación con los contenedores de Docker.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué dice el teorema CAP sobre la consistencia y la disponibilidad cuando se corta la red entre dos copias, y por qué se lo critica?<small>Pista: busca «CAP theorem Brewer 2000 Gilbert Lynch» y «PACELC».</small></li><li>¿Qué es la ley de Conway y qué tiene que ver la forma de un equipo con la arquitectura del sistema que construye?<small>Pista: busca «Conway's law 1968» e «inverse Conway maneuver».</small></li><li>¿Qué son los percentiles p50, p95 y p99 de la latencia y por qué el p99 importa más de lo que parece en un sistema con muchas llamadas?<small>Pista: busca «tail latency» y «The Tail at Scale».</small></li><li>¿Qué es el modelo de vistas 4+1 de Philippe Kruchten y qué muestra cada vista?<small>Pista: busca «4+1 view model Kruchten 1995».</small></li><li>¿Qué son las funciones de aptitud (<i>fitness functions</i>) de una arquitectura evolutiva y cómo se automatizan?<small>Pista: busca «architectural fitness functions Building Evolutionary Architectures».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions" target="_blank" rel="noopener">Documenting Architecture Decisions <small>el artículo de Michael Nygard (2011) que propuso los ADR, en inglés</small></a><a class="vid" href="https://adr.github.io/" target="_blank" rel="noopener">Architectural Decision Records <small>plantillas, herramientas y ejemplos de ADR, incluido MADR, en inglés</small></a><a class="vid" href="https://c4model.com/" target="_blank" rel="noopener">The C4 model for visualising software architecture <small>el sitio de Simon Brown con los cuatro niveles, la notación y ejemplos, en inglés</small></a><a class="vid" href="https://docs.structurizr.com/dsl" target="_blank" rel="noopener">Structurizr DSL <small>el lenguaje para escribir un modelo C4 como texto, en inglés</small></a><a class="vid" href="https://mermaid.js.org/syntax/c4.html" target="_blank" rel="noopener">C4 Diagrams en Mermaid <small>la sintaxis C4 que usa la práctica del capítulo, en inglés</small></a><a class="vid" href="https://martinfowler.com/architecture/" target="_blank" rel="noopener">Software Architecture Guide <small>la guía de Martin Fowler sobre qué es la arquitectura y por qué importa, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="09-lab-2"]');
+  const $=s=>raiz.querySelector(s);
+  const CONMUTA=0.99995, MES=30*24*60, ANIO=365*24*60;
+  let objetivo=0.999;
+  const desde=(mtbf,mttr)=>mtbf/(mtbf+mttr);
+  const paralelo=(a)=>(1-(1-a)*(1-a))*CONMUTA;
+  function pctObj(d){return String(parseFloat((d*100).toFixed(3))).replace('.',',')+' %';}
+  function pct(d){const p=d*100;const dec=p>=99.99?4:3;return p.toFixed(dec).replace('.',',')+' %';}
+  function dur(min){
+    if(min>=2880)return (min/1440).toFixed(1).replace('.',',')+' días';
+    if(min>=60){const h=Math.floor(min/60),m=Math.round(min%60);return h+' h '+String(m).padStart(2,'0')+' min';}
+    if(min>=1)return min.toFixed(1).replace('.',',')+' min';
+    return Math.round(min*60)+' s';
+  }
+  function calcular(t){
+    const mttr=t.mon?0.5:4;
+    let app=desde(720,mttr), db=desde(1440,mttr), dc=0.9995;
+    if(t.app)app=paralelo(app);
+    if(t.db)db=paralelo(db);
+    if(t.dc)dc=paralelo(dc);
+    let costo=1*(t.app?2:1)+2*(t.db?2:1)+(t.mon?0.5:0);
+    if(t.dc)costo=costo*2+1;
+    let comp=3+(t.app?1:0)+(t.db?3:0)+(t.mon?1:0)+(t.dc?4:0);
+    return {app,db,dc,total:app*db*dc,costo,comp};
+  }
+  const PAGA={
+    app:'la segunda copia de la aplicación cuesta otro servidor y un balanceador que repartir',
+    db:'la réplica de la base cuesta otro servidor y obliga a decidir qué pasa si las dos copias aceptan la misma hora: se paga en consistencia',
+    mon:'las alarmas cuestan poco, pero alguien tiene que atenderlas fuera de horario',
+    dc:'el segundo centro de datos duplica el costo y pone los datos en dos lugares que tienen que ponerse de acuerdo'
+  };
+  function pintar(){
+    const t={app:$('#ba-app').checked,db:$('#ba-db').checked,mon:$('#ba-mon').checked,dc:$('#ba-dc').checked};
+    const r=calcular(t);
+    const cumple=r.total>=objetivo;
+    const piezas=[['Aplicación',r.app,t.app],['Base de datos',r.db,t.db],['Centro de datos',r.dc,t.dc]];
+    $('#ba-cadena').innerHTML='<span>En serie:</span>'+piezas.map((p,i)=>(i?'<span>×</span>':'')+'<span class="ba-pieza'+(p[2]?' ba-doble':'')+'">'+p[0]+(p[2]?' (×2)':'')+'<b>'+pct(p[1])+'</b></span>').join('')+'<span>=</span><span class="ba-pieza"><b>'+pct(r.total)+'</b></span>';
+    $('#ba-disp').innerHTML=pct(r.total)+' <span class="'+(cumple?'ba-ok':'ba-no')+'">'+(cumple?'cumple':'no cumple')+'</span>';
+    const caidoMes=(1-r.total)*MES, permitido=(1-objetivo)*MES;
+    $('#ba-caida').textContent='caído hasta '+dur((1-r.total)*ANIO)+' al año';
+    const maxi=Math.max(caidoMes,permitido);
+    const b1=$('#ba-b1'),b2=$('#ba-b2');
+    b1.className='ba-barra '+(cumple?'ba-bien':'ba-mal');b1.firstElementChild.style.width=(100*caidoMes/maxi).toFixed(1)+'%';
+    b2.className='ba-barra';b2.firstElementChild.style.width=(100*permitido/maxi).toFixed(1)+'%';
+    $('#ba-mins').textContent='logrado '+dur(caidoMes)+' · permitido '+dur(permitido);
+    $('#ba-costo').style.width=(100*r.costo/14).toFixed(0)+'%';
+    $('#ba-costo-t').textContent=r.costo.toFixed(1).replace('.',',')+' unidades (sin tácticas: 3,0)';
+    $('#ba-comp').style.width=(100*r.comp/12).toFixed(0)+'%';
+    $('#ba-comp-t').textContent=r.comp+' puntos (piezas y acuerdos que entender; sin tácticas: 3)';
+    const activas=Object.keys(t).filter(k=>t[k]);
+    let msg=cumple?'<b>Cumple lo que pide el negocio</b>Se piden '+pctObj(objetivo)+' y logras '+pct(r.total)+'.':'<b>No cumple lo que pide el negocio</b>Se piden '+pctObj(objetivo)+' y logras '+pct(r.total)+'.';
+    if(!activas.length)msg+=' Sin tácticas, las tres piezas en serie dejan la reserva caída '+dur((1-r.total)*ANIO)+' al año: la aplicación, que falla una vez al mes y tarda 4 horas en volver, es el eslabón más débil.';
+    else msg+=' Lo que pagaste: '+activas.map(k=>PAGA[k]).join('; ')+'.';
+    if(!cumple&&objetivo>=0.9999&&t.app&&t.db&&t.mon&&t.dc)msg+=' Con todas las tácticas no alcanza: cada conmutación también puede fallar. Llegar más alto exige otras tácticas, y cada nueve cuesta más que el anterior.';
+    else if(cumple&&activas.length)msg+=' ¿Hay una combinación más barata que también cumple? Prueba quitando una táctica.';
+    $('#ba-out').innerHTML=msg;
+  }
+  $('#ba-obj').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+    $('#ba-obj').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+    objetivo=+b.dataset.v;pintar();
+  }));
+  ['#ba-app','#ba-db','#ba-mon','#ba-dc'].forEach(s=>$(s).addEventListener('change',pintar));
+  pintar();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="09-lab-1"]');
+  const $=s=>raiz.querySelector(s);
+  const NIVELES=[
+    {nombre:'Contexto',borde:'',para:'todos, también Joaquín Ferrer y Lucía Paredes',
+     pregunta:'¿Qué es el sistema, quién lo usa y con qué otros sistemas habla?',
+     nota:'Una sola caja para todo el sistema y ninguna tecnología: se entiende sin saber programar.',
+     cajas:[
+      {id:'paciente',tipo:'persona',nombre:'Paciente',tec:'Persona',desc:'Reserva, consulta y cancela sus citas.'},
+      {id:'recepcion',tipo:'persona',nombre:'Recepción',tec:'Persona',desc:'Atiende en la clínica y mira la agenda del día.'},
+      {id:'reservas',tipo:'sistema',nombre:'Reservas en línea',tec:'Sistema de software',desc:'Ofrece las horas libres, toma las reservas y aplica las reglas.',zoom:1},
+      {id:'correo',tipo:'externo',nombre:'Servicio de correo',tec:'Sistema externo',desc:'Envía confirmaciones y recordatorios.'},
+      {id:'admin',tipo:'externo',nombre:'Sistema administrativo',tec:'Sistema externo',desc:'Factura los servicios. Ya existía.'}],
+     rels:[['Paciente','Reservas en línea','Reserva y cancela citas',''],['Recepción','Reservas en línea','Consulta la agenda del día',''],['Reservas en línea','Servicio de correo','Pide enviar correos',''],['Reservas en línea','Sistema administrativo','Informa las citas atendidas','']]},
+    {nombre:'Contenedores',borde:'Dentro de «Reservas en línea»',para:'el equipo de desarrollo y operación',
+     pregunta:'¿Qué piezas corren por separado, con qué tecnología y cómo se hablan?',
+     nota:'Aparecen las tecnologías y los protocolos. Un contenedor es algo que tiene que estar corriendo o guardando datos; no tiene que ver con Docker.',
+     cajas:[
+      {id:'paciente',tipo:'persona',nombre:'Paciente',tec:'Persona',desc:'Usa la aplicación web.',fuera:1},
+      {id:'recepcion',tipo:'persona',nombre:'Recepción',tec:'Persona',desc:'Usa la aplicación web.',fuera:1},
+      {id:'web',tipo:'contenedor',nombre:'Aplicación web',tec:'HTML y JavaScript, en el navegador',desc:'Las pantallas de reservar, ver y cancelar.'},
+      {id:'api',tipo:'contenedor',nombre:'API de reservas',tec:'Python',desc:'Aplica las reglas y guarda las citas.',zoom:2},
+      {id:'base',tipo:'contenedor',nombre:'Base de datos',tec:'SQLite',desc:'Las citas, una por consultorio y hora (ADR 3).'},
+      {id:'record',tipo:'contenedor',nombre:'Recordatorios',tec:'Python, tarea programada',desc:'Avisa las citas de mañana (ADR 4, propuesta).'},
+      {id:'correo',tipo:'externo',nombre:'Servicio de correo',tec:'Sistema externo',desc:'Envía los correos.',fuera:1},
+      {id:'admin',tipo:'externo',nombre:'Sistema administrativo',tec:'Sistema externo',desc:'Factura.',fuera:1}],
+     rels:[['Paciente','Aplicación web','Usa','HTTPS'],['Recepción','Aplicación web','Usa','HTTPS'],['Aplicación web','API de reservas','Pide horas libres y reserva','JSON sobre HTTPS'],['API de reservas','Base de datos','Lee y escribe citas','SQL'],['API de reservas','Servicio de correo','Pide enviar la confirmación','HTTPS'],['API de reservas','Sistema administrativo','Informa las citas atendidas','HTTPS'],['Recordatorios','Base de datos','Lee las citas de mañana','SQL'],['Recordatorios','Servicio de correo','Pide enviar recordatorios','HTTPS']]},
+    {nombre:'Componentes',borde:'Dentro de la «API de reservas»',para:'quien trabaja en la API',
+     pregunta:'¿En qué partes se divide la API y qué hace cada una?',
+     nota:'El paciente y la recepción ya no aparecen: quedan fuera del zoom. Solo quedan los vecinos de la API.',
+     cajas:[
+      {id:'web',tipo:'contenedor',nombre:'Aplicación web',tec:'Contenedor vecino',desc:'Llama a las rutas.',fuera:1},
+      {id:'rutas',tipo:'componente',nombre:'Rutas HTTP',tec:'Componente, Python',desc:'Recibe /citas y /horarios y devuelve JSON.'},
+      {id:'servicio',tipo:'componente',nombre:'Servicio de reservas',tec:'Componente, Python',desc:'Las reglas: horario, 2 horas de anticipación, una cita por día, cancelación.',zoom:3},
+      {id:'calendario',tipo:'componente',nombre:'Calendario',tec:'Componente, Python',desc:'Calcula las horas libres de cada consultorio.'},
+      {id:'repo',tipo:'componente',nombre:'Repositorio de citas',tec:'Componente, Python y sqlite3',desc:'Lee y escribe las citas en la base.'},
+      {id:'base',tipo:'contenedor',nombre:'Base de datos',tec:'Contenedor vecino, SQLite',desc:'Guarda las citas.',fuera:1}],
+     rels:[['Aplicación web','Rutas HTTP','Llama','JSON sobre HTTPS'],['Rutas HTTP','Servicio de reservas','Pide reservar o cancelar',''],['Rutas HTTP','Calendario','Pide las horas libres',''],['Servicio de reservas','Calendario','Comprueba que la hora esté libre',''],['Servicio de reservas','Repositorio de citas','Guarda la cita',''],['Calendario','Repositorio de citas','Lee las citas del día',''],['Repositorio de citas','Base de datos','Lee y escribe','SQL']]},
+    {nombre:'Código',borde:'Dentro del «Servicio de reservas»',para:'quien trabaja en ese componente, y solo si es importante o complejo',
+     pregunta:'¿Qué clases e interfaces hay y cómo se relacionan?',
+     nota:'El modelo C4 no recomienda dibujar este nivel a mano: el editor lo genera cuando hace falta, y un dibujo a mano envejece con cada cambio.',
+     cajas:[
+      {id:'c1',tipo:'clase',nombre:'ServicioDeReservas',tec:'Clase',desc:'reservar(paciente, servicio, inicio) · cancelar(id, ahora)'},
+      {id:'c2',tipo:'clase',nombre:'Cita',tec:'Clase de datos',desc:'id · paciente · servicio · inicio · consultorio · estado'},
+      {id:'c3',tipo:'clase',nombre:'Reglas',tec:'Clase de datos',desc:'Lee datos/clinica.json: horario, anticipación, cancelación.'},
+      {id:'c4',tipo:'clase',nombre:'RepositorioDeCitas',tec:'«interfaz»',desc:'guardar(cita) · citas_del_dia(fecha)'},
+      {id:'c5',tipo:'clase',nombre:'RepositorioSQLite',tec:'Clase',desc:'Implementa RepositorioDeCitas con sqlite3.'}],
+     rels:[['ServicioDeReservas','Cita','Crea y modifica',''],['ServicioDeReservas','Reglas','Consulta',''],['ServicioDeReservas','RepositorioDeCitas','Depende de la interfaz (inyección, cap. 6)',''],['RepositorioSQLite','RepositorioDeCitas','Implementa','']]}
+  ];
+  let nivel=0,anterior=-1;
+  const TIPO={persona:'Persona',sistema:'Sistema',contenedor:'Contenedor',componente:'Componente',clase:'Código',externo:'Externo'};
+  function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+  function pintar(){
+    const N=NIVELES[nivel];
+    const ruta=$('#c4-ruta');ruta.innerHTML='';
+    NIVELES.forEach((n,i)=>{
+      if(i>0){const s=document.createElement('span');s.textContent='›';s.setAttribute('aria-hidden','true');ruta.appendChild(s);}
+      const b=document.createElement('button');b.type='button';b.textContent=(i+1)+'. '+n.nombre;b.disabled=i>nivel;
+      if(i===nivel)b.setAttribute('aria-current','step');
+      b.addEventListener('click',()=>ir(i));ruta.appendChild(b);
+    });
+    const previos=anterior>=0?new Set(NIVELES[anterior].cajas.map(c=>c.id)):new Set();
+    let html=N.borde?'<div class="c4-borde">'+esc(N.borde)+'</div>':'';
+    N.cajas.forEach(c=>{
+      const cls=['c4-caja','c4-'+c.tipo];if(c.fuera)cls.push('c4-fuera');if(anterior>=0&&anterior<nivel&&!previos.has(c.id))cls.push('c4-nuevo');
+      html+='<div class="'+cls.join(' ')+'"><small>'+esc(TIPO[c.tipo])+(c.fuera?' · fuera del zoom':'')+'</small><b>'+esc(c.nombre)+'</b>'+(c.tec.toLowerCase()!==TIPO[c.tipo].toLowerCase()?'<small>'+esc(c.tec)+'</small>':'')+'<p>'+esc(c.desc)+'</p>'+
+        (c.zoom?'<button type="button" data-zoom="'+c.zoom+'">⌕ Acercar a '+esc(c.nombre)+'</button>':'')+'</div>';
+    });
+    $('#c4-lienzo').innerHTML=html;
+    $('#c4-lienzo').querySelectorAll('button[data-zoom]').forEach(b=>b.addEventListener('click',()=>ir(+b.dataset.zoom)));
+    $('#c4-rels').innerHTML=N.rels.map(r=>'<li><b>'+esc(r[0])+'</b> → <b>'+esc(r[1])+'</b>: '+esc(r[2])+(r[3]?' <code>['+esc(r[3])+']</code>':'')+'</li>').join('');
+    const nuevos=anterior>=0&&anterior<nivel?N.cajas.filter(c=>!previos.has(c.id)).length:0;
+    const tieneSQLite=N.cajas.some(c=>/SQLite/.test(c.tec+' '+c.nombre));
+    $('#c4-out').innerHTML='<b>Nivel '+(nivel+1)+' de 4, '+N.nombre.toLowerCase()+'.</b> Para: '+esc(N.para)+'. Responde: '+esc(N.pregunta)+' '+
+      N.cajas.length+' elementos y '+N.rels.length+' relaciones'+(nuevos?' ('+nuevos+' nuevos, marcados con un halo)':'')+'. '+esc(N.nota)+
+      (tieneSQLite?' En este nivel se ve la tecnología SQLite.':' En este nivel no aparece ninguna tecnología de base de datos.');
+  }
+  function ir(i){anterior=nivel;nivel=i;pintar();}
+  pintar();
+})();
+</script>
+</body>
+</html>

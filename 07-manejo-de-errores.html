@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Manejo de errores · Ingeniería de software · Ingeniería de software</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El oficio de construir software en equipo: del requisito a producción, código limpio, patrones de diseño, manejo de errores, pruebas, arquitectura, revisión de código y programar con IA.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="manejo-de-errores">
+<header class="topbar"><a class="brand" href="index.html">Ingeniería de <b>software</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 07 DE 11</span><h1>Manejo de errores: excepciones y el patrón Result</h1><p class="lede">Una reserva de citas puede fallar de dos maneras muy distintas: porque la regla dice que no (el paciente pidió un sábado, o ya tiene cita ese día) o porque algo se rompió (la base de datos no responde). Este capítulo separa esos dos mundos, muestra cómo viaja un error con excepciones y con el patrón Result, en Python y en otros cuatro lenguajes, nombra los antipatrones que esconden los errores y termina con errores que se pueden rastrear: un código estable, un mensaje para cada quien y un traceId que une la respuesta con el registro.</p></header>
+<section><h2>Errores esperados (de negocio) e inesperados (de sistema)</h2><div class="prose"><p>Hasta aquí, la reserva de citas de Clínica Ejemplo ha crecido por el camino bueno: Lucía Paredes priorizó las historias, Bruno Salas escribió el código con nombres claros y con patrones, y la reserva funciona cuando todo sale bien. Pero Elena Vidal, la analista de calidad, abre el formulario y en cinco minutos encuentra diez maneras de que algo salga mal. Un paciente pide una cita para el sábado. Otro pide para dentro de media hora. Otro ya tiene una cita ese día. Y una tarde, sin que nadie toque nada, la base de datos deja de responder.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en la recepcionista de la clínica atendiendo el teléfono. Si un paciente pide cita para el sábado, ella no se asusta: le dice «los sábados no atendemos; ¿le sirve el lunes?». Es una respuesta prevista, con una salida para el paciente. Pero si se va la luz y la computadora se apaga en medio de la llamada, eso no es una regla de la clínica: es un problema que ella no puede resolver, y lo que hace es otra cosa: anota el número del paciente, avisa a quien arregla las computadoras y promete llamar de vuelta. Las dos son «errores», pero se atienden de forma distinta y las resuelven personas distintas.</p></div><div class="prose"><p>En el software pasa lo mismo, y conviene darles nombre desde el principio. Un <b>error esperado</b> (<i>expected error</i>), también llamado <b>error de negocio</b> (<i>domain error</i> o <i>business error</i>), es un resultado previsto de la operación: la regla dice que no, y el sistema funciona perfectamente al decirlo. Un <b>error inesperado</b> (<i>unexpected error</i>), o <b>error de sistema</b> (<i>system error</i>), es una falla del entorno o del propio programa: un disco lleno, una red caída, un campo mal escrito en el código. El primero es parte de lo que el programa hace; el segundo, algo que le pasa.</p><div class="tbl"><table><thead><tr><th>En la reserva de citas</th><th>¿Qué tipo?</th><th>Quién lo resuelve</th><th>Qué recibe el paciente</th></tr></thead><tbody><tr><td>Pide un sábado, o a las 12:30 (almuerzo)</td><td>esperado</td><td>el paciente, eligiendo otra hora</td><td>un mensaje claro y la regla</td></tr><tr><td>Pide con menos de 2 horas de anticipación</td><td>esperado</td><td>el paciente</td><td>un mensaje claro y la regla</td></tr><tr><td>Ya tiene una cita ese día</td><td>esperado</td><td>el paciente</td><td>un mensaje claro</td></tr><tr><td>No queda ningún consultorio libre a esa hora</td><td>esperado</td><td>el paciente</td><td>un mensaje y otra hora</td></tr><tr><td>La base de datos no responde</td><td>inesperado</td><td>operación, después</td><td>un mensaje genérico y un número para reclamar</td></tr><tr><td><code>KeyError</code> por un campo mal escrito en el código</td><td>inesperado (un <i>bug</i>)</td><td>Bruno, corrigiendo el código</td><td>un mensaje genérico y un número para reclamar</td></tr></tbody></table></div><p>La tabla tiene una consecuencia práctica que recorre todo el capítulo: <b>los errores esperados se manejan cerca de donde ocurren y se le explican al usuario; los inesperados se dejan subir hasta un solo lugar, el borde del sistema, que los registra completos y responde con un mensaje genérico</b>. Mezclarlos es el origen de casi todos los problemas que siguen: tratar una regla de negocio como una catástrofe (el programa se cae porque alguien pidió un sábado) o tratar una catástrofe como una regla de negocio (el paciente lee «ese horario no está disponible» cuando en realidad la base de datos está caída y nadie se entera).</p></div><figure class="fig fig-esquema" id="07-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 460" style="min-width:760px" role="img" aria-label="Dos familias de errores en la reserva de citas. A la izquierda, los errores esperados o de negocio, con sus códigos estables: fuera-de-horario, anticipacion-insuficiente, paciente-con-cita, sin-consultorio-libre y servicio-desconocido; se atienden cerca de donde ocurren, con un mensaje para el paciente y una respuesta 409 o 422. A la derecha, los inesperados o de sistema: la base de datos caída, el disco lleno y un KeyError en el código; suben hasta el borde, se registran completos con su traceId y el paciente recibe un 500 con un mensaje genérico. En el centro, la pregunta que los separa: ¿el usuario puede hacer algo distinto para que funcione?">
+<defs>
+<marker id="f07d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<rect x="250" y="14" width="400" height="58" rx="10" class="caja"/>
+<text x="450" y="38" class="t t-b" text-anchor="middle">¿El usuario puede hacer algo distinto</text>
+<text x="450" y="58" class="t t-b" text-anchor="middle">para que funcione?</text>
+<path d="M300 72C260 90 230 96 225 112" class="ln" marker-end="url(#f07d1-a)"/>
+<path d="M600 72C640 90 670 96 675 112" class="ln" marker-end="url(#f07d1-a)"/>
+<text x="248" y="98" class="t t-xs t-b t-m">SÍ</text>
+<text x="634" y="98" class="t t-xs t-b t-m">NO</text>
+<rect x="20" y="118" width="410" height="200" rx="10" class="c-enl"/>
+<text x="40" y="144" class="t t-b k-enl">Esperados (de negocio)</text>
+<text x="40" y="162" class="t t-s t-m">la regla dice que no; el sistema funciona bien</text>
+<rect x="40" y="176" width="180" height="26" rx="13" class="caja"/>
+<text x="130" y="194" class="t t-s t-mono" text-anchor="middle">fuera-de-horario</text>
+<rect x="230" y="176" width="180" height="26" rx="13" class="caja"/>
+<text x="320" y="194" class="t t-s t-mono" text-anchor="middle">paciente-con-cita</text>
+<rect x="40" y="212" width="370" height="26" rx="13" class="caja"/>
+<text x="225" y="230" class="t t-s t-mono" text-anchor="middle">anticipacion-insuficiente</text>
+<rect x="40" y="248" width="180" height="26" rx="13" class="caja"/>
+<text x="130" y="266" class="t t-xs t-mono" text-anchor="middle">sin-consultorio-libre</text>
+<rect x="230" y="248" width="180" height="26" rx="13" class="caja"/>
+<text x="320" y="266" class="t t-xs t-mono" text-anchor="middle">servicio-desconocido</text>
+<text x="40" y="300" class="t t-s t-m">ejemplo: el paciente pide un sábado</text>
+<rect x="470" y="118" width="410" height="200" rx="10" class="d-sis"/>
+<text x="490" y="144" class="t t-b k-sis">Inesperados (de sistema)</text>
+<text x="490" y="162" class="t t-s t-m">algo se rompió, en el entorno o en el código</text>
+<rect x="490" y="176" width="370" height="26" rx="13" class="caja"/>
+<text x="675" y="194" class="t t-s t-mono" text-anchor="middle">ConnectionError: la base de datos no responde</text>
+<rect x="490" y="212" width="370" height="26" rx="13" class="caja"/>
+<text x="675" y="230" class="t t-s t-mono" text-anchor="middle">OSError: disco lleno</text>
+<rect x="490" y="248" width="370" height="26" rx="13" class="caja"/>
+<text x="675" y="266" class="t t-s t-mono" text-anchor="middle">KeyError: un campo mal escrito (un bug)</text>
+<text x="490" y="300" class="t t-s t-m">ejemplo: se cae la base de datos al guardar</text>
+<path d="M225 318V346" class="ln" marker-end="url(#f07d1-a)"/>
+<path d="M675 318V346" class="ln" marker-end="url(#f07d1-a)"/>
+<rect x="20" y="350" width="410" height="90" rx="10" class="caja"/>
+<text x="40" y="374" class="t t-s t-b">Cómo se atienden</text>
+<text x="40" y="394" class="t t-s">cerca de donde ocurren (Result o except específico)</text>
+<text x="40" y="412" class="t t-s">mensaje claro para el paciente, con la regla</text>
+<text x="40" y="430" class="t t-s">respuesta 409 o 422 con código y traceId</text>
+<rect x="470" y="350" width="410" height="90" rx="10" class="caja"/>
+<text x="490" y="374" class="t t-s t-b">Cómo se atienden</text>
+<text x="490" y="394" class="t t-s">suben sin que nadie los atrape en el medio</text>
+<text x="490" y="412" class="t t-s">el borde los registra completos con su traceId</text>
+<text x="490" y="430" class="t t-s">respuesta 500 con un mensaje genérico y el traceId</text>
+</svg></div><figcaption><b>Dos familias de errores en la reserva de citas.</b> A la izquierda, en verde, los errores esperados, con su código estable: <code>fuera-de-horario</code>, <code>anticipacion-insuficiente</code>, <code>paciente-con-cita</code>, <code>sin-consultorio-libre</code> y <code>servicio-desconocido</code>; debajo, cómo se atienden: cerca de donde ocurren, con un mensaje para el paciente y una respuesta 409 o 422. A la derecha, en naranja, los inesperados: la base de datos caída, el disco lleno, un <code>KeyError</code> en el código; debajo, cómo se atienden: suben hasta el borde, se registran completos con su <code>traceId</code> y el paciente recibe un 500 con un mensaje genérico. En el centro, la pregunta que los separa: «¿el usuario puede hacer algo distinto para que funcione?».</figcaption></figure><div class="prose"><p>La pregunta del centro de la figura es la prueba más útil. Si el usuario puede corregir algo (elegir otra hora, otro servicio, otro día), el error es esperado y merece un mensaje que lo diga. Si no puede hacer nada, porque el problema está del lado del sistema, el error es inesperado y lo que necesita es una disculpa y una forma de reclamar. Hay casos de frontera: un proveedor de mensajes de texto que tarda mucho es inesperado, pero tan frecuente que se planifica (se reintenta más tarde y la cita no se pierde). El laboratorio de esta sección tiene varios de esos casos.</p></div><div class="lab" id="07-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>¿Esperado o inesperado? Clasifica errores y elige cómo manejar cada uno</h3></div><p class="hint">Para cada error de la reserva de citas, decide si es esperado o inesperado. El laboratorio te dice si acertaste, cómo se maneja (con Result y un mensaje, o con una excepción que sube al borde), qué código de estado HTTP recibe el paciente y por qué. Mira con atención el error de programación y los dos pacientes que piden el último consultorio a la vez.</p><style>
+[id="07-lab-2"] .i7l2-lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px}
+[id="07-lab-2"] .i7l2-carta{border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;display:grid;gap:8px;align-content:start;min-width:0}
+[id="07-lab-2"] .i7l2-carta p{margin:0;font:500 .9rem/1.4 var(--f-body)}
+[id="07-lab-2"] .i7l2-carta .btns button{font-size:.82rem}
+[id="07-lab-2"] .i7l2-carta.bien{border-color:var(--good)}
+[id="07-lab-2"] .i7l2-carta.mal{border-color:var(--warm)}
+[id="07-lab-2"] .i7l2-fb{font:400 .8rem/1.45 var(--f-body);border-radius:8px;padding:7px 9px;background:var(--paper);display:none}
+[id="07-lab-2"] .i7l2-fb.vis{display:block}
+[id="07-lab-2"] .i7l2-fb b.si{color:var(--good)} [id="07-lab-2"] .i7l2-fb b.no{color:var(--warm)}
+[id="07-lab-2"] .i7l2-fb code{font-size:.76rem;font-variant-ligatures:none}
+[id="07-lab-2"] .i7l2-tag{display:inline-block;font:700 .66rem var(--f-display);letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;border-radius:999px;margin-right:4px}
+[id="07-lab-2"] .i7l2-tag.e{background:var(--good-soft);color:var(--good)} [id="07-lab-2"] .i7l2-tag.i{background:var(--warm-soft);color:var(--warm)}
+[id="07-lab-2"] .i7l2-barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+[id="07-lab-2"] .readout.texto{display:block;line-height:1.55}
+</style>
+<div class="i7l2-barra">
+  <span class="hint" style="margin:0">Elige «esperado» o «inesperado» en cada tarjeta.</span>
+  <div class="btns"><button type="button" id="i7l2-reini">Empezar de nuevo</button></div>
+</div>
+<div class="i7l2-lista" id="i7l2-lista"></div>
+<div class="readout texto" id="i7l2-out" aria-live="polite"></div></div></section>
+<section><h2>Excepciones: lanzar, propagar y atrapar</h2><div class="prose"><p>La forma más común de señalar un error en Python, Java, C#, JavaScript y Kotlin es la <b>excepción</b> (<i>exception</i>): un objeto que describe lo que salió mal y que, al <b>lanzarse</b> (<i>raise</i> en Python, <i>throw</i> en los demás), interrumpe el flujo normal del programa. La función que lanza deja de ejecutarse en esa línea, y la excepción <b>se propaga</b> (<i>propagates</i>): sube a la función que la llamó, y a la que llamó a esa, hasta que alguna la <b>atrapa</b> (<i>catch</i>) con un bloque <code>try</code>/<code>except</code>. Si ninguna la atrapa, el programa se detiene e imprime la <b>traza de la pila</b> (<i>stack trace</i>), la lista de llamadas por las que pasó.</p><p>En el proyecto, la versión con excepciones de la reserva lanza <code>ReservaRechazada</code> en cada regla:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">class ReservaRechazada(Exception):</span>
+<span class="ln">    def __init__(self, codigo: str, mensaje: str) -&gt; None:</span>
+<span class="ln">        super().__init__(mensaje)</span>
+<span class="ln">        self.codigo = codigo</span>
+<span class="ln">        self.mensaje = mensaje</span>
+<span class="ln"></span>
+<span class="ln">def reservar(clinica, agenda, paciente, codigo_servicio, inicio, ahora) -&gt; Cita:</span>
+<span class="ln">    servicio = clinica.servicios.get(codigo_servicio)</span>
+<span class="ln">    if servicio is None:</span>
+<span class="ln">        raise ReservaRechazada("servicio-desconocido", f"No existe el servicio «{codigo_servicio}».")</span>
+<span class="ln">    ...</span>
+<span class="ln">    if inicio - ahora &lt; timedelta(hours=clinica.anticipacion_horas):</span>
+<span class="ln">        raise ReservaRechazada("anticipacion-insuficiente", "Las citas se reservan con al menos 2 horas…")</span>
+<span class="ln">    ...</span>
+<span class="ln">    agenda.guardar(cita)      # si la base de datos se cae, de aquí sale un ConnectionError</span>
+<span class="ln">    return cita</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Y quien la llama decide dónde atraparla:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">try:</span>
+<span class="ln">    cita = reservar(clinica, agenda, "P-002", "consulta", martes_11_45, ahora)</span>
+<span class="ln">    print(f"Reservada en {cita.consultorio}")</span>
+<span class="ln">except ReservaRechazada as e:</span>
+<span class="ln">    print(f"No se pudo: {e.mensaje} ({e.codigo})")</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div></div><figure class="fig fig-flujo" id="07-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 470" style="min-width:760px" role="img" aria-label="Una excepción sube por la pila de llamadas. Cuatro participantes: el formulario, atender_reserva que es el borde, reservar y agenda.guardar. Uno, el formulario envía la petición. Dos, el borde llama a reservar. Tres, reservar revisa las reglas y llama a guardar. Cuatro, guardar lanza ConnectionError y la excepción sube saltándose el resto de reservar, que no la atrapa, hasta el try del borde. Cinco, el borde la registra con su traceId y responde 500. Nota: las funciones que no atrapan la excepción simplemente se interrumpen; nadie escribe código para pasarla hacia arriba.">
+<defs>
+<marker id="f07d2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="f07d2-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker>
+</defs>
+<rect x="20" y="14" width="140" height="44" rx="8" class="caja"/>
+<text x="90" y="41" class="t t-s t-b" text-anchor="middle">formulario</text>
+<rect x="190" y="14" width="170" height="44" rx="8" class="d-sis"/>
+<text x="275" y="33" class="t t-s t-b t-mono k-sis" text-anchor="middle">atender_reserva()</text>
+<text x="275" y="49" class="t t-xs t-m" text-anchor="middle">EL BORDE (try/except)</text>
+<rect x="390" y="14" width="150" height="44" rx="8" class="c-red"/>
+<text x="465" y="41" class="t t-s t-b t-mono k-red" text-anchor="middle">reservar()</text>
+<rect x="570" y="14" width="150" height="44" rx="8" class="c-red"/>
+<text x="645" y="41" class="t t-s t-b t-mono k-red" text-anchor="middle">agenda.guardar()</text>
+<path d="M90 58V440" class="vida"/>
+<path d="M275 58V440" class="vida"/>
+<path d="M465 58V440" class="vida"/>
+<path d="M645 58V440" class="vida"/>
+<path d="M90 92H271" class="ln" marker-end="url(#f07d2-a)"/>
+<text x="100" y="86" class="t t-s">① petición de reserva</text>
+<path d="M275 132H461" class="ln" marker-end="url(#f07d2-a)"/>
+<text x="285" y="126" class="t t-s">② reservar(...)</text>
+<rect x="455" y="146" width="20" height="44" rx="3" class="c-enl"/>
+<text x="482" y="166" class="t t-s">reglas: ok</text>
+<path d="M465 206H641" class="ln" marker-end="url(#f07d2-a)"/>
+<text x="475" y="200" class="t t-s">③ guardar(cita)</text>
+<rect x="635" y="216" width="20" height="30" rx="3" class="d-sis"/>
+<text x="664" y="236" class="t t-s t-b" style="fill:var(--warm)">④ raise ConnectionError</text>
+<path d="M635 246C560 256 520 262 480 266" class="ln" style="stroke:var(--warm);stroke-width:2"/>
+<path d="M480 266C400 274 320 280 279 290" class="ln" style="stroke:var(--warm);stroke-width:2" marker-end="url(#f07d2-w)"/>
+<rect x="400" y="272" width="130" height="38" rx="6" class="caja apagado"/>
+<text x="465" y="288" class="t t-xs t-m" text-anchor="middle">resto de reservar()</text>
+<text x="465" y="302" class="t t-xs t-m" text-anchor="middle">no se ejecuta</text>
+<rect x="265" y="296" width="20" height="56" rx="3" class="d-sis"/>
+<text x="120" y="320" class="t t-s t-b k-sis">except Exception:</text>
+<text x="120" y="338" class="t t-s">registra con traceId</text>
+<path d="M271 382H94" class="ln" style="stroke:var(--warm)" marker-end="url(#f07d2-w)"/>
+<text x="104" y="376" class="t t-s">⑤ 500 + traceId</text>
+<rect x="560" y="300" width="320" height="110" rx="8" class="caja"/>
+<text x="576" y="324" class="t t-s t-b">Nadie escribe código para «pasar»</text>
+<text x="576" y="342" class="t t-s t-b">el error hacia arriba.</text>
+<text x="576" y="364" class="t t-s">Cada función sin un except para ese</text>
+<text x="576" y="382" class="t t-s">error se interrumpe en la línea donde</text>
+<text x="576" y="400" class="t t-s">estaba, y la excepción sigue subiendo.</text>
+<text x="20" y="462" class="t t-s t-m">La firma de reservar() dice «-&gt; Cita»: nada en ella avisa que de adentro puede salir un ConnectionError.</text>
+</svg></div><figcaption><b>Una excepción sube por la pila de llamadas.</b> Cuatro participantes de izquierda a derecha: el formulario, <code>atender_reserva()</code> (el borde), <code>reservar()</code> y <code>agenda.guardar()</code>. El tiempo corre hacia abajo. ① El formulario envía la petición. ② El borde llama a <code>reservar()</code>. ③ <code>reservar()</code> revisa las reglas y llama a <code>guardar()</code>. ④ <code>guardar()</code> lanza <code>ConnectionError</code>: la flecha naranja sube saltándose el resto de <code>reservar()</code>, que no tiene un <code>except</code> para ese error, y llega al <code>try</code> del borde. ⑤ El borde lo registra con su <code>traceId</code> y responde 500. A la derecha, una nota: cada función que no atrapa la excepción simplemente se interrumpe; nadie escribe código para «pasarla hacia arriba».</figcaption></figure><div class="prose"><p>Esa es la gran virtud de las excepciones: las funciones del medio no tienen que hacer nada para que el error llegue a quien sabe qué hacer con él. <code>reservar()</code> no menciona <code>ConnectionError</code> en ningún lado, y aun así el error llega al borde. Python agrega tres piezas que conviene conocer:</p><ul><li><code>else</code> y <code>finally</code>: el bloque <code>else</code> de un <code>try</code> corre solo si no hubo excepción, y <code>finally</code> corre siempre, haya o no error. Este último sirve para cerrar archivos y conexiones; hoy se usa más <code>with</code>, que hace lo mismo con menos código.</li><li><code>raise … from …</code>: al atrapar un error y lanzar otro más significativo, <code>raise ReservaRechazada(...) from error</code> guarda el original como causa. La traza muestra los dos, con la frase «The above exception was the direct cause of the following exception». Es el <b>encadenamiento de excepciones</b> (<i>exception chaining</i>), que llegó en Python 3.0 con el PEP 3134.</li><li><b>Pedir perdón en lugar de permiso</b>: el estilo de Python prefiere intentar la operación y atrapar el error (<i>EAFP</i>, <i>easier to ask for forgiveness than permission</i>) en lugar de comprobar todo antes (<i>LBYL</i>, <i>look before you leap</i>). Abrir un archivo y atrapar <code>FileNotFoundError</code> evita la carrera entre «¿existe?» y «ábrelo».</li></ul><p>La gran debilidad está en la firma. <code>def reservar(...) -&gt; Cita</code> promete una cita y no dice que puede fallar, ni de cuántas maneras. Quien la llama tiene que leer la documentación, o el código, para saber que existe <code>ReservaRechazada</code>. Si se olvida del <code>try</code>, nada se lo recuerda: el programa funciona hasta el día en que un paciente pide un sábado y la excepción llega hasta arriba sin que nadie la espere.</p><p>Java intentó resolverlo desde su primera versión, de 1996, con las <b>excepciones verificadas</b> (<i>checked exceptions</i>): una función que puede lanzar <code>IOException</code> tiene que declararlo con <code>throws IOException</code>, y el compilador obliga a quien la llama a atraparla o a declararla también. La idea es la misma de este capítulo, el error dentro del contrato, pero en la práctica muchos programadores terminaron envolviéndolas en excepciones no verificadas para no escribir <code>throws</code> en cien firmas, y los lenguajes que vinieron después (C#, Kotlin, Scala) decidieron no tenerlas. El patrón Result, más adelante, es otra forma de llegar al mismo lugar.</p></div></section>
+<section><h2>Los antipatrones: tragarse el error y el <code>catch</code> que todo lo atrapa</h2><div class="prose"><p>Un <b>antipatrón</b> (<i>anti-pattern</i>) es una solución que parece razonable, se repite mucho y trae más problemas de los que resuelve. En el manejo de errores hay dos que aparecen en casi todos los proyectos, y los dos esconden el error en lugar de manejarlo.</p><p>El primero es <b>tragarse el error</b> (<i>swallowing the exception</i>): atraparlo y no hacer nada. En el proyecto, <code>antipatrones.py</code> lo tiene así:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def guardar_tragando(agenda, cita) -&gt; str:</span>
+<span class="ln">    try:</span>
+<span class="ln">        agenda.guardar(cita)</span>
+<span class="ln">    except Exception:</span>
+<span class="ln">        pass  # «ya lo veremos después»</span>
+<span class="ln">    return "Reserva confirmada"</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Con la base de datos caída, la función responde «Reserva confirmada». El paciente se va tranquilo, llega el martes a las 10:00 y no tiene cita. Nadie en la clínica sabe por qué, porque el error no quedó en ningún registro. Es el peor resultado posible: un error de sistema convertido en un dato falso.</p><p>El segundo es el <b><code>catch</code> que todo lo atrapa</b>, al que algunos llaman con humor <i>Pokémon exception handling</i> («hay que atraparlos a todos»): un <code>except Exception</code> (o, peor, un <code>except:</code> sin nada, que atrapa hasta el Ctrl+C) alrededor de una operación grande, con un único mensaje para todo:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def reservar_atrapando_todo(clinica, agenda, paciente, codigo_servicio, inicio, ahora) -&gt; str:</span>
+<span class="ln">    try:</span>
+<span class="ln">        reservar(clinica, agenda, paciente, codigo_servicio, inicio, ahora)</span>
+<span class="ln">        return "Reserva confirmada"</span>
+<span class="ln">    except Exception:</span>
+<span class="ln">        return "Ese horario no está disponible"</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La demo del proyecto lo prueba con dos errores que no tienen nada en común: un servicio mal escrito (<code>vacunacion</code> en lugar de <code>vacuna</code>) y la base de datos caída. Los dos responden «Ese horario no está disponible». El paciente prueba otra hora, y otra, y nunca va a funcionar. Y si mañana Bruno introduce un error de programación dentro de <code>reservar()</code>, también se disfraza de «horario no disponible».</p></div><figure class="fig fig-comparacion" id="07-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 400" style="min-width:760px" role="img" aria-label="Tres formas de atrapar el mismo error, la base de datos caída, y lo que ve cada quien. Primera, tragarse el error con except Exception pass: el paciente ve Reserva confirmada, el registro queda vacío y la cita no existe. Segunda, atrapar todo con un mensaje único: el paciente ve un mensaje equivocado, el registro queda vacío y el error real queda escondido. Tercera, atrapar lo esperado cerca y lo inesperado en el borde: el paciente ve un 500 con su traceId, el registro tiene la traza completa con el mismo traceId y el error se puede encontrar.">
+<text x="20" y="30" class="t t-xs t-b t-m">CÓMO SE ATRAPA</text>
+<text x="330" y="30" class="t t-xs t-b t-m">LO QUE VE EL PACIENTE</text>
+<text x="560" y="30" class="t t-xs t-b t-m">EL REGISTRO</text>
+<text x="760" y="30" class="t t-xs t-b t-m">¿SE ENCUENTRA?</text>
+<path d="M20 42H880" class="ln"/>
+<rect x="20" y="58" width="290" height="80" rx="8" class="d-sis"/>
+<text x="36" y="82" class="t t-s t-b k-sis">1. Tragarse el error</text>
+<text x="36" y="104" class="t t-s t-mono">except Exception:</text>
+<text x="62.4" y="122" class="t t-s t-mono">pass</text>
+<text x="330" y="88" class="t t-s">«Reserva confirmada»</text>
+<text x="330" y="108" class="t t-s t-m">y la cita no existe</text>
+<text x="560" y="88" class="t t-s">vacío</text>
+<circle cx="800" cy="96" r="16" class="d-sis"/>
+<text x="800" y="101" class="t t-b k-sis" text-anchor="middle">✗</text>
+<text x="826" y="101" class="t t-s">nunca</text>
+<path d="M20 152H880" class="ln ln-d"/>
+<rect x="20" y="166" width="290" height="80" rx="8" class="d-sis"/>
+<text x="36" y="190" class="t t-s t-b k-sis">2. Atrapar todo</text>
+<text x="36" y="212" class="t t-s t-mono">except Exception:</text>
+<text x="62.4" y="230" class="t t-s t-mono">return "no disponible"</text>
+<text x="330" y="196" class="t t-s">«Ese horario no está</text>
+<text x="330" y="214" class="t t-s">disponible» (falso)</text>
+<text x="560" y="196" class="t t-s">vacío</text>
+<circle cx="800" cy="204" r="16" class="d-sis"/>
+<text x="800" y="209" class="t t-b k-sis" text-anchor="middle">✗</text>
+<text x="826" y="209" class="t t-s">nunca</text>
+<path d="M20 260H880" class="ln ln-d"/>
+<rect x="20" y="274" width="290" height="90" rx="8" class="c-enl"/>
+<text x="36" y="298" class="t t-s t-b k-enl">3. Esperado cerca, inesperado</text>
+<text x="36" y="316" class="t t-s t-b k-enl">en el borde</text>
+<text x="36" y="338" class="t t-s t-mono">except Exception: (solo en</text>
+<text x="36" y="354" class="t t-s t-mono">el borde) + registro + 500</text>
+<text x="330" y="304" class="t t-s">«Ocurrió un error</text>
+<text x="330" y="322" class="t t-s">inesperado» + traceId</text>
+<text x="560" y="304" class="t t-s">traza completa con</text>
+<text x="560" y="322" class="t t-s">el mismo traceId</text>
+<circle cx="800" cy="316" r="16" class="c-enl"/>
+<text x="800" y="321" class="t t-b k-enl" text-anchor="middle">✓</text>
+<text x="826" y="321" class="t t-s">en minutos</text>
+<text x="20" y="392" class="t t-s t-m">Regla: atrapa solo lo que sabes manejar, y solo donde sabes qué hacer con ello.</text>
+</svg></div><figcaption><b>Tres formas de atrapar el mismo error, y lo que ve cada quien.</b> Tres filas. Primera, «tragarse el error» (<code>except Exception: pass</code>): el paciente ve «Reserva confirmada», el registro queda vacío y la cita no existe; marca naranja. Segunda, «atrapar todo» (<code>except Exception: return "no disponible"</code>): el paciente ve un mensaje equivocado, el registro queda vacío y el error real queda escondido; marca naranja. Tercera, «atrapar lo esperado cerca, lo inesperado en el borde»: el paciente ve un mensaje correcto o un 500 con su <code>traceId</code>, el registro tiene la traza completa con el mismo <code>traceId</code>, y el error se puede encontrar; marca verde.</figcaption></figure><div class="prose"><p>La regla que evita los dos es simple de decir: <b>atrapa solo lo que sabes manejar, y solo donde sabes qué hacer con ello</b>. <code>except ReservaRechazada</code> cerca del formulario está bien, porque ahí se sabe qué decirle al paciente. <code>except Exception</code> está bien en un solo lugar, el borde, y solo si registra el error completo y responde que algo falló. En medio, lo correcto casi siempre es no atrapar nada. Hay otros antipatrones vecinos: registrar el error y volver a lanzarlo en cada capa (el mismo error aparece cinco veces en el registro), lanzar uno nuevo sin <code>from</code> (se pierde la causa) y usar excepciones para el flujo normal (lanzar <code>Encontrado</code> para salir de un bucle).</p><p>Lo bueno es que estos antipatrones se detectan solos. <b>Ruff</b>, el revisor de estilo (<i>linter</i>) que el curso usa desde el capítulo 4, tiene reglas para ellos: <code>E722</code> marca el <code>except:</code> sin tipo, <code>BLE001</code> el <code>except Exception</code> amplio y <code>S110</code> el <code>try</code>/<code>except</code>/<code>pass</code>.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Deja que Ruff encuentre los antipatrones</h3></div><p>Vas a pedirle a Ruff que revise el capítulo sin respetar los comentarios <code># noqa</code> que lo silencian. Necesitas el proyecto <code>citas-ejemplo</code> con su entorno virtual activado (la instalación está en la práctica de la sección «El patrón Result»). Desde la carpeta <code>citas-ejemplo</code>:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>ruff check cap07_manejo_de_errores</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ruff check cap07_manejo_de_errores --ignore-noqa</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>El primer comando debería decir <code>All checks passed!</code>.</span></li><li><span>Lee los avisos del segundo: el código de la regla, el archivo y la línea.</span></li><li><span>Abre <code>cap07_manejo_de_errores/antipatrones.py</code> y <code>manejador.py</code> en las líneas que señala.</span></li></ol><p><b>Qué observar:</b> sin los <code>noqa</code>, Ruff marca cuatro lugares: <code>S110</code> y <code>BLE001</code> en <code>guardar_tragando</code>, <code>BLE001</code> en <code>reservar_atrapando_todo</code> y <code>BLE001</code> en <code>manejador.py</code>. Los tres primeros son los antipatrones de esta sección. El cuarto es el único <code>except Exception</code> justificado: el del borde, que registra el error con su <code>traceId</code> y responde 500. El comentario <code># noqa: BLE001</code> que lo acompaña explica por qué; así, quien lea el código sabe que alguien lo pensó, y Ruff sigue vigilando el resto del proyecto.</p></div></section>
+<section><h2>El patrón Result: el error como valor de retorno</h2><div class="prose"><p>Las excepciones dejan el error fuera de la firma. El <b>patrón Result</b> (<i>Result pattern</i>) lo mete adentro: la función no lanza nada, sino que <b>devuelve</b> uno de dos valores, el bueno o el error, y quien la llama tiene que mirar cuál le tocó antes de seguir. El error deja de ser un salto en el flujo y pasa a ser un dato más, igual que la cita.</p></div><div class="analogia"><b>Imagínalo así</b><p>Es la diferencia entre una alarma de incendios y un sobre con dos ventanillas. La alarma (la excepción) suena y todos salen corriendo, estén donde estén, hasta el punto de reunión. El sobre (el Result) llega a tu escritorio con una de dos cosas adentro: la cita confirmada o una nota que dice por qué no se pudo. No puedes usar la cita sin abrir el sobre, y al abrirlo ves cuál de las dos trae.</p></div><div class="prose"><p>En el curso <a href="https://aaramirez.github.io/typescript/05-uniones.html" target="_blank" rel="noopener">TypeScript, cap. 5 «Uniones, estrechamiento y uniones discriminadas»</a>, el Result es una unión discriminada por el campo <code>ok</code>, y en el <a href="https://aaramirez.github.io/typescript/06-genericos.html" target="_blank" rel="noopener">cap. 6 «Genéricos»</a> se vuelve genérico: <code>Resultado&lt;T, E = ErrorApi&gt;</code>, que es <code>{ ok: true; valor: T }</code> o <code>{ ok: false; error: E }</code>, con un <code>ErrorApi</code> que trae <code>mensaje</code> y <code>traceId</code>. En Python, el proyecto lo escribe con dos clases inmutables y el mismo vocabulario:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">@dataclass(frozen=True)</span>
+<span class="ln">class Ok(Generic[T]):</span>
+<span class="ln">    valor: T</span>
+<span class="ln"></span>
+<span class="ln">@dataclass(frozen=True)</span>
+<span class="ln">class Err(Generic[E]):</span>
+<span class="ln">    error: E</span>
+<span class="ln"></span>
+<span class="ln">Resultado = Ok[T] | Err[E]</span>
+<span class="ln"></span>
+<span class="ln">@dataclass(frozen=True)</span>
+<span class="ln">class ErrorReserva:</span>
+<span class="ln">    codigo: str      # estable: "fuera-de-horario", "paciente-con-cita"…</span>
+<span class="ln">    mensaje: str     # para el paciente</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Cada regla de la reserva devuelve un <code>Resultado</code>, y la firma lo dice: <code>revisar_anticipacion(...) -&gt; Resultado[datetime, ErrorReserva]</code>. La función principal revisa cada paso y se detiene en el primer <code>Err</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def reservar(clinica, agenda, paciente, codigo_servicio, inicio, ahora) -&gt; Resultado[Cita, ErrorReserva]:</span>
+<span class="ln">    r_servicio = buscar_servicio(clinica, codigo_servicio)</span>
+<span class="ln">    if isinstance(r_servicio, Err):</span>
+<span class="ln">        return r_servicio</span>
+<span class="ln">    servicio = r_servicio.valor</span>
+<span class="ln"></span>
+<span class="ln">    r_horario = revisar_horario(clinica, servicio, inicio)</span>
+<span class="ln">    if isinstance(r_horario, Err):</span>
+<span class="ln">        return r_horario</span>
+<span class="ln">    ...</span>
+<span class="ln">    cita = Cita(paciente, servicio, r_consultorio.valor, inicio)</span>
+<span class="ln">    agenda.guardar(cita)      # un error inesperado aquí sigue siendo una excepción</span>
+<span class="ln">    return Ok(cita)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Y quien la usa abre el sobre con <code>match</code>, la <b>coincidencia de patrones estructural</b> (<i>structural pattern matching</i>) que Python tiene desde la versión 3.10:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">match reservar(clinica, agenda, "P-001", "consulta", martes_10, ahora):</span>
+<span class="ln">    case Ok(cita):</span>
+<span class="ln">        print(f"Reservada en {cita.consultorio}")</span>
+<span class="ln">    case Err(error):</span>
+<span class="ln">        print(f"No se pudo: {error.mensaje} ({error.codigo})")</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div></div><figure class="fig fig-flujo" id="07-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 400" style="min-width:760px" role="img" aria-label="La reserva como dos vías de tren. Cuatro estaciones de izquierda a derecha: buscar_servicio, revisar_horario, revisar_anticipacion y elegir_consultorio. Arriba corre la vía verde de Ok, donde el valor pasa de estación en estación hasta Ok(cita). Abajo corre la vía naranja de Err. En este dibujo, revisar_horario desvía con Err(fuera-de-horario) y desde ahí el error sigue por la vía de abajo sin pasar por las estaciones restantes, que quedan atenuadas, hasta la salida. Una vez en la vía del error, no se vuelve. Aparte, el ConnectionError de guardar no viaja por ninguna vía porque es inesperado.">
+<defs>
+<marker id="f07d4-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker>
+<marker id="f07d4-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker>
+</defs>
+<text x="20" y="64" class="t t-xs t-b" style="fill:var(--good)">VÍA OK</text>
+<text x="20" y="214" class="t t-xs t-b" style="fill:var(--warm)">VÍA ERR</text>
+<path d="M80 60H90" class="ln" style="stroke:var(--good);stroke-width:4"/>
+<path d="M420 60H450M620 60H650M810 60H816" class="ln apagado" style="stroke:var(--good);stroke-width:4"/>
+<path d="M80 210H800" class="ln" style="stroke:var(--warm);stroke-width:4"/>
+<rect x="90" y="36" width="150" height="48" rx="8" class="c-red"/>
+<text x="165" y="58" class="t t-s t-mono k-red" text-anchor="middle">buscar_servicio</text>
+<text x="165" y="74" class="t t-xs t-m" text-anchor="middle">Ok(servicio)</text>
+<rect x="270" y="36" width="150" height="48" rx="8" class="c-red"/>
+<text x="345" y="58" class="t t-s t-mono k-red" text-anchor="middle">revisar_horario</text>
+<text x="345" y="74" class="t t-xs t-m" text-anchor="middle">aquí falla</text>
+<g class="apagado">
+<rect x="450" y="36" width="170" height="48" rx="8" class="caja"/>
+<text x="535" y="58" class="t t-s t-mono t-m" text-anchor="middle">revisar_anticipacion</text>
+<text x="535" y="74" class="t t-xs t-m" text-anchor="middle">no se ejecuta</text>
+<rect x="650" y="36" width="160" height="48" rx="8" class="caja"/>
+<text x="730" y="58" class="t t-s t-mono t-m" text-anchor="middle">elegir_consultorio</text>
+<text x="730" y="74" class="t t-xs t-m" text-anchor="middle">no se ejecuta</text>
+</g>
+<path d="M240 60H266" class="ln" style="stroke:var(--good);stroke-width:2" marker-end="url(#f07d4-g)"/>
+<path d="M345 84C345 140 360 180 400 204" class="ln" style="stroke:var(--warm);stroke-width:2.5" marker-end="url(#f07d4-w)"/>
+<rect x="356" y="128" width="200" height="26" rx="13" class="d-sis"/>
+<text x="456" y="146" class="t t-s t-mono k-sis" text-anchor="middle">Err(fuera-de-horario)</text>
+<path d="M410 210H812" class="ln" style="stroke:var(--warm);stroke-width:2.5" marker-end="url(#f07d4-w)"/>
+<rect x="816" y="36" width="76" height="48" rx="8" class="c-enl apagado"/>
+<text x="854" y="64" class="t t-xs t-mono k-enl apagado" text-anchor="middle">Ok(cita)</text>
+<rect x="816" y="190" width="76" height="40" rx="8" class="d-sis"/>
+<text x="854" y="214" class="t t-xs t-mono k-sis" text-anchor="middle">Err</text>
+<text x="420" y="236" class="t t-s t-m">una vez en la vía del error, el valor ya no vuelve arriba</text>
+<path d="M20 266H880" class="ln ln-d"/>
+<rect x="20" y="284" width="420" height="96" rx="8" class="caja"/>
+<text x="36" y="308" class="t t-s t-b">Cómo se escribe cada cambio de vía</text>
+<text x="36" y="330" class="t t-s t-mono">if isinstance(r, Err): return r</text>
+<text x="36" y="350" class="t t-s t-mono">encadenar(r, paso)   # and_then</text>
+<text x="36" y="370" class="t t-s t-m">Rust: el operador ?</text>
+<rect x="470" y="284" width="410" height="96" rx="8" class="d-sis"/>
+<text x="486" y="308" class="t t-s t-b k-sis">Fuera del tren: lo inesperado</text>
+<text x="486" y="330" class="t t-s t-mono">agenda.guardar(cita)</text>
+<text x="486" y="350" class="t t-s">ConnectionError sigue siendo una excepción</text>
+<text x="486" y="370" class="t t-s">y sube al borde: no viaja por ninguna vía</text>
+</svg></div><figcaption><b>La reserva como dos vías de tren.</b> De izquierda a derecha, cuatro estaciones: <code>buscar_servicio</code>, <code>revisar_horario</code>, <code>revisar_anticipacion</code> y <code>elegir_consultorio</code>. Arriba corre la vía verde, la de <code>Ok</code>: el valor pasa de una estación a la siguiente hasta <code>Ok(cita)</code>. Abajo corre la vía naranja, la de <code>Err</code>. De cada estación sale un desvío hacia abajo: en este dibujo, <code>revisar_horario</code> desvía con <code>Err(fuera-de-horario)</code> y desde ahí el error sigue por la vía de abajo sin pasar por las estaciones restantes, que quedan atenuadas, hasta la salida. Debajo, la regla: una vez en la vía del error, no se vuelve; y fuera del tren, en una caja aparte, el <code>ConnectionError</code> de <code>guardar()</code>, que no viaja por ninguna vía porque es inesperado.</figcaption></figure><div class="prose"><p>La imagen de las dos vías tiene nombre: Scott Wlaschin la llamó <b>programación orientada a vías de tren</b> (<i>railway oriented programming</i>) en una charla de 2014 sobre F#, y él mismo escribió después un artículo, «Against Railway-Oriented Programming», para advertir que no conviene meter cada error del programa en las vías. El proyecto tiene la pieza que la hace explícita, <code>encadenar(r, paso)</code>: si <code>r</code> es <code>Ok</code>, aplica el paso siguiente; si es <code>Err</code>, lo deja pasar sin tocarlo. Otros lenguajes la llaman <code>and_then</code>, <code>flatMap</code> o <code>bind</code>.</p><p>Fíjate en la última línea del código: <code>agenda.guardar(cita)</code> puede lanzar <code>ConnectionError</code>, y el Result no lo atrapa. Es a propósito. <b>Result es para los errores esperados</b>, los que son parte del contrato; los inesperados siguen siendo excepciones y suben al borde. Meter la base de datos caída dentro de <code>Err</code> obligaría a cada función del camino a mirar un error del que no puede hacer nada. La división de trabajo queda así:</p><div class="tbl"><table><thead><tr><th>Si el error es…</th><th>Úsalo así</th><th>Lo maneja</th></tr></thead><tbody><tr><td>esperado, de negocio</td><td><code>Err(ErrorReserva(codigo, mensaje))</code> en la firma</td><td>quien llama, cerca: le explica al paciente</td></tr><tr><td>inesperado, de sistema o un <i>bug</i></td><td>una excepción que nadie atrapa en el medio</td><td>el borde: registra con <code>traceId</code> y responde 500</td></tr></tbody></table></div><p>Python, a diferencia de TypeScript, Rust o Kotlin, <b>no obliga</b> a abrir el sobre. Nada impide escribir <code>reservar(...).valor</code> sin mirar si es <code>Ok</code>: con un <code>Err</code> sale un <code>AttributeError</code> en tiempo de ejecución. Un revisor de tipos como mypy o Pyright marca algunos de esos descuidos, pero la protección es más débil que en un lenguaje con compilador. Por eso, en Python, el Result funciona mejor cuando lo acompañan pruebas que recorren cada <code>Err</code>, que es lo que hace el capítulo siguiente.</p></div><div class="lab" id="07-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El mismo flujo de reserva con <code>try</code>/<code>catch</code> y con Result: falla un paso y sigue el camino del error en cada versión</h3></div><p class="hint">Elige qué paso de la reserva falla (ninguno, el servicio, el horario, la anticipación, el consultorio o la base de datos) y mira, lado a lado, por dónde viaja el error en la versión con excepciones y en la versión con Result: qué líneas se ejecutan, cuáles se saltan, quién lo atrapa y qué respuesta recibe el paciente. Después marca «olvidar el try» o «olvidar revisar el Err» y mira qué pasa en cada versión cuando alguien se descuida.</p><style>
+[id="07-lab-1"] .i7l1-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:4px 0 6px}
+[id="07-lab-1"] .i7l1-cas{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 .86rem var(--f-body);margin:8px 0}
+[id="07-lab-1"] .i7l1-cas label{display:flex;gap:6px;align-items:center}
+[id="07-lab-1"] .i7l1-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:10px}
+[id="07-lab-1"] .i7l1-col{border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="07-lab-1"] .i7l1-col h4{margin:0 0 2px;font:700 .95rem var(--f-body)}
+[id="07-lab-1"] .i7l1-col .i7l1-firma{display:block;font:500 .74rem var(--f-mono);color:var(--muted);margin-bottom:8px;overflow-wrap:anywhere}
+[id="07-lab-1"] ol.i7l1-pasos{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+[id="07-lab-1"] ol.i7l1-pasos li{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;border:1px solid var(--line);border-left-width:4px;border-radius:6px;padding:5px 8px;transition:opacity .2s}
+[id="07-lab-1"] ol.i7l1-pasos li code{font:500 .76rem var(--f-mono);overflow-wrap:anywhere}
+[id="07-lab-1"] ol.i7l1-pasos li small{grid-column:1 / -1;font:400 .74rem/1.4 var(--f-mono);color:var(--muted);overflow-wrap:anywhere}
+[id="07-lab-1"] .i7l1-est{font:700 .68rem var(--f-display);letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;border-radius:999px;white-space:nowrap}
+[id="07-lab-1"] li.ok{border-left-color:var(--good)} [id="07-lab-1"] li.ok .i7l1-est{background:var(--good-soft);color:var(--good)}
+[id="07-lab-1"] li.mal{border-left-color:var(--warm);background:var(--warm-soft)} [id="07-lab-1"] li.mal .i7l1-est{background:var(--warm);color:var(--paper)}
+[id="07-lab-1"] li.salta{opacity:.42;border-style:dashed} [id="07-lab-1"] li.salta .i7l1-est{color:var(--muted)}
+[id="07-lab-1"] li.borde{border-left-color:var(--accent)} [id="07-lab-1"] li.borde .i7l1-est{background:var(--accent-soft);color:var(--accent)}
+[id="07-lab-1"] li.peligro{border-left-color:var(--warm);border-style:solid;opacity:1;background:var(--warm-soft)} [id="07-lab-1"] li.peligro .i7l1-est{background:var(--warm);color:var(--paper)}
+[id="07-lab-1"] .i7l1-resp{margin-top:8px;border-radius:8px;background:var(--paper);padding:8px 10px;font:500 .76rem/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+[id="07-lab-1"] .i7l1-resp b{font-size:.9rem}
+[id="07-lab-1"] .i7l1-resp.bien b{color:var(--good)} [id="07-lab-1"] .i7l1-resp.malr b{color:var(--warm)}
+[id="07-lab-1"] code,[id="07-lab-1"] pre{font-variant-ligatures:none}
+[id="07-lab-1"] .readout.texto{display:block;line-height:1.55}
+@media (prefers-reduced-motion: reduce){[id="07-lab-1"] ol.i7l1-pasos li{transition:none}}
+</style>
+<p class="hint">Un paciente pide un Control para el martes 8 de diciembre a las 10:00; «ahora» es el lunes a las 08:00. Simulación de las dos versiones del proyecto (<code>reserva_excepciones.py</code> y <code>reserva_result.py</code>), con el borde de <code>manejador.py</code>.</p>
+<span class="i7l1-rot">¿Qué paso falla?</span>
+<div class="btns" id="i7l1-falla" role="group" aria-label="Paso que falla">
+  <button type="button" data-f="ninguno" aria-pressed="true">ninguno</button>
+  <button type="button" data-f="servicio" aria-pressed="false">el servicio no existe</button>
+  <button type="button" data-f="horario" aria-pressed="false">fuera de horario</button>
+  <button type="button" data-f="anticipacion" aria-pressed="false">poca anticipación</button>
+  <button type="button" data-f="consultorio" aria-pressed="false">sin consultorio libre</button>
+  <button type="button" data-f="bd" aria-pressed="false">la base de datos se cae</button>
+</div>
+<div class="i7l1-cas">
+  <label><input type="checkbox" id="i7l1-sintry"> olvidar el <code>try</code> del borde (excepciones)</label>
+  <label><input type="checkbox" id="i7l1-sincheck"> olvidar revisar los <code>Err</code> (Result)</label>
+</div>
+<div class="i7l1-cols">
+  <div class="i7l1-col">
+    <h4>Con excepciones</h4>
+    <span class="i7l1-firma">def reservar(...) -&gt; Cita</span>
+    <ol class="i7l1-pasos" id="i7l1-exc" aria-label="Pasos de la versión con excepciones"></ol>
+    <div class="i7l1-resp" id="i7l1-rexc"></div>
+  </div>
+  <div class="i7l1-col">
+    <h4>Con Result</h4>
+    <span class="i7l1-firma">def reservar(...) -&gt; Resultado[Cita, ErrorReserva]</span>
+    <ol class="i7l1-pasos" id="i7l1-res" aria-label="Pasos de la versión con Result"></ol>
+    <div class="i7l1-resp" id="i7l1-rres"></div>
+  </div>
+</div>
+<div class="readout texto" id="i7l1-out" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Las dos versiones de la reserva, y qué pasa si nadie mira el Err</h3></div><p>Vas a descargar el proyecto de ejemplo, correr la demo del capítulo y sus pruebas, y luego romper a propósito la versión con Result. Si ya tienes <code>citas-ejemplo</code> con su entorno virtual desde un capítulo anterior, actívalo y empieza por la línea de la demo.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>curl.exe -L -o citas-ejemplo.zip https://aaramirez.github.io/desarrollo-de-aplicaciones/citas-ejemplo.zip</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>tar -xf citas-ejemplo.zip</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd citas-ejemplo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pip install -r requirements.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap07_manejo_de_errores.demo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pytest cap07_manejo_de_errores</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>curl -L -o citas-ejemplo.zip https://aaramirez.github.io/desarrollo-de-aplicaciones/citas-ejemplo.zip</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>unzip citas-ejemplo.zip</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd citas-ejemplo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pip install -r requirements.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap07_manejo_de_errores.demo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pytest cap07_manejo_de_errores</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>En la salida de la demo, compara el bloque «Con Result» con «Con excepciones»: son los mismos casos y los mismos códigos.</span></li><li><span>Las pruebas deberían terminar con <code>21 passed</code>.</span></li><li><span>Abre <code>cap07_manejo_de_errores/reserva_result.py</code> y borra (o comenta) las dos líneas que revisan <code>r_horario</code>: el <code>if isinstance(r_horario, Err):</code> y su <code>return</code>. Guarda y corre otra vez las pruebas.</span></li><li><span>Al terminar, deshaz el cambio.</span></li></ol><p><b>Qué observar:</b> sin ese <code>if</code>, Python no se queja al cargar el archivo: el <code>Err</code> del horario queda guardado en una variable que nadie mira y la reserva sigue. Fallan cuatro pruebas (<code>4 failed, 17 passed</code>): la consulta de las 11:45, la de las 16:45, el control del sábado y la del borde, que esperaba un 422 para un control a las 12:30. Todas esas citas ahora se reservan. El lenguaje no te obligó a abrir el sobre; te avisaron las pruebas. En TypeScript o en Rust, leer el valor sin mirar el caso es un error de compilación.</p></div></section>
+<section><h2>Result en distintos lenguajes: Rust, Go, TypeScript y Kotlin</h2><div class="prose"><p>La idea del error como valor no la inventó nadie de golpe: viene de los lenguajes funcionales (Haskell tiene <code>Either</code> desde los años noventa) y hoy está, con distintos nombres, en casi todos los lenguajes modernos. Mira la misma regla, «se reserva con al menos 2 horas de anticipación», en cuatro de ellos. Los fragmentos son para leer; cada lenguaje se aprende en su curso: <a href="https://aaramirez.github.io/rust/temario.html" target="_blank" rel="noopener">Rust</a>, <a href="https://aaramirez.github.io/go/temario.html" target="_blank" rel="noopener">Go</a>, <a href="https://aaramirez.github.io/typescript/temario.html" target="_blank" rel="noopener">TypeScript</a>, y Kotlin aparece en <a href="https://aaramirez.github.io/aplicaciones-moviles/temario.html" target="_blank" rel="noopener">Aplicaciones móviles</a>.</p><p><b>Rust</b> tiene <code>Result&lt;T, E&gt;</code> en su biblioteca estándar desde la versión 1.0 (2015), y no tiene excepciones para los errores esperados. El compilador avisa si un <code>Result</code> se ignora, y el operador <code>?</code>, estable desde Rust 1.13 (noviembre de 2016), hace en un carácter lo que en Python ocupa dos líneas: si es <code>Err</code>, devuelve el error; si es <code>Ok</code>, saca el valor.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">fn revisar_anticipacion(inicio: Hora, ahora: Hora) -&gt; Result&lt;Hora, ErrorReserva&gt; {</span>
+<span class="ln">    if inicio - ahora &lt; Duracion::horas(2) {</span>
+<span class="ln">        return Err(ErrorReserva::AnticipacionInsuficiente);</span>
+<span class="ln">    }</span>
+<span class="ln">    Ok(inicio)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">fn reservar(pedido: Pedido, ahora: Hora) -&gt; Result&lt;Cita, ErrorReserva&gt; {</span>
+<span class="ln">    let servicio = buscar_servicio(&amp;pedido.servicio)?;     // si es Err, sale aquí</span>
+<span class="ln">    revisar_anticipacion(pedido.inicio, ahora)?;</span>
+<span class="ln">    Ok(Cita::nueva(pedido, servicio))</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><b>Go</b> no tiene excepciones para el flujo normal ni un tipo Result: una función devuelve <b>dos valores</b>, el resultado y un <code>error</code>, y la convención es revisar el segundo inmediatamente. Es el patrón Result sin la unión: nada impide leer el primer valor sin mirar el segundo, pero la costumbre (y las herramientas de revisión) lo vuelven muy visible. Desde Go 1.13 (2019), un error puede envolver a otro con <code>%w</code>, y <code>errors.Is</code> pregunta por la causa.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">var ErrAnticipacion = errors.New("anticipacion-insuficiente")</span>
+<span class="ln"></span>
+<span class="ln">func revisarAnticipacion(inicio, ahora time.Time) (time.Time, error) {</span>
+<span class="ln">    if inicio.Sub(ahora) &lt; 2*time.Hour {</span>
+<span class="ln">        return time.Time{}, ErrAnticipacion</span>
+<span class="ln">    }</span>
+<span class="ln">    return inicio, nil</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">cita, err := reservar(pedido, ahora)</span>
+<span class="ln">if errors.Is(err, ErrAnticipacion) {</span>
+<span class="ln">    // explicarle la regla al paciente</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><b>TypeScript</b> lo arma con una unión discriminada, como se vio arriba; el compilador no deja leer <code>valor</code> sin preguntar antes por <code>ok</code>. Para no escribirlo a mano hay bibliotecas como neverthrow, que agregan <code>andThen</code> y <code>map</code>.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">function revisarAnticipacion(inicio: Date, ahora: Date): Resultado&lt;Date&gt; {</span>
+<span class="ln">  if (inicio.getTime() - ahora.getTime() &lt; 2 * 3_600_000) {</span>
+<span class="ln">    return { ok: false, error: { mensaje: 'Se reserva con 2 horas de anticipación.', traceId } };</span>
+<span class="ln">  }</span>
+<span class="ln">  return { ok: true, valor: inicio };</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><b>Kotlin</b> no tiene excepciones verificadas, y ofrece dos caminos. Su biblioteca estándar trae <code>Result&lt;T&gt;</code> desde la versión 1.3 (2018), pensado sobre todo para envolver excepciones con <code>runCatching</code>. Para los errores de negocio, lo habitual es una <b>clase sellada</b> (<i>sealed class</i>), una jerarquía cerrada que el compilador conoce completa, de modo que un <code>when</code> sin todos los casos no compila.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">sealed interface Reserva {</span>
+<span class="ln">    data class Confirmada(val cita: Cita) : Reserva</span>
+<span class="ln">    data class Rechazada(val codigo: String, val mensaje: String) : Reserva</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">when (val r = reservar(pedido, ahora)) {</span>
+<span class="ln">    is Reserva.Confirmada -&gt; mostrar(r.cita)</span>
+<span class="ln">    is Reserva.Rechazada  -&gt; avisar(r.mensaje)</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div></div><figure class="fig fig-comparacion" id="07-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 360" style="min-width:760px" role="img" aria-label="El error como valor en cinco lenguajes. Python: Ok o Err con dataclasses, se propaga con if isinstance(r, Err): return r, no obliga a mirar el error porque avisan las pruebas, y match existe desde 3.10. Rust: Result de T y E, se propaga con el operador signo de interrogación, el compilador avisa si se ignora, desde 1.0 en 2015 y el operador desde 1.13. Go: dos valores, el resultado y un error, se propaga con if err distinto de nil return err, obliga por costumbre y herramientas, desde Go 1 en 2012 y el envoltorio con %w desde 1.13. TypeScript: unión ok true u ok false, se propaga con if no r.ok return r, obliga para leer el valor, uniones discriminadas desde 2.0 en 2016. Kotlin: clase sellada o Result de T, se propaga con when o getOrElse, obliga con when exhaustivo, Result desde 1.3 en 2018.">
+<text x="20" y="30" class="t t-xs t-b t-m">LENGUAJE</text>
+<text x="120" y="30" class="t t-xs t-b t-m">CÓMO SE ESCRIBE</text>
+<text x="340" y="30" class="t t-xs t-b t-m">CÓMO SE PROPAGA</text>
+<text x="570" y="30" class="t t-xs t-b t-m">¿OBLIGA A MIRARLO?</text>
+<text x="740" y="30" class="t t-xs t-b t-m">DESDE</text>
+<path d="M20 42H880" class="ln"/>
+<rect x="20" y="52" width="860" height="50" rx="6" class="c-red"/>
+<text x="30" y="82" class="t t-b k-red">Python</text>
+<text x="120" y="82" class="t t-s t-mono">Ok | Err (dataclasses)</text>
+<text x="340" y="82" class="t t-s t-mono">if isinstance(r, Err): return r</text>
+<text x="570" y="82" class="t t-s" style="fill:var(--warm)">no: avisan las pruebas</text>
+<text x="740" y="82" class="t t-s">3.10 (match)</text>
+<rect x="20" y="112" width="860" height="50" rx="6" class="caja"/>
+<text x="30" y="142" class="t t-b">Rust</text>
+<text x="120" y="142" class="t t-s t-mono">Result&lt;T, E&gt;</text>
+<text x="340" y="142" class="t t-s t-mono">el operador ?</text>
+<text x="570" y="142" class="t t-s" style="fill:var(--good)">sí: avisa si se ignora</text>
+<text x="740" y="136" class="t t-s">1.0 (2015)</text>
+<text x="740" y="152" class="t t-s t-m">? en 1.13 (2016)</text>
+<rect x="20" y="172" width="860" height="50" rx="6" class="caja"/>
+<text x="30" y="202" class="t t-b">Go</text>
+<text x="120" y="202" class="t t-s t-mono">(valor, error)</text>
+<text x="340" y="202" class="t t-s t-mono">if err != nil { return err }</text>
+<text x="570" y="202" class="t t-s">por costumbre y linters</text>
+<text x="740" y="196" class="t t-s">Go 1 (2012)</text>
+<text x="740" y="212" class="t t-s t-m">%w en 1.13 (2019)</text>
+<rect x="20" y="232" width="860" height="50" rx="6" class="caja"/>
+<text x="30" y="262" class="t t-b">TypeScript</text>
+<text x="120" y="262" class="t t-s t-mono">{ ok: true } | { ok: false }</text>
+<text x="340" y="262" class="t t-s t-mono">if (!r.ok) return r</text>
+<text x="570" y="262" class="t t-s" style="fill:var(--good)">sí, para leer el valor</text>
+<text x="740" y="262" class="t t-s">uniones: 2.0 (2016)</text>
+<rect x="20" y="292" width="860" height="50" rx="6" class="caja"/>
+<text x="30" y="322" class="t t-b">Kotlin</text>
+<text x="120" y="322" class="t t-s t-mono">sealed / Result&lt;T&gt;</text>
+<text x="340" y="322" class="t t-s t-mono">when (…) o getOrElse</text>
+<text x="570" y="322" class="t t-s" style="fill:var(--good)">sí, con when exhaustivo</text>
+<text x="740" y="322" class="t t-s">Result: 1.3 (2018)</text>
+</svg></div><figcaption><b>El error como valor en cinco lenguajes.</b> Una tabla de cinco filas (Python, Rust, Go, TypeScript y Kotlin) y cuatro columnas. «Cómo se escribe»: <code>Ok | Err</code> con dataclasses; <code>Result&lt;T, E&gt;</code>; dos valores <code>(T, error)</code>; unión <code>{ ok: true } | { ok: false }</code>; clase sellada o <code>Result&lt;T&gt;</code>. «Cómo se propaga»: <code>if isinstance(r, Err): return r</code>; el operador <code>?</code>; <code>if err != nil { return err }</code>; <code>if (!r.ok) return r</code>; <code>when</code> o <code>getOrElse</code>. «¿Obliga a mirar el error?»: no (las pruebas avisan); sí, el compilador avisa si se ignora; por costumbre y herramientas; sí, para leer el valor; sí, con <code>when</code> exhaustivo. «Desde»: Python 3.10 (<code>match</code>); Rust 1.0 (2015), <code>?</code> en 1.13; Go 1 (2012), <code>%w</code> en 1.13; uniones en TypeScript 2.0 (2016); Kotlin 1.3 (2018).</figcaption></figure><div class="prose"><p>La tabla muestra una tendencia clara: los lenguajes diseñados en los últimos quince años tratan los errores esperados como valores y dejan las excepciones (o el <code>panic</code> de Rust y Go) para lo que de verdad no debería pasar. Swift agregó su propio <code>Result</code> en la versión 5 (2019) por la misma razón. Python y Java, más viejos, siguen siendo lenguajes de excepciones; en ellos, el Result es una disciplina del equipo, no una obligación del compilador.</p></div></section>
+<section><h2>Errores que se pueden rastrear: mensajes, códigos y un identificador de traza</h2><div class="prose"><p>Un error bien manejado todavía puede ser un error inútil. «Algo salió mal» no le sirve al paciente, ni a quien atiende el teléfono, ni a Bruno cuando le toca investigar. Un error útil tiene tres partes, y cada una es para alguien distinto.</p><p><b>El mensaje es para una persona.</b> Para el paciente, en su idioma, sin jerga, y con lo que puede hacer: «La clínica atiende de lunes a viernes, de 08:00 a 17:00, sin citas de 12:00 a 13:00». Nunca con detalles internos: ni la traza, ni el nombre de la tabla, ni el texto de la excepción de la base de datos, que además de no servirle le muestra a un atacante cómo está hecho el sistema. Cómo se protege eso a fondo está en <a href="https://aaramirez.github.io/seguridad-informatica/temario.html" target="_blank" rel="noopener">Seguridad informática</a>.</p><p><b>El código es para un programa.</b> El mensaje puede cambiar (otra redacción, otro idioma) y el código no: <code>fuera-de-horario</code> significa lo mismo hoy y en tres años. Por eso el frontend decide qué mostrar según el código, y no buscando palabras dentro del mensaje. Los lineamientos REST de referencia que usa la biblioteca escriben los códigos en minúsculas con guiones, igual que la tarea <code>tarea-no-encontrada</code> de Aplicaciones web.</p><p><b>El identificador de traza es para encontrar el caso.</b> Un <b>traceId</b> (<i>trace identifier</i>, identificador de traza) es un valor único, generado al recibir cada petición, que viaja en la respuesta y queda escrito en cada línea del <b>registro</b> (<i>log</i>) del servidor que tenga que ver con ella. Cuando el paciente llama y dice «me salió un error», quien lo atiende le pide el número que aparece en pantalla, y con ese número Bruno encuentra en el registro, entre millones de líneas, exactamente lo que pasó.</p><p>En el proyecto, <code>manejador.py</code> es el borde que arma las tres partes. Una reserva rechazada y una con la base de datos caída responden así (la segunda línea de cada par es el cuerpo JSON):</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">422 {"error": {"codigo": "fuera-de-horario", "mensaje": "La clínica atiende de lunes a viernes, de 08:00 a 17:00, sin citas de 12:00 a 13:00."}, "traceId": "f38b2ffc80a4df5a"}</span>
+<span class="ln"></span>
+<span class="ln">[registro] ERROR traceId=a5aec7978306d03b la reserva falló por un error inesperado</span>
+<span class="ln">    ConnectionError: la base de datos no responde (tiempo de espera agotado)</span>
+<span class="ln">500 {"error": {"codigo": "error-interno", "mensaje": "Ocurrió un error inesperado. Intenta más tarde."}, "traceId": "a5aec7978306d03b"}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Es el mismo sobre que usan Aplicaciones web y TypeScript, <code>{"error": {"codigo", "mensaje"}, "traceId"}</code>: el éxito va en <code>{"data": …}</code> y el error trae su <code>traceId</code>. Fíjate en el 500: el detalle (<code>ConnectionError: …</code>) está en el registro, con el mismo <code>traceId</code>, y no en la respuesta. Por qué cada parte del sobre es como es, cómo se eligen los códigos de estado y cómo se diseña una API completa está en <a href="https://aaramirez.github.io/backend/temario.html" target="_blank" rel="noopener">Backend y APIs</a>, dueño de esos lineamientos.</p></div><figure class="fig fig-flujo" id="07-diagrama-6"><div class="lienzo"><svg viewBox="0 0 900 500" style="min-width:760px" role="img" aria-label="El viaje de un traceId. Cinco participantes: el paciente, el formulario, la API de reservas, el registro y Bruno. Uno, el paciente presiona Reservar. Dos, la API recibe la petición y genera el traceId a5aec7978306d03b. Tres, al guardar, la base de datos no responde y la API escribe en el registro una línea con ese traceId y la traza completa. Cuatro, la API responde 500 con el mensaje genérico y el mismo traceId, también en la cabecera X-Trace-Id. Cinco, el formulario muestra Ocurrió un error inesperado con el código. Seis, el paciente llama y dicta el código. Siete, Bruno busca ese valor en el registro y encuentra la línea exacta. Sin el traceId, el paso siete es buscar a mano por la hora aproximada.">
+<defs>
+<marker id="f07d6-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="f07d6-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker>
+</defs>
+<rect x="20" y="14" width="110" height="40" rx="8" class="caja"/>
+<text x="75" y="39" class="t t-s t-b" text-anchor="middle">paciente</text>
+<rect x="160" y="14" width="120" height="40" rx="8" class="caja"/>
+<text x="220" y="39" class="t t-s t-b" text-anchor="middle">formulario</text>
+<rect x="320" y="14" width="150" height="40" rx="8" class="c-red"/>
+<text x="395" y="39" class="t t-s t-b k-red" text-anchor="middle">API de reservas</text>
+<rect x="510" y="14" width="120" height="40" rx="8" class="caja"/>
+<text x="570" y="39" class="t t-s t-b" text-anchor="middle">registro</text>
+<rect x="670" y="14" width="100" height="40" rx="8" class="caja"/>
+<text x="720" y="39" class="t t-s t-b" text-anchor="middle">Bruno</text>
+<path d="M75 54V470" class="vida"/>
+<path d="M220 54V470" class="vida"/>
+<path d="M395 54V470" class="vida"/>
+<path d="M570 54V470" class="vida"/>
+<path d="M720 54V470" class="vida"/>
+<path d="M75 84H216" class="ln" marker-end="url(#f07d6-a)"/>
+<text x="84" y="78" class="t t-s">① Reservar</text>
+<path d="M220 112H391" class="ln" marker-end="url(#f07d6-a)"/>
+<text x="230" y="106" class="t t-s t-mono">POST /api/v1/citas</text>
+<rect x="404" y="122" width="190" height="26" rx="13" class="c-tra"/>
+<text x="499" y="140" class="t t-xs t-mono k-tra" text-anchor="middle">② traceId a5aec797…</text>
+<path d="M395 178H566" class="ln" style="stroke:var(--warm)" marker-end="url(#f07d6-w)"/>
+<text x="404" y="172" class="t t-s">③ ERROR traceId=a5aec797…</text>
+<text x="580" y="182" class="t t-xs t-m">+ traza completa</text>
+<path d="M391 220H224" class="ln" style="stroke:var(--warm)" marker-end="url(#f07d6-w)"/>
+<text x="232" y="214" class="t t-s">④ 500 + traceId</text>
+<text x="232" y="238" class="t t-xs t-mono t-m">X-Trace-Id: a5aec797…</text>
+<rect x="132" y="252" width="176" height="44" rx="6" class="caja"/>
+<text x="220" y="270" class="t t-xs" text-anchor="middle">⑤ «Ocurrió un error</text>
+<text x="220" y="286" class="t t-xs" text-anchor="middle">inesperado (a5aec797…)»</text>
+<path d="M75 330H716" class="ln ln-d" marker-end="url(#f07d6-a)"/>
+<text x="84" y="324" class="t t-s">⑥ llama a la clínica y dicta el código</text>
+<path d="M720 380H574" class="ln" marker-end="url(#f07d6-a)"/>
+<text x="590" y="374" class="t t-s">⑦ busca a5aec797…</text>
+<rect x="470" y="392" width="200" height="44" rx="6" class="c-enl"/>
+<text x="570" y="410" class="t t-xs k-enl" text-anchor="middle">la línea exacta, con la</text>
+<text x="570" y="426" class="t t-xs k-enl" text-anchor="middle">ConnectionError y su traza</text>
+<rect x="790" y="70" width="100" height="380" rx="8" class="caja"/>
+<text x="840" y="96" class="t t-xs t-b t-m" text-anchor="middle">SIN TRACEID</text>
+<text x="840" y="124" class="t t-xs" text-anchor="middle">el paso ⑦</text>
+<text x="840" y="140" class="t t-xs" text-anchor="middle">es buscar</text>
+<text x="840" y="156" class="t t-xs" text-anchor="middle">a mano</text>
+<text x="840" y="172" class="t t-xs" text-anchor="middle">«a eso de</text>
+<text x="840" y="188" class="t t-xs" text-anchor="middle">las 3 de</text>
+<text x="840" y="204" class="t t-xs" text-anchor="middle">la tarde»,</text>
+<text x="840" y="220" class="t t-xs" text-anchor="middle">entre miles</text>
+<text x="840" y="236" class="t t-xs" text-anchor="middle">de líneas</text>
+<text x="20" y="492" class="t t-s t-m">El mismo valor viaja en la respuesta, en la cabecera y en cada línea del registro: es lo que une lo que vio el paciente con lo que pasó.</text>
+</svg></div><figcaption><b>El viaje de un traceId.</b> Cinco participantes: el paciente, el formulario, la API de reservas, el registro y Bruno. ① El paciente presiona «Reservar». ② La API recibe la petición y genera el <code>traceId</code> <code>a5aec7978306d03b</code>. ③ Al guardar, la base de datos no responde; la API escribe en el registro una línea con ese <code>traceId</code> y la traza completa. ④ La API responde 500 con el mensaje genérico y el mismo <code>traceId</code>, también en la cabecera <code>X-Trace-Id</code>. ⑤ El formulario muestra «Ocurrió un error inesperado (código a5aec797…)». ⑥ El paciente llama y dicta el código. ⑦ Bruno busca ese valor en el registro y encuentra la línea exacta. A la derecha, una barra: sin el <code>traceId</code>, el paso ⑦ es buscar a mano por la hora aproximada.</figcaption></figure><div class="prose"><p>En un sistema con varios servicios (la API de reservas llama a la de avisos, que llama al proveedor de mensajes), el mismo <code>traceId</code> tiene que viajar entre todos, para que una sola búsqueda muestre el recorrido completo. Para eso existe la recomendación <b>Trace Context</b> del W3C, que define la cabecera HTTP <code>traceparent</code>, con un identificador de traza de 32 caracteres hexadecimales que cada servicio copia en sus llamadas, y <b>OpenTelemetry</b>, el proyecto abierto que la implementa en casi todos los lenguajes. El proyecto del curso usa 16 caracteres, como el de TypeScript, porque es un solo programa; la idea es la misma. Para el cuerpo de los errores también hay una norma pública, <i>Problem Details for HTTP APIs</i> (<a href="https://www.rfc-editor.org/rfc/rfc9457" target="_blank" rel="noopener">RFC 9457</a>, de 2023), que algunas APIs usan en lugar de un sobre propio.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Del traceId de la respuesta a la línea del registro</h3></div><p>Vas a hacer lo que hace quien investiga un reclamo: tomar el <code>traceId</code> que recibió el paciente y buscarlo en lo que imprimió el servidor. Necesitas el proyecto con el entorno virtual activado. Desde la carpeta <code>citas-ejemplo</code>:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>python -m cap07_manejo_de_errores.demo | Select-String a5aec7978306d03b</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python -m cap07_manejo_de_errores.demo | grep a5aec7978306d03b</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Corre la demo completa una vez y busca, en el bloque «En el borde», la respuesta 500 y su <code>traceId</code>.</span></li><li><span>Corre el comando de tu sistema, que filtra solo las líneas con ese valor.</span></li><li><span>Abre <code>cap07_manejo_de_errores/manejador.py</code> y busca las dos llamadas que usan <code>trace_id</code>: la del registro y la de la respuesta.</span></li></ol><p><b>Qué observar:</b> el filtro devuelve dos líneas, la del registro (<code>ERROR traceId=a5aec7978306d03b la reserva falló…</code>) y la de la respuesta 500 con el mismo valor: así se une lo que vio el paciente con lo que pasó por dentro. La línea siguiente del registro, con el <code>ConnectionError</code>, no aparece en el filtro porque no repite el <code>traceId</code>; en producción se usa un registro estructurado (una línea JSON por evento, con el <code>traceId</code> como campo) para que todo lo de una petición se encuentre de una vez. La demo usa una semilla fija para que el valor se repita; en el programa de verdad, <code>nuevo_trace_id()</code> lo genera al azar con <code>secrets.token_hex(8)</code>.</p></div><div class="caso"><b>Un caso real</b><p>Los equipos que operan servicios en línea tratan el identificador de la petición como una pieza del producto, no como un detalle técnico. Las respuestas de error de las APIs de Amazon Web Services traen un <code>RequestId</code>, y su documentación pide incluirlo al abrir un caso de soporte; las de Azure devuelven la cabecera <code>x-ms-request-id</code> con el mismo propósito. Es la misma idea del <code>traceId</code> del curso, con otro nombre. La consecuencia en un equipo como el de Clínica Ejemplo es concreta: cuando Joaquín Ferrer, el administrador, reenvía el reclamo de un paciente con el código que vio en pantalla, Bruno no tiene que reproducir el error ni preguntar «¿a qué hora fue, más o menos?». Busca el código, lee la traza, y el error esperado o inesperado queda clasificado en minutos.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p><b>Que el error sea parte del contrato de la función.</b> El problema era que una misma palabra, «error», cubre dos cosas distintas: la regla que dice que no, que es parte de lo que el programa hace, y la falla del sistema, que es algo que le pasa. Las excepciones sirven bien para lo segundo, porque suben solas hasta el borde sin que las funciones del medio escriban nada, pero dejan lo primero fuera de la firma, y por eso los antipatrones de tragarse el error y atraparlo todo son tan fáciles de cometer. El patrón Result mete el error esperado en el tipo de retorno: un <code>Ok</code> o un <code>Err</code> que hay que abrir antes de seguir, como en Rust, Go, TypeScript y Kotlin, aunque en Python esa obligación la cumplen las pruebas y no el compilador. Y todo error que llega al usuario lleva tres partes, cada una para alguien: un mensaje para la persona, un código estable para el programa y un <code>traceId</code> que lo une con el registro. En el capítulo siguiente, las pruebas recorren cada uno de esos caminos.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué pregunta separa un error esperado de uno inesperado?</summary><p>Si el usuario puede hacer algo distinto para que funcione (otra hora, otro servicio), es esperado y merece un mensaje que se lo diga. Si no puede hacer nada porque el problema es del sistema (la base de datos caída, un <i>bug</i>), es inesperado.</p></details><details><summary>¿Por qué <code>except Exception: pass</code> es peor que dejar que el programa se caiga?</summary><p>Porque convierte un error de sistema en un dato falso: en el ejemplo, el paciente recibe «Reserva confirmada» y la cita no existe, y como no queda nada en el registro nadie sabe que pasó.</p></details><details><summary>¿Dónde sí está justificado un <code>except Exception</code>?</summary><p>En el borde del sistema, en un solo lugar, siempre que registre el error completo con su <code>traceId</code> y responda que algo falló (un 500 con un mensaje genérico), sin esconderlo.</p></details><details><summary>¿Por qué el <code>ConnectionError</code> de <code>guardar()</code> no se convierte en un <code>Err</code> en la versión con Result?</summary><p>Porque es un error inesperado: ninguna función del camino puede hacer nada con él. Result es para los errores esperados, que son parte del contrato; los inesperados siguen siendo excepciones que suben al borde.</p></details><details><summary>¿Qué hace el operador <code>?</code> de Rust y cuál es su equivalente en el proyecto en Python?</summary><p>Si el <code>Result</code> es <code>Err</code>, devuelve ese error de inmediato; si es <code>Ok</code>, saca el valor. En Python son dos líneas: <code>if isinstance(r, Err): return r</code> y luego <code>r.valor</code>.</p></details><details><summary>¿Para quién es cada parte de un error: el mensaje, el código y el <code>traceId</code>?</summary><p>El mensaje es para la persona (qué pasó y qué puede hacer), el código es para el programa (estable, para decidir qué mostrar) y el <code>traceId</code> es para encontrar el caso en el registro.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué son los grupos de excepciones (<code>ExceptionGroup</code>) y la sintaxis <code>except*</code> de Python 3.11, y qué problema de la programación concurrente resuelven?<small>Pista: busca «PEP 654 exception groups».</small></li><li>¿En qué se diferencian <code>panic</code> en Rust y en Go de una excepción, y cuándo se recomienda usarlos?<small>Pista: busca «Rust panic vs Result», «Go defer panic recover».</small></li><li>¿Qué es un registro estructurado y por qué facilita encontrar todas las líneas de un mismo <code>traceId</code>?<small>Pista: busca «structured logging JSON».</small></li><li>¿Qué diferencia hay entre un <code>traceId</code> y un <code>spanId</code> en OpenTelemetry?<small>Pista: busca «OpenTelemetry traces spans».</small></li><li>¿Por qué el Result de Kotlin no se podía usar como tipo de retorno en sus primeras versiones?<small>Pista: busca «Kotlin Result return type 1.5».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://docs.python.org/3/tutorial/errors.html" target="_blank" rel="noopener">Errors and Exceptions <small>el capítulo del tutorial oficial de Python sobre <code>try</code>, <code>except</code>, <code>else</code>, <code>finally</code>, <code>raise … from</code> y los grupos de excepciones, en inglés</small></a><a class="vid" href="https://doc.rust-lang.org/book/ch09-00-error-handling.html" target="_blank" rel="noopener">Error Handling <small>el capítulo del libro oficial de Rust sobre <code>panic!</code>, <code>Result&lt;T, E&gt;</code> y el operador <code>?</code>, en inglés</small></a><a class="vid" href="https://go.dev/blog/go1.13-errors" target="_blank" rel="noopener">Working with Errors in Go 1.13 <small>el artículo oficial sobre envolver errores con <code>%w</code>, <code>errors.Is</code> y <code>errors.As</code>, en inglés</small></a><a class="vid" href="https://fsharpforfunandprofit.com/rop/" target="_blank" rel="noopener">Railway Oriented Programming <small>la charla y las diapositivas de Scott Wlaschin con la metáfora de las dos vías, en inglés</small></a><a class="vid" href="https://www.w3.org/TR/trace-context/" target="_blank" rel="noopener">Trace Context <small>la recomendación del W3C que define la cabecera <code>traceparent</code> para que un mismo identificador viaje entre servicios, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="07-lab-2"]');
+  const $=s=>raiz.querySelector(s);
+  const CASOS=[
+    {t:'Un paciente pide una cita para el sábado.',r:'e',m:'<code>Err("fuera-de-horario")</code> y un mensaje con el horario',h:'422',x:'El paciente puede elegir otro día: es una regla de la clínica, no una falla.'},
+    {t:'La base de datos no responde al guardar la cita.',r:'i',m:'excepción que sube al borde; registro con <code>traceId</code>',h:'500',x:'El paciente no puede hacer nada distinto. Se registra completo y se le da un número para reclamar.'},
+    {t:'El paciente ya tiene una cita ese mismo día.',r:'e',m:'<code>Err("paciente-con-cita")</code>',h:'409',x:'Regla de una cita por paciente por día: el paciente puede elegir otro día.'},
+    {t:'Un <code>KeyError</code> porque Bruno escribió <code>"consultorios"</code> como <code>"consultorio"</code> en el código.',r:'i',m:'excepción que sube al borde; se corrige el código, no se «maneja»',h:'500',x:'Es un error de programación (un bug). No se atrapa en el medio: se registra en el borde y se arregla con una prueba que lo reproduzca.'},
+    {t:'El servicio pedido, «radiografia», no existe en la clínica.',r:'e',m:'<code>Err("servicio-desconocido")</code>',h:'422',x:'El paciente (o el formulario) mandó un dato que la clínica no ofrece: se le dice qué servicios hay.'},
+    {t:'El formulario manda la fecha como «08/12» en lugar de «2026-12-08».',r:'e',m:'validación de la entrada en el borde: <code>entrada-invalida</code>, con un mensaje sobre el formato',h:'422',x:'Lo que llega de afuera siempre puede venir mal. Validarlo es parte del contrato; no es una falla del sistema.'},
+    {t:'El proveedor de mensajes de texto tarda más de 10 segundos en responder.',r:'i',m:'excepción en el aviso; la cita queda y el aviso se reintenta más tarde',h:'201 (la cita sí se reservó)',x:'Es inesperado (el paciente no puede hacer nada), pero tan frecuente que se planifica: no se pierde la reserva por un aviso.'},
+    {t:'El disco del servidor se llena y no se puede escribir el registro.',r:'i',m:'excepción; alerta a operación',h:'500',x:'Falla del entorno. Ninguna regla de negocio la explica y ninguna función del medio puede resolverla.'},
+    {t:'Dos pacientes piden el último consultorio libre a la misma hora, con un milisegundo de diferencia.',r:'e',m:'el segundo recibe <code>Err("sin-consultorio-libre")</code>',h:'409',x:'Parece un problema técnico, pero el resultado es una regla: no hay consultorio. El sistema debe garantizar que solo uno lo obtenga (eso es trabajo de la base de datos y de Backend y APIs).'},
+    {t:'El archivo <code>datos/clinica.json</code> no existe cuando arranca el programa.',r:'i',m:'el programa no arranca: falla al iniciar, con un mensaje claro en el registro',h:'ninguno: no hay petición todavía',x:'Es un error de configuración. Lo correcto es fallar pronto y en voz alta al arrancar, no atender pacientes con datos inventados.'}
+  ];
+  const resp={};
+  function pintar(){
+    const lista=$('#i7l2-lista');
+    lista.innerHTML=CASOS.map((c,i)=>{
+      const r=resp[i];const est=r?(r===c.r?'bien':'mal'):'';
+      const fb=r?'<div class="i7l2-fb vis"><b class="'+(r===c.r?'si':'no')+'">'+(r===c.r?'Bien.':'No exactamente.')+'</b> <span class="i7l2-tag '+c.r+'">'+(c.r==='e'?'esperado':'inesperado')+'</span><br><b>Cómo se maneja:</b> '+c.m+'.<br><b>HTTP:</b> '+c.h+'.<br>'+c.x+'</div>':'<div class="i7l2-fb"></div>';
+      return '<div class="i7l2-carta '+est+'"><p>'+(i+1)+'. '+c.t+'</p><div class="btns" role="group" aria-label="Clasificar el caso '+(i+1)+'">'+
+        '<button type="button" data-i="'+i+'" data-r="e" aria-pressed="'+(r==='e')+'">esperado</button>'+
+        '<button type="button" data-i="'+i+'" data-r="i" aria-pressed="'+(r==='i')+'">inesperado</button></div>'+fb+'</div>';
+    }).join('');
+    const n=Object.keys(resp).length, ok=Object.keys(resp).filter(i=>resp[i]===CASOS[i].r).length;
+    let t='<b>Respondidas:</b> '+n+' de '+CASOS.length+' · <b>Aciertos:</b> '+ok+'.';
+    if(n===0)t+=' La pregunta que decide: ¿el usuario puede hacer algo distinto para que funcione?';
+    else if(n===CASOS.length)t+=ok===CASOS.length?' Todas bien. Fíjate que los esperados terminan en 409 o 422 y los inesperados en 500 o en un arranque fallido.':' Revisa las tarjetas en naranja: los casos de frontera (el aviso que tarda, los dos pacientes a la vez) son los que más se confunden.';
+    $('#i7l2-out').innerHTML=t;
+  }
+  $('#i7l2-lista').addEventListener('click',ev=>{
+    const b=ev.target.closest('button');if(!b)return;
+    resp[b.dataset.i]=b.dataset.r;pintar();
+    const nuevo=$('#i7l2-lista').querySelector('button[data-i="'+b.dataset.i+'"][data-r="'+b.dataset.r+'"]');if(nuevo)nuevo.focus();
+  });
+  $('#i7l2-reini').addEventListener('click',()=>{for(const k in resp)delete resp[k];pintar();});
+  pintar();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="07-lab-1"]');
+  const $=s=>raiz.querySelector(s);
+  const TRACE='51c9bc701e7ea419';
+  const PASOS=[
+    {k:'servicio',f:'buscar_servicio',codigo:'servicio-desconocido',http:422,msg:'No existe el servicio «radiografia».'},
+    {k:'horario',f:'revisar_horario',codigo:'fuera-de-horario',http:422,msg:'La clínica atiende de lunes a viernes, de 08:00 a 17:00…'},
+    {k:'anticipacion',f:'revisar_anticipacion',codigo:'anticipacion-insuficiente',http:422,msg:'Las citas se reservan con al menos 2 horas de anticipación.'},
+    {k:'consultorio',f:'elegir_consultorio',codigo:'sin-consultorio-libre',http:409,msg:'No queda ningún consultorio libre a esa hora.'},
+    {k:'bd',f:'agenda.guardar',codigo:null,http:500,msg:''}
+  ];
+  // Qué valor usa el paso siguiente: si se olvida el Err, solo explota quien lee .valor
+  const USA_VALOR={servicio:true,horario:false,anticipacion:false,consultorio:true};
+  let falla='ninguno';
+  function li(clase,cod,est,nota){
+    return '<li class="'+clase+'"><code>'+cod+'</code><span class="i7l1-est">'+est+'</span>'+(nota?'<small>'+nota+'</small>':'')+'</li>';
+  }
+  function cuerpoErr(codigo,msg){return '{"error": {"codigo": "'+codigo+'", "mensaje": "'+msg+'"}, "traceId": "'+TRACE+'"}';}
+  const OK201='<b>201 Created</b>\n{"data": {"paciente": "P-001", "consultorio": "Consultorio 1", …}}';
+  const E500='<b>500</b>\n'+cuerpoErr('error-interno','Ocurrió un error inesperado. Intenta más tarde.');
+  const E500SIN='<b>500 Internal Server Error</b>\n(sin código ni traceId: la excepción salió del programa y respondió el servidor web)';
+  function excepciones(sinTry){
+    let h='',resp,bien,nota;
+    let corto=false;
+    for(const p of PASOS){
+      if(corto){h+=li('salta',p.f+'()','no se ejecuta');continue;}
+      if(p.k===falla){
+        if(p.k==='bd'){h+=li('mal',p.f+'()','lanza','ConnectionError: la base de datos no responde');}
+        else{h+=li('mal',p.f+'()','lanza','raise ReservaRechazada("'+p.codigo+'")');}
+        corto=true;
+      }else h+=li('ok',p.f+'()','ok');
+    }
+    if(falla==='ninguno'){h+=li('borde','borde: return 201','responde');resp=OK201;bien=true;nota='todo salió bien';}
+    else if(sinTry){
+      h+=li('peligro','borde (sin try)','no atrapa','la excepción sigue subiendo y sale del programa');
+      resp=E500SIN;bien=false;
+      nota=falla==='bd'?'sin el try, el error inesperado sale del programa: el servidor web responde un 500 genérico y la traza queda en su registro sin traceId que la una con el paciente':'sin el try, un error esperado se vuelve un 500: el paciente que pidió mal la hora recibe «Internal Server Error» en lugar de la regla';
+    }else if(falla==='bd'){
+      h+=li('borde','borde: except Exception','atrapa','registro: ERROR traceId='+TRACE+' + traza');resp=E500;bien=true;nota='el error inesperado subió solo hasta el borde, que lo registró con su traceId';
+    }else{
+      const p=PASOS.find(x=>x.k===falla);
+      h+=li('borde','borde: except ReservaRechazada','atrapa','código '+p.codigo);resp='<b>'+p.http+'</b>\n'+cuerpoErr(p.codigo,p.msg);bien=true;nota='la excepción saltó los pasos restantes y la atrapó el borde';
+    }
+    return {h,resp,bien,nota};
+  }
+  function result(sinCheck){
+    let h='',resp,bien,nota;
+    let corto=false,errPend=null,explota=false,guardoMal=false;
+    for(const p of PASOS){
+      if(corto){h+=li('salta',p.f+'()','no se ejecuta','return r (ya hay un Err)');continue;}
+      if(explota){h+=li('salta',p.f+'()','no se ejecuta');continue;}
+      if(p.k===falla && p.k!=='bd'){
+        if(!sinCheck){h+=li('mal',p.f+'()','devuelve Err','Err(ErrorReserva("'+p.codigo+'"))');corto=true;errPend=p;}
+        else{
+          h+=li('mal',p.f+'()','devuelve Err','Err(…"'+p.codigo+'") y nadie lo mira');
+          if(USA_VALOR[p.k]){explota=true;h+=li('peligro','siguiente línea: r.valor','explota',"AttributeError: 'Err' object has no attribute 'valor'");}
+          else{guardoMal=true;errPend=p;}
+        }
+      }else if(p.k===falla && p.k==='bd'){
+        h+=li('mal',p.f+'()','lanza','ConnectionError: sigue siendo una excepción');corto=true;
+      }else if(p.k==='bd' && guardoMal){
+        h+=li('peligro',p.f+'()','guarda','se guarda una cita que la regla prohibía');
+      }else h+=li('ok',p.f+'()','ok');
+    }
+    if(falla==='ninguno'){h+=li('borde','borde: case Ok(cita)','responde');resp=OK201;bien=true;nota='todo salió bien';}
+    else if(falla==='bd'){h+=li('borde','borde: except Exception','atrapa','registro: ERROR traceId='+TRACE+' + traza');resp=E500;bien=true;nota='lo inesperado no viaja en el Result: es una excepción que sube al borde, igual que en la otra versión';}
+    else if(explota){h+=li('borde','borde: except Exception','atrapa','un bug convertido en 500');resp=E500;bien=false;nota='olvidar el Err hizo que la línea siguiente leyera .valor de un Err: un error esperado terminó como un 500 por un bug';}
+    else if(guardoMal){h+=li('peligro','borde: case Ok(cita)','responde','como si nada');resp=OK201;bien=false;nota='olvidar el Err no dio ningún error: la reserva siguió y se guardó una cita que la regla «'+errPend.codigo+'» prohibía. Solo una prueba lo habría notado';}
+    else{h+=li('borde','borde: case Err(error)','responde','código '+errPend.codigo);resp='<b>'+errPend.http+'</b>\n'+cuerpoErr(errPend.codigo,errPend.msg);bien=true;nota='el Err viajó como valor de retorno, paso por paso, hasta el borde';}
+    return {h,resp,bien,nota};
+  }
+  function pintar(){
+    const sinTry=$('#i7l1-sintry').checked, sinCheck=$('#i7l1-sincheck').checked;
+    const e=excepciones(sinTry), r=result(sinCheck);
+    $('#i7l1-exc').innerHTML=e.h; $('#i7l1-res').innerHTML=r.h;
+    const re=$('#i7l1-rexc'), rr=$('#i7l1-rres');
+    re.innerHTML=e.resp; rr.innerHTML=r.resp;
+    re.className='i7l1-resp '+(e.bien?'bien':'malr'); rr.className='i7l1-resp '+(r.bien?'bien':'malr');
+    let txt='<b>Con excepciones:</b> '+e.nota+'. <b>Con Result:</b> '+r.nota+'.';
+    if(falla!=='ninguno'&&falla!=='bd'&&!sinTry&&!sinCheck)txt+=' Las dos versiones dan la misma respuesta; la diferencia está en la firma: solo la de Result dice que puede fallar.';
+    $('#i7l1-out').innerHTML=txt;
+  }
+  $('#i7l1-falla').addEventListener('click',ev=>{
+    const b=ev.target.closest('button');if(!b)return;
+    falla=b.dataset.f;
+    $('#i7l1-falla').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+    pintar();
+  });
+  $('#i7l1-sintry').addEventListener('change',pintar);
+  $('#i7l1-sincheck').addEventListener('change',pintar);
+  pintar();
+})();
+</script>
+</body>
+</html>

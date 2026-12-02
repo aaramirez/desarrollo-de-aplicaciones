@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Código limpio · Ingeniería de software · Ingeniería de software</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El oficio de construir software en equipo: del requisito a producción, código limpio, patrones de diseño, manejo de errores, pruebas, arquitectura, revisión de código y programar con IA.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="codigo-limpio">
+<header class="topbar"><a class="brand" href="index.html">Ingeniería de <b>software</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 04 DE 11</span><h1>Código limpio, SOLID y refactorización</h1><p class="lede">La primera versión de la reserva de citas funciona, pero nadie quiere tocarla: nombres de una letra, cinco niveles de if y precios escritos a mano. Este capítulo cuenta qué hace que un código se entienda (nombres, funciones pequeñas, comentarios que dicen por qué), los principios DRY, KISS, YAGNI y SOLID, cómo se refactoriza paso a paso sin romper nada gracias a las pruebas, qué es la deuda técnica y cómo un formateador y un linter como Ruff se encargan de las convenciones.</p></header>
+<section><h2>Nombres que explican</h2><div class="prose"><p>En el capítulo 3, el equipo de Clínica Ejemplo organizó su tablero y Bruno Salas tomó la historia H2, «Reservar una cita». Escribió rápido una función que funciona: la clínica la probó, los pacientes reservan y las pruebas pasan. Este es su comienzo; el archivo completo es <code>cap04_codigo_limpio/antes.py</code> en el proyecto del curso:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def procesar(d, p, s, h, citas=[]):</span>
+<span class="ln">    # Devuelve True si la cita es válida</span>
+<span class="ln">    f = open(os.path.join(os.path.dirname(__file__), "..", "datos", "clinica.json"), encoding="utf-8")</span>
+<span class="ln">    c = json.load(f)</span>
+<span class="ln">    f.close()</span>
+<span class="ln">    n = len(citas)</span>
+<span class="ln">    if d.weekday() &lt; 5:</span>
+<span class="ln">        if (d - h) &gt;= timedelta(hours=2):</span>
+<span class="ln">            # buscar el servicio</span>
+<span class="ln">            if s == "consulta":</span>
+<span class="ln">                m = 30</span>
+<span class="ln">                x = 25.0</span>
+<span class="ln">            ...</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Seis semanas después, Lucía Paredes, la dueña de producto, pide un cambio pequeño: tres horas de anticipación mínima en lugar de dos. Bruno abre el archivo y tarda un buen rato en entender su propio código. ¿Qué es <code>h</code>? ¿Y <code>x</code>? ¿Por qué <code>f</code> es un archivo en una línea y una hora de fin cuarenta líneas más abajo? El código se lee muchas más veces de las que se escribe, y casi siempre lo lee alguien que no lo escribió, o que lo escribió hace tanto que es como si no.</p><p>Robert C. Martin popularizó el nombre de <b>código limpio</b> (<i>clean code</i>) en su libro de 2008 con ese título: código que otra persona entiende y puede cambiar sin miedo. No es una regla única, es un conjunto de hábitos, y el primero es el más barato: elegir buenos nombres. Un buen nombre dice <b>qué es</b> o <b>qué hace</b>, sin que haga falta leer el resto. Compara:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def procesar(d, p, s, h, citas=[]):</span>
+<span class="ln">def reservar(inicio, paciente, servicio, ahora, citas):</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La segunda línea se entiende sola: reservar una cita que empieza en <code>inicio</code>, para un <code>paciente</code>, de un <code>servicio</code>, sabiendo qué hora es <code>ahora</code> y qué <code>citas</code> ya existen. La primera obliga a leer el cuerpo entero para descubrirlo. Algunas pautas que sostienen casi todos los equipos:</p><ul><li><b>Nombres del dominio.</b> <code>paciente</code>, <code>consultorio</code>, <code>anticipacion</code>: las palabras que usan Joaquín Ferrer y Lucía. Si el código dice <code>cliente</code> y la clínica dice «paciente», cada conversación necesita una traducción.</li><li><b>Largo según el alcance.</b> Una variable que vive dos líneas, como <code>c</code> en una comprensión de lista, puede ser corta. Una que cruza una función de cuarenta líneas, no.</li><li><b>Verbos para las funciones, sustantivos para los datos.</b> <code>buscar_servicio</code>, <code>cargar_clinica</code>; <code>fin</code>, <code>precio</code>.</li><li><b>Sin números mágicos.</b> Un <code>25.0</code> suelto es un <b>número mágico</b> (<i>magic number</i>): un valor que tiene un significado que el código no dice. ¿Es un precio, un porcentaje, un límite? Mejor un nombre, o mejor aún, leerlo del lugar donde ya está escrito, como <code>clinica.json</code>.</li><li><b>Un nombre, una cosa.</b> Reusar <code>f</code> para un archivo y para una hora es pedirle al lector que lleve la cuenta.</li></ul></div><div class="analogia"><b>Imagínalo así</b><p>Un buen nombre es como la etiqueta de un frasco en la despensa. Puedes guardar el azúcar en un frasco que dice «F», y tú sabrás qué es mientras te acuerdes. El día que otra persona cocine en tu casa, o que tú vuelvas después de un mes, la etiqueta «Azúcar» ahorra abrir y probar cada frasco.</p></div></section>
+<section><h2>Funciones pequeñas que hacen una cosa</h2><div class="prose"><p>El segundo problema de <code>procesar</code> es su forma. Tiene unas cincuenta líneas y cinco niveles de <code>if</code> anidados: el día, la anticipación, el servicio, el horario, el almuerzo. Para saber qué pasa con una reserva de las 11:45 hay que bajar por todos los niveles, y los <code>else</code> que dan los mensajes de error están al final, lejos de la condición que los produce. Esa forma de flecha que apunta a la derecha tiene nombre en la jerga: el <b>código flecha</b> (<i>arrow code</i>).</p><p>La recomendación clásica es que cada función haga <b>una sola cosa</b> y que esa cosa se pueda decir en una frase sin «y». «Revisa que el día sea hábil» es una cosa. «Lee el archivo de la clínica, revisa el día, la anticipación, el horario y el almuerzo, busca un consultorio libre y calcula el precio» son siete. Así queda la función principal de <code>despues.py</code>, la versión refactorizada:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def reservar(inicio, paciente, servicio, ahora, citas, clinica=None):</span>
+<span class="ln">    clinica = clinica or cargar_clinica()</span>
+<span class="ln">    error = rechazo_por_dia(clinica, inicio) or rechazo_por_anticipacion(clinica, inicio, ahora)</span>
+<span class="ln">    if error:</span>
+<span class="ln">        return _rechazo(error)</span>
+<span class="ln">    datos_servicio = buscar_servicio(clinica, servicio)</span>
+<span class="ln">    if datos_servicio is None:</span>
+<span class="ln">        return _rechazo("servicio desconocido")</span>
+<span class="ln">    fin = inicio + timedelta(minutes=datos_servicio["minutos"])</span>
+<span class="ln">    error = (</span>
+<span class="ln">        rechazo_por_horario(clinica, inicio, fin)</span>
+<span class="ln">        or rechazo_por_almuerzo(clinica, inicio, fin)</span>
+<span class="ln">        or rechazo_por_cita_del_dia(paciente, inicio, citas)</span>
+<span class="ln">    )</span>
+<span class="ln">    if error:</span>
+<span class="ln">        return _rechazo(error)</span>
+<span class="ln">    consultorio = primer_consultorio_libre(clinica, inicio, fin, citas)</span>
+<span class="ln">    if consultorio is None:</span>
+<span class="ln">        return _rechazo("no hay consultorio libre")</span>
+<span class="ln">    return {"ok": True, "consultorio": consultorio, "fin": fin, "precio": datos_servicio["precio"]}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Se lee de arriba abajo como la lista de reglas de la clínica, y cada regla es una función de tres o cuatro líneas con un nombre que dice cuál es. Si mañana cambia la regla del almuerzo, se cambia <code>rechazo_por_almuerzo</code> y nada más. Fíjate en dos técnicas. La primera son las <b>cláusulas de guarda</b> (<i>guard clauses</i>): en lugar de anidar el camino feliz dentro de cada condición, la función sale apenas encuentra un problema (<code>if error: return ...</code>), y lo que sigue es el caso normal, sin sangría extra. La segunda es mantener <b>un solo nivel de abstracción</b> por función: <code>reservar</code> habla de reglas y consultorios; los detalles de cómo se compara una hora con el almuerzo viven un nivel más abajo.</p></div><figure class="fig fig-esquema" id="04-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 440" style="min-width:760px" role="img" aria-label="De una función flecha a funciones pequeñas. A la izquierda, la silueta de procesar en antes.py: cada línea es una barra que empieza según su sangría; la forma de flecha llega a cinco niveles, con las condiciones arriba y los mensajes de error abajo, lejos de ellas. A la derecha, despues.py: reservar arriba, plana, y debajo las funciones que llama, una por regla: rechazo_por_dia, rechazo_por_anticipacion, buscar_servicio, rechazo_por_horario, rechazo_por_almuerzo, rechazo_por_cita_del_dia y primer_consultorio_libre. Abajo, la complejidad que mide Ruff: 16 en procesar, 5 en reservar y 3 o menos en cada regla.">
+<defs><marker id="f04d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="28" class="t t-b">antes.py · procesar()</text>
+<text x="20" y="46" class="t t-xs t-m">UNA BARRA POR LÍNEA, CORRIDA SEGÚN SU SANGRÍA</text>
+<rect x="30" y="66.0" width="105" height="5.4" rx="1.5" class="caja"/>
+<rect x="58" y="72.3" width="108" height="5.4" rx="1.5" class="caja"/>
+<rect x="58" y="78.6" width="272" height="5.4" rx="1.5" class="caja"/>
+<rect x="58" y="84.9" width="48" height="5.4" rx="1.5" class="caja"/>
+<rect x="58" y="91.2" width="27" height="5.4" rx="1.5" class="caja"/>
+<rect x="58" y="97.5" width="42" height="5.4" rx="1.5" class="caja"/>
+<rect x="58" y="103.8" width="57" height="5.4" rx="1.5" class="c-tra"/>
+<rect x="86" y="110.1" width="99" height="5.4" rx="1.5" class="c-tra"/>
+<rect x="114" y="116.4" width="60" height="5.4" rx="1.5" class="caja"/>
+<rect x="114" y="122.7" width="57" height="5.4" rx="1.5" class="c-tra"/>
+<rect x="142" y="129.0" width="18" height="5.4" rx="1.5" class="caja"/>
+<rect x="142" y="135.3" width="24" height="5.4" rx="1.5" class="caja"/>
+<rect x="114" y="141.6" width="60" height="5.4" rx="1.5" class="c-tra"/>
+<rect x="142" y="147.9" width="18" height="5.4" rx="1.5" class="caja"/>
+<rect x="142" y="154.2" width="24" height="5.4" rx="1.5" class="caja"/>
+<rect x="114" y="160.5" width="57" height="5.4" rx="1.5" class="c-tra"/>
+<rect x="142" y="166.8" width="18" height="5.4" rx="1.5" class="caja"/>
+<rect x="142" y="173.1" width="24" height="5.4" rx="1.5" class="caja"/>
+<rect x="114" y="179.4" width="18" height="5.4" rx="1.5" class="c-tra"/>
+<rect x="142" y="185.7" width="159" height="5.4" rx="1.5" class="d-sis"/>
+<rect x="114" y="192.0" width="84" height="5.4" rx="1.5" class="caja"/>
+<rect x="114" y="198.3" width="207" height="5.4" rx="1.5" class="c-tra"/>
+<rect x="142" y="204.6" width="171" height="5.4" rx="1.5" class="c-tra"/>
+<rect x="170" y="210.9" width="93" height="5.4" rx="1.5" class="caja"/>
+<rect x="170" y="217.2" width="45" height="5.4" rx="1.5" class="c-tra"/>
+<rect x="198" y="223.5" width="132" height="5.4" rx="1.5" class="c-tra"/>
+<rect x="226" y="229.8" width="104" height="5.4" rx="1.5" class="d-sis"/>
+<rect x="170" y="236.1" width="24" height="5.4" rx="1.5" class="caja"/>
+<rect x="170" y="242.4" width="90" height="5.4" rx="1.5" class="c-tra"/>
+<rect x="198" y="248.7" width="36" height="5.4" rx="1.5" class="caja"/>
+<rect x="198" y="255.0" width="45" height="5.4" rx="1.5" class="c-tra"/>
+<rect x="226" y="261.3" width="84" height="5.4" rx="1.5" class="c-tra"/>
+<rect x="254" y="267.6" width="76" height="5.4" rx="1.5" class="c-tra"/>
+<rect x="282" y="273.9" width="39" height="5.4" rx="1.5" class="caja"/>
+<rect x="198" y="280.2" width="51" height="5.4" rx="1.5" class="c-tra"/>
+<rect x="226" y="286.5" width="24" height="5.4" rx="1.5" class="caja"/>
+<rect x="226" y="292.8" width="18" height="5.4" rx="1.5" class="caja"/>
+<rect x="170" y="299.1" width="39" height="5.4" rx="1.5" class="c-tra"/>
+<rect x="198" y="305.4" width="132" height="5.4" rx="1.5" class="d-sis"/>
+<rect x="170" y="311.7" width="160" height="5.4" rx="1.5" class="caja"/>
+<rect x="142" y="318.0" width="18" height="5.4" rx="1.5" class="c-tra"/>
+<rect x="170" y="324.3" width="160" height="5.4" rx="1.5" class="d-sis"/>
+<rect x="114" y="330.6" width="18" height="5.4" rx="1.5" class="c-tra"/>
+<rect x="142" y="336.9" width="186" height="5.4" rx="1.5" class="d-sis"/>
+<rect x="86" y="343.2" width="18" height="5.4" rx="1.5" class="c-tra"/>
+<rect x="114" y="349.5" width="216" height="5.4" rx="1.5" class="d-sis"/>
+<rect x="58" y="355.8" width="18" height="5.4" rx="1.5" class="c-tra"/>
+<rect x="86" y="362.1" width="210" height="5.4" rx="1.5" class="d-sis"/>
+<path d="M30 60V372" class="ln ln-d" style="opacity:.45"/>
+<path d="M58 60V372" class="ln ln-d" style="opacity:.45"/>
+<path d="M86 60V372" class="ln ln-d" style="opacity:.45"/>
+<path d="M114 60V372" class="ln ln-d" style="opacity:.45"/>
+<path d="M142 60V372" class="ln ln-d" style="opacity:.45"/>
+<path d="M170 60V372" class="ln ln-d" style="opacity:.45"/>
+<text x="30" y="390" class="t t-xs t-m">NIVEL 0 A 5 DE SANGRÍA</text>
+<rect x="200" y="380" width="12" height="10" class="c-tra"/><text x="216" y="390" class="t t-xs t-m">IF, FOR, ELSE</text>
+<rect x="300" y="380" width="12" height="10" class="d-sis"/><text x="316" y="390" class="t t-xs t-m">RETURN DE ERROR</text>
+<text x="30" y="416" class="t t-s t-b">Complejidad (Ruff C901): 16</text>
+<path d="M420 20V420" class="ln ln-d"/>
+<text x="450" y="28" class="t t-b">despues.py</text>
+<text x="450" y="46" class="t t-xs t-m">UNA FUNCIÓN POR REGLA, UN NIVEL DE ABSTRACCIÓN</text>
+<rect x="560" y="64" width="220" height="44" rx="10" class="c-apl"/>
+<text x="670" y="84" class="t t-b t-mono k-apl" text-anchor="middle">reservar()</text>
+<text x="670" y="100" class="t t-xs t-m" text-anchor="middle">COMPLEJIDAD 5 · SE LEE COMO LA LISTA</text>
+<rect x="600" y="140" width="270" height="28" rx="6" class="c-tra"/>
+<text x="612" y="158" class="t t-s t-mono">rechazo_por_dia()</text>
+<text x="860" y="158" class="t t-xs t-m" text-anchor="end">2</text>
+<path d="M560 154H596" class="ln" marker-end="url(#f04d1-a)"/>
+<rect x="600" y="176" width="270" height="28" rx="6" class="c-tra"/>
+<text x="612" y="194" class="t t-s t-mono">rechazo_por_anticipacion()</text>
+<text x="860" y="194" class="t t-xs t-m" text-anchor="end">2</text>
+<path d="M560 190H596" class="ln" marker-end="url(#f04d1-a)"/>
+<rect x="600" y="212" width="270" height="28" rx="6" class="c-tra"/>
+<text x="612" y="230" class="t t-s t-mono">buscar_servicio()</text>
+<text x="860" y="230" class="t t-xs t-m" text-anchor="end">1</text>
+<path d="M560 226H596" class="ln" marker-end="url(#f04d1-a)"/>
+<rect x="600" y="248" width="270" height="28" rx="6" class="c-tra"/>
+<text x="612" y="266" class="t t-s t-mono">rechazo_por_horario()</text>
+<text x="860" y="266" class="t t-xs t-m" text-anchor="end">2</text>
+<path d="M560 262H596" class="ln" marker-end="url(#f04d1-a)"/>
+<rect x="600" y="284" width="270" height="28" rx="6" class="c-tra"/>
+<text x="612" y="302" class="t t-s t-mono">rechazo_por_almuerzo()</text>
+<text x="860" y="302" class="t t-xs t-m" text-anchor="end">2</text>
+<path d="M560 298H596" class="ln" marker-end="url(#f04d1-a)"/>
+<rect x="600" y="320" width="270" height="28" rx="6" class="c-tra"/>
+<text x="612" y="338" class="t t-s t-mono">rechazo_por_cita_del_dia()</text>
+<text x="860" y="338" class="t t-xs t-m" text-anchor="end">2</text>
+<path d="M560 334H596" class="ln" marker-end="url(#f04d1-a)"/>
+<rect x="600" y="356" width="270" height="28" rx="6" class="c-tra"/>
+<text x="612" y="374" class="t t-s t-mono">primer_consultorio_libre()</text>
+<text x="860" y="374" class="t t-xs t-m" text-anchor="end">3</text>
+<path d="M560 370H596" class="ln" marker-end="url(#f04d1-a)"/>
+<path d="M560 86H520V370H560" class="ln"/>
+<text x="450" y="226" class="t t-s">llama, en</text><text x="450" y="242" class="t t-s">orden, a:</text>
+<text x="870" y="412" class="t t-xs t-m" text-anchor="end">A LA DERECHA, LA COMPLEJIDAD DE CADA UNA</text>
+</svg></div><figcaption><b>De una función flecha a funciones pequeñas.</b> A la izquierda, la silueta de <code>procesar</code> en <code>antes.py</code>: cada línea es una barra cuyo largo es su sangría, y la forma de flecha llega a cinco niveles; las condiciones están arriba y sus mensajes de error, abajo, lejos. A la derecha, el mismo comportamiento en <code>despues.py</code>: <code>reservar</code> arriba, plana, y debajo, unidas por líneas, las funciones que llama, una por regla: <code>rechazo_por_dia</code>, <code>rechazo_por_anticipacion</code>, <code>buscar_servicio</code>, <code>rechazo_por_horario</code>, <code>rechazo_por_almuerzo</code>, <code>rechazo_por_cita_del_dia</code> y <code>primer_consultorio_libre</code>. Abajo, la medida de Ruff: complejidad 16 en <code>procesar</code>; 5 en <code>reservar</code> y 3 o menos en cada regla.</figcaption></figure><div class="prose"><p>¿Qué tan pequeña es pequeña? No hay un número mágico. Martin defiende funciones de pocas líneas; otros autores, como John Ousterhout en <i>A Philosophy of Software Design</i> (2018), advierten que partir demasiado también cuesta, porque el lector salta de función en función para seguir una idea simple. Una guía práctica: si para entender una función tienes que llevar más de tres o cuatro cosas en la cabeza a la vez, conviene partirla; si al partirla los pedazos solo tienen sentido juntos, no.</p><p>Una medida objetiva ayuda a decidir. La <b>complejidad ciclomática</b> (<i>cyclomatic complexity</i>), que Thomas McCabe propuso en 1976, cuenta los caminos independientes que hay dentro de una función: uno más por cada <code>if</code>, <code>elif</code>, <code>for</code>, <code>while</code> o <code>except</code>. <code>procesar</code> tiene 16; la <code>reservar</code> de arriba, 5. Muchas herramientas avisan cuando una función pasa de 10, y Ruff es una de ellas, como verás en la última sección.</p></div></section>
+<section><h2>Comentarios: cuándo ayudan y cuándo sobran</h2><div class="prose"><p>La primera línea de <code>procesar</code> es un comentario: «Devuelve True si la cita es válida». Es falso. La función devuelve un diccionario, nunca <code>True</code>. Alguna vez fue cierto, el código cambió y nadie actualizó el comentario. Un comentario así es peor que ninguno, porque el lector confía en él.</p><p>Los comentarios no se ejecutan ni se prueban, y por eso envejecen mal. La regla que más se repite es que el código diga <b>qué</b> hace y <b>cómo</b>, con buenos nombres, y que los comentarios digan <b>por qué</b>, que es lo que el código no puede decir. Compara:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln"># Suma 2 horas a ahora</span>
+<span class="ln">limite = ahora + timedelta(hours=2)</span>
+<span class="ln"></span>
+<span class="ln"># La clínica necesita 2 horas para preparar la historia clínica del paciente</span>
+<span class="ln">limite = ahora + timedelta(hours=horas_de_anticipacion)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El primer comentario repite el código y sobra. El segundo explica una razón del negocio que nadie deduciría leyendo la línea, y además la línea ya no tiene el número mágico. Los comentarios que suelen sobrar son los que repiten el código, los que marcan secciones dentro de una función larga (<code># buscar el servicio</code> es una función que pide nacer), el código comentado «por si acaso» (para eso está el historial de Git) y los que mienten. Los que ayudan son los que explican una decisión, advierten de una consecuencia no evidente («esta consulta tarda varios segundos con muchas citas»), citan una norma o una fuente, o documentan la interfaz pública con un <b>docstring</b> (<i>docstring</i>, la cadena de documentación que Python guarda con la función y que muestra <code>help()</code>).</p></div><div class="analogia"><b>Imagínalo así</b><p>Un buen comentario es como la nota que deja un electricista en el tablero de la casa: no dice «este es un interruptor», que se ve, sino «este circuito alimenta también el portón, no lo cortes de noche». Explica lo que el próximo no puede ver mirando los cables.</p></div></section>
+<section><h2>DRY, KISS y YAGNI</h2><div class="prose"><p>Tres siglas en inglés resumen buena parte de la sabiduría del oficio. Las tres se aplican a <code>antes.py</code>.</p><p><b>DRY</b> (<i>Don't Repeat Yourself</i>, no te repitas) viene de <i>The Pragmatic Programmer</i>, de Andrew Hunt y David Thomas (1999). Su formulación original no habla de líneas repetidas, sino de <b>conocimiento</b>: cada pieza de conocimiento del sistema debe tener una sola representación, autorizada y sin ambigüedad. En <code>antes.py</code>, los precios y duraciones de los servicios están escritos en el código (<code>m = 30</code>, <code>x = 25.0</code>) y también en <code>datos/clinica.json</code>. Son el mismo conocimiento en dos lugares. El día que la consulta suba a 30 USD, alguien cambiará el JSON, las pantallas mostrarán 30 y la reserva cobrará 25. <code>despues.py</code> lee los precios del JSON y no repite nada.</p><p>Un matiz: dos fragmentos que se parecen no siempre son el mismo conocimiento. Juntar la validación de la reserva y la de un formulario de contacto porque las dos revisan un texto vacío ata dos cosas que cambiarán por razones distintas. Esa duplicación es accidental, y está bien dejarla.</p><p><b>KISS</b> (<i>Keep It Simple, Stupid</i>, mantenlo simple) se atribuye a Kelly Johnson, ingeniero de los aviones espía de Lockheed en los años sesenta, que pedía diseños que un mecánico pudiera reparar en el campo con herramientas comunes. En software significa elegir la solución más simple que resuelve el problema de hoy. Para saber si un consultorio está libre basta comparar intervalos de tiempo; no hace falta un motor de reglas configurable.</p><p><b>YAGNI</b> (<i>You Aren't Gonna Need It</i>, no lo vas a necesitar) viene de la programación extrema de Kent Beck y Ron Jeffries, a fines de los noventa: no construyas algo porque crees que lo vas a necesitar, constrúyelo cuando lo necesites. Si Bruno agregara hoy soporte para varias clínicas, monedas y zonas horarias «por si acaso», tendría más código que leer, probar y mantener, y lo más probable es que, cuando llegue el pedido real, sea distinto de lo que imaginó.</p><p>Los tres pueden chocar (DRY llevado al extremo produce abstracciones que violan KISS): son criterios para pensar, no leyes.</p></div></section>
+<section><h2>SOLID, principio por principio</h2><div class="prose"><p><b>SOLID</b> es un acrónimo de cinco principios de diseño orientado a objetos que Robert C. Martin reunió en un artículo del año 2000, <i>Design Principles and Design Patterns</i>; el acrónimo lo armó Michael Feathers unos años después. Algunos principios son más viejos que el nombre. Aunque nacieron pensando en clases, se aplican a módulos y funciones en cualquier lenguaje.</p></div><figure class="fig fig-esquema" id="04-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 380" style="min-width:760px" role="img" aria-label="Los cinco principios SOLID con la reserva de citas. S, responsabilidad única: una clase Reserva que valida, guarda y envía correos se parte en tres. O, abierto/cerrado: un elif por servicio se reemplaza por servicios leídos de clinica.json. L, sustitución de Liskov: una CitaVirtual que lanza error al pedirle consultorio rompe a quien espera una Cita. I, segregación de interfaces: un Notificador con cuatro métodos se parte en uno con un solo método. D, inversión de dependencias: la Agenda deja de crear su base de datos y la recibe desde afuera.">
+<defs><marker id="f04d2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<rect x="12" y="12" width="166" height="356" rx="12" class="caja"/>
+<circle cx="95" cy="48" r="24" class="c-apl"/>
+<text x="95" y="57" class="t t-b k-apl" text-anchor="middle" style="font-size:24px">S</text>
+<text x="95" y="94" class="t t-s t-b" text-anchor="middle">Responsabilidad</text>
+<text x="95" y="110" class="t t-s t-b" text-anchor="middle">única</text>
+<text x="95" y="136" class="t t-xs t-m" text-anchor="middle">¿ANTE CUÁNTOS ACTORES</text>
+<text x="95" y="150" class="t t-xs t-m" text-anchor="middle">RESPONDE?</text>
+<rect x="22" y="166" width="146" height="76" rx="8" class="d-sis"/>
+<text x="30" y="182" class="t t-xs k-sis">ANTES</text>
+<text x="95" y="202" class="t t-s t-mono" text-anchor="middle" style="font-size:10.5px">Reserva</text>
+<text x="95" y="217" class="t t-s t-mono" text-anchor="middle" style="font-size:10.5px">validar · guardar</text>
+<text x="95" y="232" class="t t-s t-mono" text-anchor="middle" style="font-size:10.5px">enviar_correo</text>
+<path d="M95 248V272" class="ln" style="stroke-width:2" marker-end="url(#f04d2-a)"/>
+<rect x="22" y="278" width="146" height="76" rx="8" class="c-enl"/>
+<text x="30" y="294" class="t t-xs k-enl">DESPUÉS</text>
+<text x="95" y="314" class="t t-s t-mono" text-anchor="middle" style="font-size:10.5px">Reserva · Repositorio</text>
+<text x="95" y="329" class="t t-s t-mono" text-anchor="middle" style="font-size:10.5px">Confirmaciones</text>
+<text x="95" y="344" class="t t-s t-mono" text-anchor="middle" style="font-size:10.5px">(tres clases)</text>
+<rect x="190" y="12" width="166" height="356" rx="12" class="caja"/>
+<circle cx="273" cy="48" r="24" class="c-tra"/>
+<text x="273" y="57" class="t t-b k-tra" text-anchor="middle" style="font-size:24px">O</text>
+<text x="273" y="94" class="t t-s t-b" text-anchor="middle">Abierto/cerrado</text>
+<text x="273" y="136" class="t t-xs t-m" text-anchor="middle">¿AGREGAR ALGO OBLIGA</text>
+<text x="273" y="150" class="t t-xs t-m" text-anchor="middle">A EDITAR LO QUE YA ANDA?</text>
+<rect x="200" y="166" width="146" height="76" rx="8" class="d-sis"/>
+<text x="208" y="182" class="t t-xs k-sis">ANTES</text>
+<text x="273" y="202" class="t t-s t-mono" text-anchor="middle" style="font-size:10.5px">if servicio == …</text>
+<text x="273" y="217" class="t t-s t-mono" text-anchor="middle" style="font-size:10.5px">elif … elif …</text>
+<text x="273" y="232" class="t t-s t-mono" text-anchor="middle" style="font-size:10.5px">(un elif por servicio)</text>
+<path d="M273 248V272" class="ln" style="stroke-width:2" marker-end="url(#f04d2-a)"/>
+<rect x="200" y="278" width="146" height="76" rx="8" class="c-enl"/>
+<text x="208" y="294" class="t t-xs k-enl">DESPUÉS</text>
+<text x="273" y="314" class="t t-s t-mono" text-anchor="middle" style="font-size:10.5px">servicios en</text>
+<text x="273" y="329" class="t t-s t-mono" text-anchor="middle" style="font-size:10.5px">clinica.json</text>
+<text x="273" y="344" class="t t-s t-mono" text-anchor="middle" style="font-size:10.5px">(la función no cambia)</text>
+<rect x="368" y="12" width="166" height="356" rx="12" class="caja"/>
+<circle cx="451" cy="48" r="24" class="c-red"/>
+<text x="451" y="57" class="t t-b k-red" text-anchor="middle" style="font-size:24px">L</text>
+<text x="451" y="94" class="t t-s t-b" text-anchor="middle">Sustitución</text>
+<text x="451" y="110" class="t t-s t-b" text-anchor="middle">de Liskov</text>
+<text x="451" y="136" class="t t-xs t-m" text-anchor="middle">¿UN SUBTIPO PUEDE OCUPAR</text>
+<text x="451" y="150" class="t t-xs t-m" text-anchor="middle">EL LUGAR DEL TIPO BASE?</text>
+<rect x="378" y="166" width="146" height="76" rx="8" class="d-sis"/>
+<text x="386" y="182" class="t t-xs k-sis">ANTES</text>
+<text x="451" y="202" class="t t-s t-mono" text-anchor="middle" style="font-size:10.5px">CitaVirtual(Cita)</text>
+<text x="451" y="217" class="t t-s t-mono" text-anchor="middle" style="font-size:10.5px">asignar_consultorio()</text>
+<text x="451" y="232" class="t t-s t-mono" text-anchor="middle" style="font-size:10.5px">→ lanza error</text>
+<path d="M451 248V272" class="ln" style="stroke-width:2" marker-end="url(#f04d2-a)"/>
+<rect x="378" y="278" width="146" height="76" rx="8" class="c-enl"/>
+<text x="386" y="294" class="t t-xs k-enl">DESPUÉS</text>
+<text x="451" y="314" class="t t-s t-mono" text-anchor="middle" style="font-size:10.5px">Cita: interfaz común</text>
+<text x="451" y="329" class="t t-s t-mono" text-anchor="middle" style="font-size:10.5px">Presencial · Virtual</text>
+<text x="451" y="344" class="t t-s t-mono" text-anchor="middle" style="font-size:10.5px">sin promesas rotas</text>
+<rect x="546" y="12" width="166" height="356" rx="12" class="caja"/>
+<circle cx="629" cy="48" r="24" class="c-enl"/>
+<text x="629" y="57" class="t t-b k-enl" text-anchor="middle" style="font-size:24px">I</text>
+<text x="629" y="94" class="t t-s t-b" text-anchor="middle">Segregación</text>
+<text x="629" y="110" class="t t-s t-b" text-anchor="middle">de interfaces</text>
+<text x="629" y="136" class="t t-xs t-m" text-anchor="middle">¿DEPENDO DE MÉTODOS</text>
+<text x="629" y="150" class="t t-xs t-m" text-anchor="middle">QUE NO USO?</text>
+<rect x="556" y="166" width="146" height="76" rx="8" class="d-sis"/>
+<text x="564" y="182" class="t t-xs k-sis">ANTES</text>
+<text x="629" y="202" class="t t-s t-mono" text-anchor="middle" style="font-size:10.5px">Notificador:</text>
+<text x="629" y="217" class="t t-s t-mono" text-anchor="middle" style="font-size:10.5px">correo · sms</text>
+<text x="629" y="232" class="t t-s t-mono" text-anchor="middle" style="font-size:10.5px">whatsapp · carta</text>
+<path d="M629 248V272" class="ln" style="stroke-width:2" marker-end="url(#f04d2-a)"/>
+<rect x="556" y="278" width="146" height="76" rx="8" class="c-enl"/>
+<text x="564" y="294" class="t t-xs k-enl">DESPUÉS</text>
+<text x="629" y="314" class="t t-s t-mono" text-anchor="middle" style="font-size:10.5px">Notificador con</text>
+<text x="629" y="329" class="t t-s t-mono" text-anchor="middle" style="font-size:10.5px">un solo método</text>
+<text x="629" y="344" class="t t-s t-mono" text-anchor="middle" style="font-size:10.5px">notificar()</text>
+<rect x="724" y="12" width="166" height="356" rx="12" class="caja"/>
+<circle cx="807" cy="48" r="24" class="c-fis"/>
+<text x="807" y="57" class="t t-b k-fis" text-anchor="middle" style="font-size:24px">D</text>
+<text x="807" y="94" class="t t-s t-b" text-anchor="middle">Inversión de</text>
+<text x="807" y="110" class="t t-s t-b" text-anchor="middle">dependencias</text>
+<text x="807" y="136" class="t t-xs t-m" text-anchor="middle">¿LO DE ALTO NIVEL DEPENDE</text>
+<text x="807" y="150" class="t t-xs t-m" text-anchor="middle">DE UN DETALLE CONCRETO?</text>
+<rect x="734" y="166" width="146" height="76" rx="8" class="d-sis"/>
+<text x="742" y="182" class="t t-xs k-sis">ANTES</text>
+<text x="807" y="202" class="t t-s t-mono" text-anchor="middle" style="font-size:10.5px">Agenda crea</text>
+<text x="807" y="217" class="t t-s t-mono" text-anchor="middle" style="font-size:10.5px">RepositorioSqlite</text>
+<text x="807" y="232" class="t t-s t-mono" text-anchor="middle" style="font-size:10.5px">("citas.db")</text>
+<path d="M807 248V272" class="ln" style="stroke-width:2" marker-end="url(#f04d2-a)"/>
+<rect x="734" y="278" width="146" height="76" rx="8" class="c-enl"/>
+<text x="742" y="294" class="t t-xs k-enl">DESPUÉS</text>
+<text x="807" y="314" class="t t-s t-mono" text-anchor="middle" style="font-size:10.5px">Agenda recibe un</text>
+<text x="807" y="329" class="t t-s t-mono" text-anchor="middle" style="font-size:10.5px">RepositorioDeCitas</text>
+<text x="807" y="344" class="t t-s t-mono" text-anchor="middle" style="font-size:10.5px">desde afuera</text>
+</svg></div><figcaption><b>Los cinco principios SOLID con la reserva de citas.</b> Cinco columnas, cada una con la letra, el nombre, la pregunta que hace y un ejemplo antes y después. S, responsabilidad única: una clase <code>Reserva</code> que guarda, envía correos y calcula precios se parte en tres. O, abierto/cerrado: un <code>if</code> por servicio se reemplaza por servicios que se leen de los datos. L, sustitución de Liskov: una <code>CitaVirtual</code> que lanza error al pedirle consultorio no puede reemplazar a una <code>Cita</code>. I, segregación de interfaces: un <code>Notificador</code> con cuatro métodos se parte en interfaces de uno. D, inversión de dependencias: la agenda deja de crear su base de datos y la recibe desde afuera.</figcaption></figure><div class="prose"><p><b>S: principio de responsabilidad única</b> (<i>Single Responsibility Principle</i>, SRP). Martin lo formuló primero como «una clase debe tener una sola razón para cambiar» y después, en <i>Clean Architecture</i> (2017), con más precisión: un módulo debe responder ante un solo actor, es decir, ante un solo grupo de personas que piden cambios. Una clase <code>Reserva</code> que valida las reglas, guarda en la base de datos y arma el correo de confirmación cambia cuando Lucía cambia una regla, cuando Bruno cambia la base de datos y cuando Joaquín quiere otro texto en el correo. Tres actores, tres razones: tres módulos.</p><p><b>O: principio abierto/cerrado</b> (<i>Open/Closed Principle</i>, OCP). Bertrand Meyer lo enunció en 1988: el software debe estar abierto a la extensión y cerrado a la modificación. Cada vez que la clínica agrega un servicio, <code>antes.py</code> necesita un <code>elif</code> nuevo; <code>despues.py</code> no cambia, porque el servicio nuevo se agrega en el JSON. El capítulo 6 muestra la forma más común de lograrlo con objetos, el patrón Strategy.</p><p><b>L: principio de sustitución de Liskov</b> (<i>Liskov Substitution Principle</i>, LSP). Barbara Liskov lo presentó en una conferencia de 1987 y lo formalizó con Jeannette Wing en 1994: donde el programa espera un objeto de un tipo, cualquier subtipo tiene que poder ocupar su lugar sin sorpresas. Si la clínica agrega citas por videollamada con una clase <code>CitaVirtual(Cita)</code> y su método <code>asignar_consultorio()</code> lanza un error, todo el código que recorre las citas para asignar consultorios se rompe con las virtuales. La herencia prometía algo que la subclase no cumple.</p><p><b>I: principio de segregación de interfaces</b> (<i>Interface Segregation Principle</i>, ISP). Ningún código debería depender de métodos que no usa. Una interfaz <code>Notificador</code> con <code>enviar_correo</code>, <code>enviar_sms</code>, <code>enviar_whatsapp</code> e <code>imprimir_carta</code> obliga a la clase que solo manda correos a implementar tres métodos que lanzan «no soportado». Mejor interfaces pequeñas, y que cada clase implemente las que sabe cumplir.</p><p><b>D: principio de inversión de dependencias</b> (<i>Dependency Inversion Principle</i>, DIP). Los módulos de alto nivel (las reglas de la reserva) no deberían depender de los de bajo nivel (la base de datos concreta); los dos deberían depender de una abstracción. Así se ve en TypeScript y en Python:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">class Agenda {</span>
+<span class="ln">  private repo = new RepositorioSqlite('citas.db'); // la crea ella</span>
+<span class="ln">}</span>
+<span class="ln">class Agenda {</span>
+<span class="ln">  constructor(private repo: RepositorioDeCitas) {}   // la recibe</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">class Agenda:</span>
+<span class="ln">    def __init__(self):</span>
+<span class="ln">        self.repo = RepositorioSqlite("citas.db")   # la crea ella</span>
+<span class="ln"></span>
+<span class="ln">class Agenda:</span>
+<span class="ln">    def __init__(self, repo: RepositorioDeCitas):</span>
+<span class="ln">        self.repo = repo                             # la recibe</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Con la segunda forma, las pruebas pueden pasarle un repositorio falso en memoria y la clínica puede cambiar de base de datos sin tocar la agenda. Cómo se arma eso en un proyecto real, con inyección de dependencias, es el tema del capítulo 6.</p></div><div class="lab" id="04-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>¿Qué principio de SOLID rompe? Fragmentos para diagnosticar</h3></div><p class="hint">Seis fragmentos cortos de la reserva de citas, en Python, TypeScript, Java y Kotlin. Para cada uno, elige qué principio rompe. Recibes la explicación y cómo se arregla, y al final, cuántos acertaste.</p><style>
+[id="04-lab-2"] .s42-cab{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font:600 .82rem var(--f-display);color:var(--muted)}
+[id="04-lab-2"] pre.s42-cod{margin:0;font:400 .78rem/1.55 var(--f-mono);background:var(--paper);border-radius:8px;padding:10px 12px;overflow-x:auto;white-space:pre}
+[id="04-lab-2"] code,[id="04-lab-2"] pre,[id="04-lab-2"] pre *{font-variant-ligatures:none!important}
+[id="04-lab-2"] .s42-letras button{min-width:3.2em}
+[id="04-lab-2"] .s42-letras button b{font:700 1rem var(--f-display);display:block}
+[id="04-lab-2"] .s42-letras button small{font:500 .66rem var(--f-display);color:var(--muted)}
+[id="04-lab-2"] .s42-letras button.s42-bien{border-color:var(--good);background:var(--good-soft)}
+[id="04-lab-2"] .s42-letras button.s42-mal{border-color:var(--warm);background:var(--warm-soft)}
+[id="04-lab-2"] .s42-arreglo{display:none}
+[id="04-lab-2"] .s42-arreglo.s42-ver{display:block}
+[id="04-lab-2"] .s42-puntos{display:flex;gap:6px;flex-wrap:wrap}
+[id="04-lab-2"] .s42-puntos span{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font:600 .7rem var(--f-display)}
+[id="04-lab-2"] .s42-puntos span.s42-bien{border-color:var(--good);background:var(--good-soft)}
+[id="04-lab-2"] .s42-puntos span.s42-mal{border-color:var(--warm);background:var(--warm-soft)}
+[id="04-lab-2"] .s42-puntos span.s42-ahora{box-shadow:0 0 0 3px var(--accent-soft);border-color:var(--accent)}
+</style>
+<div class="s42-cab"><span id="s42-num"></span><span id="s42-leng"></span></div>
+<pre class="s42-cod" id="s42-cod" aria-label="Fragmento para diagnosticar"></pre>
+<div class="btns s42-letras" id="s42-letras" role="group" aria-label="¿Qué principio rompe?">
+  <button type="button" data-p="S"><b>S</b><small>responsabilidad única</small></button>
+  <button type="button" data-p="O"><b>O</b><small>abierto/cerrado</small></button>
+  <button type="button" data-p="L"><b>L</b><small>sustitución de Liskov</small></button>
+  <button type="button" data-p="I"><b>I</b><small>segregación de interfaces</small></button>
+  <button type="button" data-p="D"><b>D</b><small>inversión de dependencias</small></button>
+</div>
+<div class="readout texto" id="s42-out" aria-live="polite"></div>
+<pre class="s42-cod s42-arreglo" id="s42-arreglo" aria-label="Cómo se arregla"></pre>
+<div class="btns">
+  <button type="button" id="s42-ant">Anterior</button>
+  <button type="button" id="s42-sig" class="primary">Siguiente</button>
+</div>
+<div class="s42-puntos" id="s42-puntos" aria-label="Respuestas"></div></div><div class="prose"><p>SOLID no es dogma: aplicado a ciegas en un programa de cien líneas produce interfaces para todo, y eso viola KISS. La señal para aplicarlo es el dolor de un cambio, no la anticipación de uno.</p></div></section>
+<section><h2>Malos olores del código y refactorización segura, paso a paso</h2><div class="prose"><p><b>Refactorizar</b> (<i>refactoring</i>) es cambiar la estructura interna del código para que sea más fácil de entender y de modificar, sin cambiar su comportamiento observable. La definición es de Martin Fowler, en <i>Refactoring</i> (1999, segunda edición en 2018). Lo importante está al final: sin cambiar lo que hace. Agregar una regla nueva no es refactorizar; reordenar el código para que la regla nueva sea fácil de agregar, sí.</p><p>¿Cómo se sabe qué refactorizar? Kent Beck propuso, en el mismo libro, la idea de <b>mal olor</b> (<i>code smell</i>): un síntoma en el código que suele indicar un problema más profundo. No es un error (el programa funciona), es una pista. Algunos olores del catálogo de Fowler, todos presentes en <code>antes.py</code>:</p><ul><li><b>Función larga</b> (<i>long method</i>): <code>procesar</code> hace siete cosas.</li><li><b>Lista larga de parámetros</b> (<i>long parameter list</i>): cinco parámetros de una letra.</li><li><b>Código duplicado</b> (<i>duplicated code</i>): los precios, en el código y en el JSON.</li><li><b>Comentarios</b> (<i>comments</i>) que tapan código confuso: <code># buscar el servicio</code> en lugar de una función <code>buscar_servicio</code>.</li><li><b>Condicionales anidados</b> (<i>nested conditionals</i>): la flecha de cinco niveles.</li><li><b>Código muerto</b> (<i>dead code</i>): <code>n = len(citas)</code> y el <code>import math</code> que nadie usa.</li></ul><p>Cada olor tiene sus refactorizaciones con nombre: <b>extraer función</b> (<i>extract function</i>), <b>renombrar variable</b> (<i>rename variable</i>), <b>reemplazar condicional anidado por cláusulas de guarda</b> (<i>replace nested conditional with guard clauses</i>), <b>reemplazar número mágico por constante simbólica</b>. Fowler las describe como recetas de pasos pequeños, cada uno seguro por sí mismo.</p></div><div class="analogia"><b>Imagínalo así</b><p>Refactorizar es como reordenar una cocina mientras el restaurante sigue abierto. No puedes cerrar un mes para remodelar: mueves un estante a la vez, y después de cada movimiento te aseguras de que los cocineros siguen encontrando todo y los platos siguen saliendo. Si un movimiento rompe algo, lo deshaces enseguida, mientras todavía sabes cuál fue.</p></div><div class="prose"><p>¿Y cómo se asegura uno de que «los platos siguen saliendo»? Con pruebas. Antes de tocar <code>antes.py</code>, Bruno escribió 16 casos que fijan lo que la función hace hoy: una consulta el lunes a las 10:00 cuesta 25 USD y va al Consultorio 1; un sábado se rechaza; una consulta de las 11:45 choca con el almuerzo; con los tres consultorios ocupados no hay lugar. Michael Feathers llama a este tipo <b>pruebas de caracterización</b> (<i>characterization tests</i>), en <i>Working Effectively with Legacy Code</i> (2004): no dicen lo que el código <i>debería</i> hacer, sino lo que <i>hace</i>, para detectar cualquier cambio. Con esa red puesta, el ciclo de cada paso es siempre el mismo:</p></div><figure class="fig fig-flujo" id="04-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 420" style="min-width:760px" role="img" aria-label="El ciclo de la refactorización segura. Paso 1, las pruebas están en verde: es el punto de partida obligatorio. Paso 2, un paso pequeño con nombre, como renombrar x a precio, extraer rechazo_por_almuerzo o cambiar un if anidado por una guarda. Paso 3, correr las pruebas. Paso 4, si siguen en verde se guarda el avance con un commit y se vuelve al paso 1; si alguna se pone en rojo, se deshace el paso, no se depura. A la derecha, la trampa: un paso grande que mezcla cinco cambios y deja una prueba en rojo sin saber cuál la rompió.">
+<defs>
+<marker id="f04d3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<rect x="200" y="20" width="220" height="64" rx="12" class="c-enl"/>
+<text x="310" y="46" class="t t-b k-enl" text-anchor="middle">① Pruebas en verde</text>
+<text x="310" y="66" class="t t-xs t-m" text-anchor="middle">33 PASSED · PUNTO DE PARTIDA</text>
+<rect x="400" y="150" width="240" height="84" rx="12" class="c-tra"/>
+<text x="520" y="174" class="t t-b k-tra" text-anchor="middle">② Un paso pequeño</text>
+<text x="520" y="194" class="t t-s t-mono" text-anchor="middle">renombrar x → precio</text>
+<text x="520" y="210" class="t t-s t-mono" text-anchor="middle">extraer rechazo_por_almuerzo</text>
+<text x="520" y="226" class="t t-s t-mono" text-anchor="middle">if anidado → guarda</text>
+<rect x="200" y="300" width="220" height="64" rx="12" class="c-red"/>
+<text x="310" y="326" class="t t-b k-red" text-anchor="middle">③ Correr las pruebas</text>
+<text x="310" y="346" class="t t-xs t-m t-mono" text-anchor="middle">python -m pytest</text>
+<rect x="20" y="150" width="200" height="84" rx="12" class="caja"/>
+<text x="120" y="176" class="t t-b" text-anchor="middle">④ ¿Verde?</text>
+<text x="120" y="198" class="t t-s" text-anchor="middle">sí: commit y otra vuelta</text>
+<text x="120" y="218" class="t t-s" style="fill:var(--warm)" text-anchor="middle">no: deshacer, no depurar</text>
+<path d="M420 60C500 70 530 100 530 146" class="ln" style="stroke-width:2" marker-end="url(#f04d3-a)"/>
+<path d="M520 234C520 300 470 330 424 332" class="ln" style="stroke-width:2" marker-end="url(#f04d3-a)"/>
+<path d="M200 332C130 330 120 290 120 238" class="ln" style="stroke-width:2" marker-end="url(#f04d3-a)"/>
+<path d="M120 150C120 90 150 60 196 54" class="ln" style="stroke-width:2" marker-end="url(#f04d3-a)"/>
+<text x="40" y="96" class="t t-xs t-m">VERDE</text>
+<path d="M680 20V400" class="ln ln-d"/>
+<text x="700" y="44" class="t t-b" style="fill:var(--warm)">La trampa</text>
+<text x="700" y="66" class="t t-s">un solo paso grande:</text>
+<rect x="700" y="80" width="180" height="22" rx="4" class="caja"/><text x="708" y="96" class="t t-xs">RENOMBRAR TODO</text>
+<rect x="700" y="106" width="180" height="22" rx="4" class="caja"/><text x="708" y="122" class="t t-xs">EXTRAER 7 FUNCIONES</text>
+<rect x="700" y="132" width="180" height="22" rx="4" class="caja"/><text x="708" y="148" class="t t-xs">LEER PRECIOS DEL JSON</text>
+<rect x="700" y="158" width="180" height="22" rx="4" class="caja"/><text x="708" y="174" class="t t-xs">CAMBIAR A GUARDAS</text>
+<rect x="700" y="184" width="180" height="22" rx="4" class="caja"/><text x="708" y="200" class="t t-xs">«SIMPLIFICAR» EL ALMUERZO</text>
+<path d="M790 212V244" class="ln" marker-end="url(#f04d3-a)"/>
+<rect x="700" y="250" width="180" height="50" rx="8" class="d-sis"/>
+<text x="790" y="272" class="t t-s t-b k-sis" text-anchor="middle">1 failed, 32 passed</text>
+<text x="790" y="290" class="t t-xs t-m" text-anchor="middle">¿CUÁL DE LOS CINCO?</text>
+<text x="700" y="330" class="t t-s">Con pasos pequeños,</text>
+<text x="700" y="348" class="t t-s">el último paso es</text>
+<text x="700" y="366" class="t t-s">siempre el culpable.</text>
+</svg></div><figcaption><b>El ciclo de la refactorización segura.</b> Un círculo de cuatro pasos. ① Las pruebas están en verde: es el punto de partida obligatorio. ② Un paso pequeño con nombre: renombrar <code>x</code> a <code>precio</code>, extraer <code>rechazo_por_almuerzo</code>, cambiar un <code>if</code> anidado por una guarda. ③ Correr las pruebas. ④ Si siguen en verde, se guarda el avance (un commit) y se vuelve a ①; si alguna se pone en rojo, se deshace el paso, no se depura. A un costado, la trampa: un paso grande que mezcla cinco cambios y deja una prueba en rojo, sin saber cuál de los cinco la rompió.</figcaption></figure><div class="prose"><p>El laboratorio te deja hacer ese recorrido con una versión corta de la función. Cada botón aplica una refactorización con nombre, y las seis pruebas corren después de cada clic. Uno de los botones es una trampa: parece una mejora inocente y cambia el comportamiento.</p></div><div class="lab" id="04-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Refactorizador: aplica una refactorización a la vez a un fragmento con mal olor y mira cómo cambia, sin romper sus pruebas</h3></div><p class="hint">Aplica las refactorizaciones en el orden que quieras y mira cómo cambian el código, sus medidas (líneas, anidamiento, complejidad, números mágicos, nombres de una letra) y las seis pruebas. Después prueba el «atajo» y mira qué prueba lo detecta. Puedes deshacer cada paso.</p><style>
+[id="04-lab-1"] .r41-cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px;align-items:start}
+@media (max-width:640px){[id="04-lab-1"] .r41-cols{grid-template-columns:minmax(0,1fr)}}
+[id="04-lab-1"] pre.r41-cod{margin:0;font:400 .78rem/1.55 var(--f-mono);background:var(--paper);border-radius:8px;padding:10px 12px;overflow-x:auto;white-space:pre;min-height:200px}
+[id="04-lab-1"] pre.r41-cod .r41-n{color:var(--muted);user-select:none}
+[id="04-lab-1"] pre.r41-cod .r41-nuevo{background:var(--good-soft)}
+[id="04-lab-1"] pre.r41-cod .r41-trampa{background:var(--warm-soft)}
+[id="04-lab-1"] code,[id="04-lab-1"] pre,[id="04-lab-1"] pre *{font-variant-ligatures:none!important}
+[id="04-lab-1"] .r41-caja{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--card);display:grid;gap:6px;min-width:0}
+[id="04-lab-1"] .r41-caja b.r41-rot{font:600 .72rem var(--f-display);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+[id="04-lab-1"] ul.r41-pruebas{list-style:none;margin:0;padding:0;font:400 .78rem/1.6 var(--f-mono)}
+[id="04-lab-1"] ul.r41-pruebas li.r41-ok::before{content:"✔ ";color:var(--good);font-weight:700}
+[id="04-lab-1"] ul.r41-pruebas li.r41-mal{color:var(--warm);font-weight:600}
+[id="04-lab-1"] ul.r41-pruebas li.r41-mal::before{content:"✖ "}
+[id="04-lab-1"] table.r41-med{border-collapse:collapse;font:400 .8rem var(--f-display);width:100%}
+[id="04-lab-1"] table.r41-med td{padding:2px 4px;border-bottom:1px solid var(--line)}
+[id="04-lab-1"] table.r41-med td:last-child{text-align:right;font-family:var(--f-mono)}
+[id="04-lab-1"] table.r41-med td.r41-bien{color:var(--good);font-weight:600}
+[id="04-lab-1"] .btns button.r41-atajo[aria-pressed="true"]{border-color:var(--warm);color:var(--warm)}
+</style>
+<p class="hint">Una versión corta de la regla de la reserva: devuelve el precio de la cita o <code>None</code> si no se puede reservar. Las seis pruebas usan el lunes 2 de marzo de 2026 y «ahora» a las 07:00. Las pruebas de este laboratorio comparan el resultado de cada versión; las de verdad están en <code>cap04_codigo_limpio/test_reserva.py</code>.</p>
+<div class="btns" id="r41-refs" role="group" aria-label="Refactorizaciones">
+  <button type="button" data-r="M" aria-pressed="false">Quitar código muerto y el comentario que miente</button>
+  <button type="button" data-r="N" aria-pressed="false">Renombrar</button>
+  <button type="button" data-r="C" aria-pressed="false">Números mágicos a constantes</button>
+  <button type="button" data-r="G" aria-pressed="false">Cláusulas de guarda</button>
+  <button type="button" data-r="E" aria-pressed="false">Extraer función del precio</button>
+</div>
+<div class="btns">
+  <button type="button" data-r="T" class="r41-atajo" aria-pressed="false">Atajo: «simplificar» el borde de las 2 horas</button>
+  <button type="button" id="r41-deshacer">Deshacer el último paso</button>
+</div>
+<div class="r41-cols">
+  <pre class="r41-cod" id="r41-cod" aria-label="Código actual"></pre>
+  <div style="display:grid;gap:10px;min-width:0">
+    <div class="r41-caja"><b class="r41-rot">Pruebas</b><ul class="r41-pruebas" id="r41-pruebas"></ul></div>
+    <div class="r41-caja"><b class="r41-rot">Medidas</b><table class="r41-med" id="r41-med"></table></div>
+  </div>
+</div>
+<div class="readout texto" id="r41-out" aria-live="polite"></div></div><div class="prose"><p>En el proyecto hay un ejemplo de la trampa a tamaño real. <code>refactor_roto.py</code> es una copia de <code>despues.py</code> en la que alguien «simplificó» la regla del almuerzo para que mire solo la hora de inicio: <code>if inicio.hour == desde.hour</code>. Se lee mejor que la original, y está mal: una consulta de 30 minutos a las 11:45 empieza fuera del almuerzo pero termina a las 12:15. Las pruebas lo atrapan en el acto.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Refactoriza con la red de pruebas puesta</h3></div><p>Vas a cambiar <code>antes.py</code> paso a paso, corriendo las pruebas después de cada cambio, y a ver cómo atrapan un error. Si todavía no tienes el proyecto, el capítulo 3 explica cómo descargarlo y crear el entorno virtual. Desde la carpeta <code>citas-ejemplo</code>, con el entorno virtual activado:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python -m pytest cap04_codigo_limpio</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pytest cap04_codigo_limpio/rojo_refactor.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Corre el primer comando: es tu punto de partida en verde.</span></li><li><span>Abre <code>cap04_codigo_limpio/antes.py</code> en tu editor. Renombra <code>x</code> a <code>precio</code> dentro de <code>procesar</code> (en Visual Studio Code o PyCharm, con F2 sobre la variable) y corre el primer comando otra vez.</span></li><li><span>Cambia <code>if t == None:</code> por <code>if t is None:</code> y <code>if libre == True:</code> por <code>if libre:</code>. Corre las pruebas.</span></li><li><span>Ahora un error a propósito: cambia <code>(d - h) &gt;= timedelta(hours=2)</code> por <code>(d - h) &gt; timedelta(hours=2)</code>. Corre las pruebas, lee qué caso falla y deshaz el cambio con Ctrl+Z (en macOS, Cmd+Z).</span></li><li><span>Corre el segundo comando, la refactorización rota, y lee qué caso falla.</span></li></ol><p><b>Qué observar:</b> el punto de partida termina en <code>33 passed</code>: los 16 casos contra <code>antes.py</code>, los mismos 16 contra <code>despues.py</code> y una prueba más. Después de renombrar y de cambiar las comparaciones sigue en verde, porque no cambiaste lo que la función hace. El <code>&gt;</code> en lugar de <code>&gt;=</code> rompe un solo caso, <code>test_antes[justo dos horas antes]</code>: una cita exactamente dos horas después de «ahora» ya no se acepta, y la prueba te dice cuál regla tocaste. La refactorización rota falla en <code>cruza el comienzo del almuerzo</code> (<code>1 failed, 15 passed</code>). Ninguno de estos errores habría hecho caer el programa: solo una prueba los ve.</p></div><div class="prose"><p>Las pruebas de caracterización fijan lo que se probó, no todo lo que el programa hace. Con los servicios de la clínica, de 15 y 30 minutos, <code>antes.py</code> y <code>despues.py</code> responden igual en todo. Pero si algún día hubiera un servicio de 90 minutos, <code>antes.py</code> dejaría pasar una cita de 11:30 a 13:00, que cruza todo el almuerzo, y <code>despues.py</code> no. Ninguno de los 16 casos lo cubre. Cuánto y cómo probar es el tema del capítulo 8.</p></div></section>
+<section><h2>Deuda técnica: qué es, cómo se mide y cuándo se paga</h2><div class="prose"><p>En 1992, Ward Cunningham, uno de los firmantes del Manifiesto Ágil, escribió un informe para la conferencia OOPSLA sobre un sistema financiero que su equipo construía, y usó una metáfora que se quedó para siempre: entregar código que todavía no refleja bien lo que el equipo entiende del problema es como <b>pedir un préstamo</b>. Permite ir más rápido hoy, y está bien hacerlo, siempre que se pague pronto reescribiendo el código con lo aprendido. Si no se paga, cada cambio futuro cuesta un poco más: esos son los <b>intereses</b>. A eso se lo llama <b>deuda técnica</b> (<i>technical debt</i>).</p><p><code>antes.py</code> es deuda: Bruno la escribió rápido para mostrarle algo a Joaquín en la revisión del sprint, y fue una buena decisión. Los intereses aparecieron con el primer cambio de Lucía, cuando entender la función costó más que hacer el cambio. Martin Fowler propuso en 2009 un cuadrante para distinguir tipos de deuda según dos preguntas: ¿fue <b>deliberada</b> o <b>inadvertida</b>? ¿Fue <b>prudente</b> o <b>imprudente</b>?</p></div><figure class="fig fig-comparacion" id="04-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 400" style="min-width:760px" role="img" aria-label="El cuadrante de la deuda técnica y sus intereses. A la izquierda, cuatro casillas según dos preguntas: deliberada o inadvertida, imprudente o prudente. Deliberada e imprudente: no hay tiempo para diseñar. Deliberada y prudente: entregamos ahora y pagamos después, como la primera versión de la reserva para la demo. Inadvertida e imprudente: qué es eso de separar en capas. Inadvertida y prudente: ahora sabemos cómo deberíamos haberlo hecho. A la derecha, el costo de cada cambio a lo largo de ocho sprints: sin pagar la deuda, el costo sube sprint a sprint; con una refactorización en el sprint 3, sube un poco ese sprint y luego baja y se mantiene. Las curvas son ilustrativas.">
+<text x="250" y="28" class="t t-b" text-anchor="middle">El cuadrante de Fowler (2009)</text>
+<text x="160" y="56" class="t t-xs t-m" text-anchor="middle">IMPRUDENTE</text>
+<text x="350" y="56" class="t t-xs t-m" text-anchor="middle">PRUDENTE</text>
+<text x="40" y="130" class="t t-xs t-m" text-anchor="middle" transform="rotate(-90 40 130)">DELIBERADA</text>
+<text x="40" y="270" class="t t-xs t-m" text-anchor="middle" transform="rotate(-90 40 270)">INADVERTIDA</text>
+<rect x="66" y="66" width="186" height="130" rx="10" class="d-sis"/>
+<text x="159" y="112" class="t t-s" text-anchor="middle">«No hay tiempo</text>
+<text x="159" y="130" class="t t-s" text-anchor="middle">para diseñar»</text>
+<rect x="258" y="66" width="186" height="130" rx="10" class="c-enl"/>
+<text x="351" y="104" class="t t-s" text-anchor="middle">«Entregamos ahora</text>
+<text x="351" y="122" class="t t-s" text-anchor="middle">y pagamos después»</text>
+<text x="351" y="150" class="t t-xs t-m" text-anchor="middle">ANTES.PY PARA LA DEMO</text>
+<text x="351" y="166" class="t t-xs t-m" text-anchor="middle">DEL SPRINT</text>
+<rect x="66" y="202" width="186" height="130" rx="10" class="d-sis"/>
+<text x="159" y="250" class="t t-s" text-anchor="middle">«¿Qué es eso de</text>
+<text x="159" y="268" class="t t-s" text-anchor="middle">separar en capas?»</text>
+<rect x="258" y="202" width="186" height="130" rx="10" class="c-red"/>
+<text x="351" y="250" class="t t-s" text-anchor="middle">«Ahora sabemos cómo</text>
+<text x="351" y="268" class="t t-s" text-anchor="middle">deberíamos haberlo hecho»</text>
+<text x="250" y="360" class="t t-xs t-m" text-anchor="middle">LA DEUDA PRUDENTE ES UNA DECISIÓN; LA IMPRUDENTE, UN DESCUIDO</text>
+<path d="M480 20V380" class="ln ln-d"/>
+<text x="680" y="28" class="t t-b" text-anchor="middle">Los intereses: costo de cada cambio</text>
+<path d="M530 320H870M530 320V60" class="ln"/>
+<text x="520" y="66" class="t t-xs t-m" text-anchor="end">ALTO</text>
+<text x="520" y="320" class="t t-xs t-m" text-anchor="end">BAJO</text>
+<g class="t t-xs t-m" text-anchor="middle">
+<text x="560" y="338">1</text><text x="600" y="338">2</text><text x="640" y="338">3</text><text x="680" y="338">4</text><text x="720" y="338">5</text><text x="760" y="338">6</text><text x="800" y="338">7</text><text x="840" y="338">8</text>
+</g>
+<text x="700" y="358" class="t t-xs t-m" text-anchor="middle">SPRINT</text>
+<polyline points="560,270 600,255 640,236 680,214 720,188 760,158 800,124 840,86" style="fill:none;stroke:var(--warm);stroke-width:2.5"/>
+<polyline points="560,270 600,255 640,226 680,262 720,262 760,260 800,262 840,260" style="fill:none;stroke:var(--good);stroke-width:2.5"/>
+<text x="846" y="82" class="t t-s" style="fill:var(--warm)" text-anchor="end">sin pagar</text>
+<text x="846" y="252" class="t t-s" style="fill:var(--good)" text-anchor="end">refactorizar en el sprint 3</text>
+<path d="M640 226V200" class="ln ln-d"/>
+<text x="640" y="194" class="t t-xs t-m" text-anchor="middle">PAGO</text>
+<text x="700" y="380" class="t t-xs t-m" text-anchor="middle">CURVAS ILUSTRATIVAS, SIN DATOS REALES</text>
+</svg></div><figcaption><b>El cuadrante de la deuda técnica y sus intereses.</b> A la izquierda, cuatro casillas. Deliberada e imprudente: «no hay tiempo para diseñar». Deliberada y prudente: «entregamos ahora y pagamos después», como la primera versión de la reserva para la demo. Inadvertida e imprudente: «¿qué es eso de separar en capas?». Inadvertida y prudente: «ahora sabemos cómo deberíamos haberlo hecho». A la derecha, dos curvas del costo de cada cambio a lo largo de los sprints: con la deuda sin pagar, el costo sube sprint a sprint; con una refactorización en el sprint 3, baja y se mantiene.</figcaption></figure><div class="prose"><p>¿Cómo se mide? No hay una sola cifra, pero sí señales que se pueden contar:</p><ul><li><b>Avisos de herramientas</b>: cuántos problemas marca una herramienta como Ruff, cuántas funciones pasan el límite de complejidad. Ruff le encuentra 6 problemas a <code>antes.py</code> y 0 a <code>despues.py</code>.</li><li><b>Estimaciones de remediación</b>: plataformas como SonarQube (un ejemplo del mercado, con alternativas como CodeClimate o Codacy) estiman cuánto tiempo llevaría arreglar cada problema y lo suman como «deuda» en horas o días.</li><li><b>Puntos calientes</b> (<i>hotspots</i>): los archivos que más cambian y a la vez son más complejos. Un archivo feo que nadie toca no cobra intereses; uno feo que se cambia cada semana, sí. Adam Tornhill desarrolló esta idea en <i>Your Code as a Crime Scene</i> (2015), cruzando el historial de Git con la complejidad.</li><li><b>Señales del equipo</b>: el tiempo de ciclo del capítulo 3 que crece sin que las historias sean más grandes, los errores que reaparecen en el mismo módulo, la frase «eso mejor no lo toques».</li></ul><p>¿Cuándo se paga? La respuesta corta: cuando cobra intereses. Tres estrategias comunes, que se combinan:</p><ol class="steps"><li><span><b>La regla del boy scout</b> (<i>boy scout rule</i>, la regla del explorador): dejar el código un poco mejor de lo que lo encontraste, cada vez que pasas por él. Martin la tomó del lema de los scouts sobre el campamento. Es el patrón de este capítulo y la forma más barata de pagar, porque se hace justo donde se está trabajando.</span></li><li><span><b>Antes de un cambio</b>: Kent Beck lo resumió así: primero haz que el cambio sea fácil (puede ser difícil), después haz el cambio fácil. Si Lucía pide la regla de las tres horas, primero se refactoriza para que la regla viva en un solo lugar, y después se cambia ese lugar.</span></li><li><span><b>Deuda visible en el backlog</b>: lo que no cabe en el día a día va como tarjeta, con su costo y su beneficio explicados en términos que Lucía pueda priorizar («cada cambio en las reglas de reserva tarda el doble»).</span></li></ol><p>Lo que casi nunca funciona es detener todo un sprint para limpiar: compite con las historias de negocio y, cuando gana, mezcla cientos de cambios sin una red que los proteja.</p></div></section>
+<section><h2>Convenciones y formato automático, según algunos lineamientos de referencia</h2><div class="prose"><p>Hay decisiones de estilo sin respuesta correcta, pero que necesitan una respuesta compartida: ¿cuatro espacios o dos? ¿Comillas simples o dobles? ¿Dónde se parte una línea larga? Discutirlas en cada revisión de código es tiempo perdido. Los lineamientos de desarrollo de muchos equipos resuelven esto con tres acuerdos que conviene copiar.</p><p><b>Primero, una guía de estilo pública.</b> En Python es <b>PEP 8</b>, la guía de estilo que Guido van Rossum, Barry Warsaw y luego Alyssa Coghlan escribieron en 2001: cuatro espacios por nivel, <code>snake_case</code> para funciones y variables, <code>PascalCase</code> para clases, <code>MAYUSCULAS</code> para constantes, los <code>import</code> arriba y agrupados. Cada lenguaje tiene la suya: Go trae <code>gofmt</code> en el propio lenguaje, Rust tiene <code>rustfmt</code>, y en JavaScript y TypeScript es común Prettier.</p><p><b>Segundo, que el formato lo aplique una máquina.</b> Un <b>formateador</b> (<i>formatter</i>) reescribe el código con un estilo fijo, y así nadie discute el formato porque nadie lo elige. En Python, Black (2018) popularizó la idea de un formateador con casi ninguna opción, y Ruff, de la empresa Astral, escrito en Rust y mucho más rápido, trae un formateador compatible con Black: <code>ruff format</code>.</p><p><b>Tercero, un linter que avise de los problemas.</b> Un <b>linter</b> (<i>linter</i>, por la herramienta <code>lint</code> de Unix de 1978, que buscaba «pelusas» en programas en C) lee el código sin ejecutarlo y avisa de errores probables y malas prácticas: imports que no se usan, variables que nadie lee, un <code>open</code> sin cerrar. <code>ruff check</code> reemplaza a varias herramientas que antes se instalaban por separado (Flake8, isort, pyupgrade y otras). Desde la versión 0.16, de julio de 2026, Ruff activa por defecto más de 400 reglas, en lugar de las 59 de antes. En el proyecto del curso la configuración vive en <code>pyproject.toml</code>, que fija el largo de línea en 100 y la versión de Python en 3.11.</p></div><figure class="fig fig-flujo" id="04-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 360" style="min-width:760px" role="img" aria-label="Dónde corre cada herramienta. Cuatro etapas de izquierda a derecha. 1, en el editor al guardar: ruff format acomoda el archivo y los avisos de ruff check aparecen subrayados. 2, antes de cada commit: un gancho de pre-commit corre las dos herramientas y detiene el commit si algo falla. 3, en la integración continua: cada pull request corre ruff format --check, ruff check y las pruebas, y si algo falla no se puede integrar. 4, en la revisión de código: las personas hablan de diseño y de nombres, no de espacios. Debajo, lo que cuesta arreglar un problema en cada etapa: segundos, segundos, minutos y una conversación.">
+<defs>
+<marker id="f04d5-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<rect x="20" y="30" width="190" height="200" rx="12" class="c-apl"/>
+<text x="115" y="58" class="t t-b k-apl" text-anchor="middle">① Editor</text>
+<text x="115" y="76" class="t t-xs t-m" text-anchor="middle">AL GUARDAR</text>
+<text x="34" y="108" class="t t-s t-mono">ruff format</text>
+<text x="34" y="126" class="t t-s">acomoda el archivo</text>
+<text x="34" y="156" class="t t-s t-mono">ruff check</text>
+<text x="34" y="174" class="t t-s">subraya F401, B006…</text>
+<text x="34" y="204" class="t t-xs t-m">EXTENSIÓN DEL EDITOR</text>
+<rect x="240" y="30" width="190" height="200" rx="12" class="c-tra"/>
+<text x="335" y="58" class="t t-b k-tra" text-anchor="middle">② Antes del commit</text>
+<text x="335" y="76" class="t t-xs t-m" text-anchor="middle">GANCHO (HOOK)</text>
+<text x="254" y="108" class="t t-s t-mono">pre-commit</text>
+<text x="254" y="126" class="t t-s">corre format y check</text>
+<text x="254" y="156" class="t t-s">si algo falla,</text>
+<text x="254" y="174" class="t t-s">el commit no se hace</text>
+<text x="254" y="204" class="t t-xs t-m">EN TU COMPUTADORA</text>
+<rect x="460" y="30" width="190" height="200" rx="12" class="c-red"/>
+<text x="555" y="58" class="t t-b k-red" text-anchor="middle">③ Integración</text>
+<text x="555" y="76" class="t t-xs t-m" text-anchor="middle">CONTINUA (CI)</text>
+<text x="474" y="108" class="t t-s t-mono">ruff format --check</text>
+<text x="474" y="126" class="t t-s t-mono">ruff check</text>
+<text x="474" y="144" class="t t-s t-mono">python -m pytest</text>
+<text x="474" y="174" class="t t-s">rojo: no se integra</text>
+<text x="474" y="204" class="t t-xs t-m">EN CADA PULL REQUEST</text>
+<rect x="680" y="30" width="200" height="200" rx="12" class="c-enl"/>
+<text x="780" y="58" class="t t-b k-enl" text-anchor="middle">④ Revisión</text>
+<text x="780" y="76" class="t t-xs t-m" text-anchor="middle">ENTRE PERSONAS</text>
+<text x="694" y="108" class="t t-s">diseño, nombres,</text>
+<text x="694" y="126" class="t t-s">pruebas que faltan</text>
+<text x="694" y="156" class="t t-s">nunca espacios</text>
+<text x="694" y="174" class="t t-s">ni comillas</text>
+<text x="694" y="204" class="t t-xs t-m">CAPÍTULO 10</text>
+<path d="M210 130H236" class="ln" style="stroke-width:2" marker-end="url(#f04d5-a)"/>
+<path d="M430 130H456" class="ln" style="stroke-width:2" marker-end="url(#f04d5-a)"/>
+<path d="M650 130H676" class="ln" style="stroke-width:2" marker-end="url(#f04d5-a)"/>
+<path d="M20 262H880" class="ln"/>
+<text x="20" y="252" class="t t-xs t-m">LO QUE CUESTA ARREGLARLO AHÍ</text>
+<circle cx="115" cy="262" r="6" class="c-enl"/><text x="115" y="288" class="t t-s" text-anchor="middle">segundos</text>
+<circle cx="335" cy="262" r="6" class="c-enl"/><text x="335" y="288" class="t t-s" text-anchor="middle">segundos</text>
+<circle cx="555" cy="262" r="7" class="c-fis"/><text x="555" y="288" class="t t-s" text-anchor="middle">minutos (esperar la CI)</text>
+<circle cx="780" cy="262" r="8" class="d-sis"/><text x="780" y="288" class="t t-s" text-anchor="middle">una conversación</text>
+<text x="450" y="330" class="t t-s t-m" text-anchor="middle">Lo que una máquina puede decidir, lo decide una máquina, lo antes posible.</text>
+<text x="450" y="348" class="t t-xs t-m" text-anchor="middle">LA CONFIGURACIÓN DE PRE-COMMIT Y DE LA CI ES TEMA DE DEVOPS</text>
+</svg></div><figcaption><b>Dónde corre cada herramienta.</b> Cuatro etapas de izquierda a derecha. ① En el editor, al guardar: <code>ruff format</code> acomoda el archivo y los avisos de <code>ruff check</code> aparecen subrayados. ② Antes de cada commit, un gancho (<i>hook</i>) de pre-commit corre las dos herramientas y detiene el commit si algo falla. ③ En la integración continua, cada <i>pull request</i> corre <code>ruff format --check</code>, <code>ruff check</code> y las pruebas; si algo falla, no se puede integrar. ④ En la revisión de código, las personas hablan de diseño y de nombres, no de espacios. Debajo de cada etapa, lo que cuesta arreglar un problema allí: segundos en el editor, minutos en la integración continua, una conversación en la revisión.</figcaption></figure><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Pásale Ruff a la versión con mal olor</h3></div><p>Vas a ver qué encuentra Ruff en <code>antes.py</code> y en <code>despues.py</code>, a medir la complejidad y a dejar que Ruff arregle lo que puede arreglar sin riesgo. Desde la carpeta <code>citas-ejemplo</code>, con el entorno virtual activado:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>ruff check --output-format concise cap04_codigo_limpio/antes.py cap04_codigo_limpio/despues.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ruff check --output-format concise --extend-select E7 cap04_codigo_limpio/antes.py cap04_codigo_limpio/despues.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ruff check --select C901 --output-format concise cap04_codigo_limpio/antes.py cap04_codigo_limpio/despues.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ruff format --diff cap04_codigo_limpio/antes.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ruff check --fix cap04_codigo_limpio/antes.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pytest cap04_codigo_limpio</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Lee los avisos del primer comando: el código de cada regla (<code>F401</code>, <code>B006</code>, <code>SIM115</code>…), la línea y el mensaje. ¿De qué archivo son todos?</span></li><li><span>Con el segundo, agrega la familia <code>E7</code> de pycodestyle y busca las dos líneas nuevas.</span></li><li><span>Con el tercero, mira la complejidad de <code>procesar</code>.</span></li><li><span>Con el cuarto, mira qué cambiaría el formateador sin escribir nada.</span></li><li><span>Con el quinto, deja que Ruff arregle lo seguro, y con el último confirma que las pruebas siguen en verde.</span></li></ol><p><b>Qué observar:</b> Ruff encuentra seis problemas, todos en <code>antes.py</code> y ninguno en <code>despues.py</code>: el bloque de imports desordenado (<code>I001</code>), <code>math</code> importado sin usar (<code>F401</code>), una lista como valor por defecto de un parámetro (<code>B006</code>, un error clásico de Python, porque la lista se comparte entre llamadas), un <code>open</code> sin <code>with</code> (<code>SIM115</code>), la variable <code>n</code> que nadie usa (<code>F841</code>) y dos <code>if</code> que podrían ser uno (<code>SIM102</code>). Con <code>E7</code> aparecen <code>E712</code> y <code>E711</code>, las comparaciones con <code>True</code> y con <code>None</code>, que Ruff dejó de activar por defecto en la versión 0.16. La complejidad de <code>procesar</code> es 16, contra un máximo de 10. <code>--fix</code> arregla solo dos (<code>Found 6 errors (2 fixed, 4 remaining).</code>) porque los otros arreglos podrían cambiar lo que hace el programa, y Ruff no los aplica sin que se lo pidas; las pruebas siguen en <code>33 passed</code>. En macOS y Linux las rutas salen con <code>/</code>.</p></div><div class="ml"><b>En la práctica</b><p><b>Dónde vive esto hoy.</b> En pocos años, Ruff se volvió muy común en los equipos de Python, y muchos proyectos de código abierto migraron a él desde Flake8 y Black. Los editores lo integran con extensiones oficiales (Visual Studio Code, PyCharm, Neovim) y arreglan el archivo al guardar. El gancho de <a href="https://pre-commit.com/" target="_blank" rel="noopener">pre-commit</a> y el paso de integración continua que bloquea una <i>pull request</i> con avisos son configuración de <a href="https://aaramirez.github.io/devops/temario.html" target="_blank" rel="noopener">DevOps</a>. En otros lenguajes la cadena es la misma con otras herramientas: ESLint y Prettier o Biome en JavaScript y TypeScript, <code>gofmt</code> y <code>go vet</code> en Go, <code>rustfmt</code> y Clippy en Rust, ktlint en Kotlin. Los editores, además, refactorizan con seguridad: renombrar un símbolo (F2), extraer una función. En TypeScript, renombrar con el compilador en lugar de buscar y reemplazar es uno de los argumentos centrales del <a href="https://aaramirez.github.io/typescript/01-el-problema.html" target="_blank" rel="noopener">capítulo 1 del curso de TypeScript</a>.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p><b>Dejar el código un poco mejor de lo que lo encontraste.</b> El problema era una función que funciona y que nadie quiere tocar, porque cuesta entenderla y cualquier cambio da miedo. La respuesta no es una regla, sino varios hábitos que se refuerzan entre sí: nombres que explican, funciones pequeñas que hacen una cosa con cláusulas de guarda, comentarios que dicen por qué, cada conocimiento en un solo lugar (DRY), lo más simple que resuelve el problema de hoy (KISS y YAGNI) y, cuando el código crece, los cinco principios SOLID. Para llegar ahí desde un código con mal olor se refactoriza en pasos pequeños con nombre, con pruebas de caracterización que corren después de cada paso y avisan si algo cambió. La deuda técnica es legítima si se toma a propósito y se paga cuando cobra intereses, y lo que una máquina puede decidir (el formato, los imports, las variables sin usar) lo decide una máquina, como Ruff, para que la revisión entre personas hable de diseño. En el capítulo siguiente verás soluciones con nombre para problemas de diseño que se repiten: los patrones.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué el comentario «Devuelve True si la cita es válida» de <code>antes.py</code> es peor que no tener comentario?</summary><p>Porque es falso: la función devuelve un diccionario. Los comentarios no se ejecutan ni se prueban, así que envejecen sin que nadie lo note, y el lector confía en ellos.</p></details><details><summary>¿Qué conocimiento está repetido en <code>antes.py</code> y qué problema puede causar?</summary><p>Los precios y las duraciones de los servicios, que están en el código y en <code>datos/clinica.json</code>. Si alguien cambia el JSON, las pantallas mostrarán el precio nuevo y la reserva seguirá cobrando el viejo.</p></details><details><summary>¿Qué es una cláusula de guarda y qué problema resuelve?</summary><p>Una condición al principio que sale de la función apenas encuentra un problema (<code>if error: return ...</code>). Evita anidar el camino normal dentro de varios <code>if</code> y deja cada mensaje de error junto a la condición que lo produce.</p></details><details><summary>Una clase <code>Reserva</code> valida las reglas, guarda en la base de datos y arma el correo de confirmación. ¿Qué principio rompe y por qué?</summary><p>El de responsabilidad única: cambia por tres razones y ante tres actores distintos (las reglas de Lucía, la base de datos de Bruno, el texto del correo de Joaquín).</p></details><details><summary>¿Qué es una prueba de caracterización y por qué se escribe antes de refactorizar?</summary><p>Una prueba que fija lo que el código hace hoy, no lo que debería hacer. Se escribe antes para que cualquier cambio de comportamiento durante la refactorización la ponga en rojo.</p></details><details><summary>¿Por qué <code>ruff check --fix</code> arregla solo dos de los seis avisos de <code>antes.py</code>?</summary><p>Porque solo aplica sin pedir permiso los arreglos seguros, que no cambian lo que hace el programa (ordenar imports, quitar uno sin usar). Los demás, como cambiar el valor por defecto de un parámetro, podrían cambiar el comportamiento y los deja para una persona.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Por qué en Python una lista como valor por defecto de un parámetro (<code>citas=[]</code>) se comparte entre llamadas?<small>Pista: busca «Python mutable default argument evaluated once».</small></li><li>¿Qué es la complejidad cognitiva y en qué se diferencia de la complejidad ciclomática de McCabe?<small>Pista: busca «cognitive complexity G. Ann Campbell».</small></li><li>¿Qué es la «ley de Conway» y qué relación tiene con el principio de responsabilidad única?<small>Pista: busca «Conway's law 1968 organizations design systems».</small></li><li>¿Qué es el <i>mutation testing</i> y cómo ayuda a saber si unas pruebas de caracterización son suficientes?<small>Pista: busca «mutation testing mutmut Python».</small></li><li>¿Por qué Ruff está escrito en Rust y no en Python, y qué otras herramientas de Python siguieron el mismo camino?<small>Pista: busca «Python tooling written in Rust uv ruff».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://peps.python.org/pep-0008/" target="_blank" rel="noopener">PEP 8: guía de estilo para el código Python <small>la guía oficial de estilo de Python, en inglés</small></a><a class="vid" href="https://docs.astral.sh/ruff/" target="_blank" rel="noopener">Ruff <small>la documentación del linter y formateador, con la lista de [reglas por defecto](https://docs.astral.sh/ruff/default-rules/), en inglés</small></a><a class="vid" href="https://refactoring.com/catalog/" target="_blank" rel="noopener">Catálogo de refactorizaciones <small>las refactorizaciones del libro de Martin Fowler, cada una con su nombre y sus pasos, en inglés</small></a><a class="vid" href="https://refactoring.guru/es/refactoring/smells" target="_blank" rel="noopener">Malos olores del código <small>un catálogo ilustrado de olores y de las refactorizaciones que los curan, en español</small></a><a class="vid" href="https://martinfowler.com/bliki/TechnicalDebtQuadrant.html" target="_blank" rel="noopener">Technical Debt Quadrant <small>el cuadrante de Martin Fowler sobre los tipos de deuda técnica, en inglés</small></a><a class="vid" href="https://wiki.c2.com/?WardExplainsDebtMetaphor" target="_blank" rel="noopener">Ward Explains Debt Metaphor <small>Ward Cunningham explica, en sus palabras, qué quiso decir con la metáfora de la deuda, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="04-lab-2"]');
+  const $=s=>raiz.querySelector(s);
+  const F=[
+    {leng:'Python',p:'S',cod:'class Reserva:\n    def validar(self): ...          # reglas de la clínica\n    def guardar(self): ...          # SQL contra la base de datos\n    def enviar_correo(self): ...    # texto y servidor de correo\n    def precio_con_descuento(self): ...',
+     por:'Reserva cambia por tres razones y ante tres actores: Lucía cuando cambia una regla, Bruno cuando cambia la base de datos y Joaquín cuando quiere otro texto en el correo. Un cambio en uno puede romper lo de los otros.',
+     fix:'class Reserva:              # solo las reglas\n    def validar(self): ...\n\nclass RepositorioDeCitas:   # solo la base de datos\n    def guardar(self, reserva): ...\n\nclass Confirmaciones:       # solo el correo\n    def enviar(self, reserva): ...'},
+    {leng:'Python',p:'O',cod:'def precio(servicio):\n    if servicio == "consulta":\n        return 25.0\n    elif servicio == "control":\n        return 15.0\n    elif servicio == "vacuna":\n        return 10.0\n    # ¿Nutrición? Otro elif, y volver a probar todo',
+     por:'Cada servicio nuevo obliga a modificar esta función, que ya funcionaba y ya estaba probada. Está cerrada a la extensión y abierta a la modificación: al revés de lo que pide el principio.',
+     fix:'# Los servicios se leen de datos/clinica.json:\ndef precio(clinica, codigo):\n    servicio = buscar_servicio(clinica, codigo)\n    return servicio["precio"]\n# Un servicio nuevo es una línea en el JSON;\n# esta función no cambia.'},
+    {leng:'Java',p:'L',cod:'class Cita {\n  Consultorio asignarConsultorio() { ... }\n}\nclass CitaVirtual extends Cita {\n  @Override\n  Consultorio asignarConsultorio() {\n    throw new UnsupportedOperationException();\n  }\n}',
+     por:'El código que recorre una lista de Cita y asigna consultorios se cae cuando le toca una CitaVirtual. La subclase no puede ocupar el lugar de la clase base sin sorpresas: la herencia prometía algo que no cumple.',
+     fix:'interface Cita { LocalDateTime inicio(); }\nclass CitaPresencial implements Cita {\n  Consultorio consultorio() { ... }\n}\nclass CitaVirtual implements Cita {\n  URI enlace() { ... }\n}\n// Asignar consultorio solo se pide a las presenciales.'},
+    {leng:'TypeScript',p:'I',cod:"interface Notificador {\n  enviarCorreo(c: Cita): void;\n  enviarSms(c: Cita): void;\n  enviarWhatsapp(c: Cita): void;\n  imprimirCarta(c: Cita): void;\n}\nclass NotificadorCorreo implements Notificador {\n  enviarCorreo(c: Cita) { /* ... */ }\n  enviarSms() { throw new Error('no soportado'); }\n  enviarWhatsapp() { throw new Error('no soportado'); }\n  imprimirCarta() { throw new Error('no soportado'); }\n}",
+     por:'NotificadorCorreo depende de tres métodos que no usa y que solo puede implementar lanzando errores. Quien lo recibe como Notificador no sabe cuáles funcionan.',
+     fix:'interface Notificador {\n  notificar(c: Cita): void;\n}\nclass NotificadorCorreo implements Notificador {\n  notificar(c: Cita) { /* correo */ }\n}\nclass NotificadorSms implements Notificador {\n  notificar(c: Cita) { /* sms */ }\n}'},
+    {leng:'Python',p:'D',cod:'class Agenda:\n    def __init__(self):\n        self.repo = RepositorioSqlite("citas.db")\n\n    def citas_del_dia(self, dia):\n        return self.repo.buscar_por_dia(dia)',
+     por:'La agenda (una regla de alto nivel) crea y elige su base de datos (un detalle de bajo nivel). Para probarla hace falta un archivo citas.db, y cambiar de base de datos obliga a tocar la agenda.',
+     fix:'class Agenda:\n    def __init__(self, repo: RepositorioDeCitas):\n        self.repo = repo      # la recibe desde afuera\n\n# En producción:  Agenda(RepositorioSqlite("citas.db"))\n# En las pruebas: Agenda(RepositorioEnMemoria())'},
+    {leng:'Kotlin',p:'O',cod:'fun descuento(tipo: String, precio: Double): Double =\n    when (tipo) {\n        "adulto mayor" -> precio * 0.8\n        "estudiante"   -> precio * 0.9\n        else           -> precio\n    }\n// Joaquín pide un descuento para el personal de salud...',
+     por:'Otra vez la cadena de casos que hay que editar con cada descuento nuevo (los descuentos son una regla inventada para este ejemplo). Es el principio abierto/cerrado: el capítulo 6 lo resuelve con el patrón Strategy, una clase por regla de precio.',
+     fix:'fun interface ReglaDePrecio { fun aplicar(precio: Double): Double }\n\nval descuentos = mapOf(\n    "adulto mayor" to ReglaDePrecio { it * 0.8 },\n    "estudiante"   to ReglaDePrecio { it * 0.9 },\n)\n// Un descuento nuevo se agrega al mapa; quien\n// calcula el precio no cambia.'}
+  ];
+  const NOM={S:'responsabilidad única',O:'abierto/cerrado',L:'sustitución de Liskov',I:'segregación de interfaces',D:'inversión de dependencias'};
+  const resp=new Array(F.length).fill(null);
+  let i=0;
+  function pintar(){
+    const f=F[i];
+    $('#s42-num').textContent='Fragmento '+(i+1)+' de '+F.length;
+    $('#s42-leng').textContent=f.leng;
+    $('#s42-cod').textContent=f.cod;
+    const r=resp[i];
+    raiz.querySelectorAll('#s42-letras button').forEach(b=>{
+      b.classList.toggle('s42-bien',r!==null&&b.dataset.p===f.p);
+      b.classList.toggle('s42-mal',r!==null&&b.dataset.p===r&&r!==f.p);
+      b.setAttribute('aria-pressed',String(b.dataset.p===r));
+    });
+    const arr=$('#s42-arreglo');
+    if(r===null){$('#s42-out').textContent='¿Qué principio rompe este fragmento? Elige una letra.';arr.classList.remove('s42-ver');arr.textContent='';}
+    else{
+      $('#s42-out').innerHTML='<div class="'+(r===f.p?'ok':'warn')+'">'+(r===f.p?'Correcto: ':'No es '+r+' ('+NOM[r]+'). Es ')+f.p+', '+NOM[f.p]+'.</div><div>'+f.por+'</div><div>Así se arregla:</div>';
+      arr.textContent=f.fix;arr.classList.add('s42-ver');
+    }
+    $('#s42-ant').disabled=i===0;
+    $('#s42-sig').disabled=i===F.length-1;
+    $('#s42-puntos').innerHTML=F.map((x,k)=>'<span class="'+(resp[k]===null?'':(resp[k]===x.p?'s42-bien':'s42-mal'))+(k===i?' s42-ahora':'')+'" title="Fragmento '+(k+1)+'">'+(k+1)+'</span>').join('');
+    const hechas=resp.filter(x=>x!==null).length;
+    if(hechas===F.length&&r!==null){
+      const bien=resp.filter((x,k)=>x===F[k].p).length;
+      $('#s42-out').insertAdjacentHTML('beforeend','<div class="big">Resultado: '+bien+' de '+F.length+'.</div>');
+    }
+  }
+  $('#s42-letras').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||resp[i]!==null)return;resp[i]=b.dataset.p;pintar();});
+  $('#s42-ant').addEventListener('click',()=>{if(i>0){i--;pintar();}});
+  $('#s42-sig').addEventListener('click',()=>{if(i<F.length-1){i++;pintar();}});
+  pintar();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="04-lab-1"]');
+  const $=s=>raiz.querySelector(s);
+  const on=new Set(),pila=[];
+  const NOMBRES={M:'quitar código muerto y el comentario que miente',N:'renombrar',C:'números mágicos a constantes',G:'cláusulas de guarda',E:'extraer función del precio',T:'el atajo'};
+  const EXPLICA={
+    M:'Se fueron el import que nadie usa, la variable t que nadie lee y el comentario que decía «True» cuando la función devuelve un precio. En su lugar, un docstring que dice la verdad. Menos líneas, mismo comportamiento: las pruebas siguen en verde.',
+    N:'d, s, h y p pasan a inicio, servicio, ahora y precio, y la función se llama cotizar. Es la refactorización más barata y la que más ayuda a leer. Un editor lo hace con F2 sin tocar otras variables.',
+    C:'Los números sueltos (5, 2, 25.0, 15.0, 10.0) pasan a constantes con nombre. Los precios quedan en un solo diccionario: es el paso hacia leerlos de clinica.json, como hace despues.py.',
+    G:'Los if anidados se dan vuelta: la función sale apenas encuentra un problema y el caso normal queda sin sangría extra. Baja el anidamiento; la complejidad no cambia, porque las decisiones son las mismas.',
+    E:'La decisión del precio vive ahora en su propia función con nombre. La principal baja su complejidad y se lee como una lista de reglas.',
+    T:'El atajo parece inofensivo, pero cambia el comportamiento: una cita exactamente dos horas después de «ahora» ya no se acepta. Una prueba lo detecta. Una refactorización nunca cambia lo que hace el código; esto no es una.'
+  };
+  function codigo(){
+    const N=on.has('N'),C=on.has('C'),G=on.has('G'),E=on.has('E'),M=on.has('M'),T=on.has('T');
+    const f=N?'cotizar':'proc',d=N?'inicio':'d',s=N?'servicio':'s',h=N?'ahora':'h',p=N?'precio':'p';
+    const L=[];const add=(t,c)=>L.push({t,c:c||''});
+    if(!M)add('import math');
+    add('from datetime import timedelta');
+    if(C){add('');add('DIAS_HABILES = 5','C');add('ANTICIPACION = timedelta(hours=2)','C');add('PRECIOS = {"consulta": 25.0, "control": 15.0, "vacuna": 10.0}','C');}
+    if(E){
+      add('');add('');add('def precio_de('+s+'):','E');
+      if(C)add('    return PRECIOS['+s+']','E');
+      else{add('    if '+s+' == "consulta":','E');add('        return 25.0','E');add('    elif '+s+' == "control":','E');add('        return 15.0','E');add('    return 10.0','E');}
+    }
+    add('');add('');add('def '+f+'('+d+', '+s+', '+h+'):',N?'N':'');
+    if(M)add('    """Precio de la cita, o None si no se puede reservar."""','M');
+    else add('    # Devuelve True si la cita es válida');
+    if(!M)add('    t = '+d+'.hour');
+    const anticip=C?'ANTICIPACION':'timedelta(hours=2)',dias=C?'DIAS_HABILES':'5';
+    function precio(ind){
+      const sp=' '.repeat(ind*4);
+      if(E){add(sp+'return precio_de('+s+')','E');return;}
+      if(C)add(sp+p+' = PRECIOS['+s+']','C');
+      else{add(sp+'if '+s+' == "consulta":');add(sp+'    '+p+' = 25.0');add(sp+'elif '+s+' == "control":');add(sp+'    '+p+' = 15.0');add(sp+'else:');add(sp+'    '+p+' = 10.0');}
+      add(sp+'return '+p);
+    }
+    if(G){
+      add('    if '+d+'.weekday() >= '+dias+':','G');add('        return None','G');
+      add('    if '+d+' - '+h+(T?' <= ':' < ')+anticip+':',T?'T':'G');add('        return None','G');
+      precio(1);
+    }else{
+      add('    if '+d+'.weekday() < '+dias+':');
+      add('        if '+d+' - '+h+(T?' > ':' >= ')+anticip+':',T?'T':'');
+      precio(3);
+      add('    return None');
+    }
+    return L;
+  }
+  function medidas(L){
+    const lineas=L.filter(x=>x.t.trim()).length;
+    let enPrincipal=false,complejidad=1,anid=0;
+    L.forEach(x=>{
+      if(/^def (proc|cotizar)/.test(x.t)){enPrincipal=true;return;}
+      if(/^def /.test(x.t)){enPrincipal=false;return;}
+      if(enPrincipal&&/^\s+(if|elif) /.test(x.t))complejidad++;
+      const m=x.t.match(/^( *)\S/);if(m&&x.t.startsWith('    '))anid=Math.max(anid,m[1].length/4);
+    });
+    let magicos=0,letras=new Set();
+    L.forEach(x=>{
+      if(/^[A-Z_]+ = /.test(x.t)||/^(import|from) /.test(x.t))return;
+      const sinTexto=x.t.replace(/"[^"]*"/g,'""').replace(/#.*/,'');
+      (sinTexto.match(/\b\d+(\.\d+)?\b/g)||[]).forEach(()=>magicos++);
+      (sinTexto.match(/\b[a-z]\b/g)||[]).forEach(v=>letras.add(v));
+    });
+    const mentira=L.some(x=>x.t.includes('True si'));
+    return {lineas,complejidad,anid,magicos,letras:letras.size,mentira};
+  }
+  const PRUEBAS=['consulta del lunes a las 10:00 → 25.0','control → 15.0','vacuna → 10.0','sábado → None','una hora antes → None','justo dos horas antes → 15.0'];
+  const BASE=medidas((()=>{const g=new Set(on);on.clear();const r=codigo();g.forEach(x=>on.add(x));return r;})());
+  function pintar(nuevo){
+    const L=codigo(),m=medidas(L);
+    const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+    $('#r41-cod').innerHTML=L.map((x,i)=>'<span class="r41-n">'+String(i+1).padStart(2,' ')+'</span>  '+(x.c===nuevo||(x.c==='T'&&on.has('T'))?'<span class="'+(x.c==='T'?'r41-trampa':'r41-nuevo')+'">'+esc(x.t)+'</span>':esc(x.t))).join('\n');
+    const falla=on.has('T');
+    $('#r41-pruebas').innerHTML=PRUEBAS.map((t,i)=>'<li class="'+(falla&&i===5?'r41-mal':'r41-ok')+'">'+t+(falla&&i===5?' (da None)':'')+'</li>').join('');
+    const fila=(n,v,b)=>'<tr><td>'+n+'</td><td class="'+(v<b?'r41-bien':'')+'">'+v+(v<b?' (antes '+b+')':'')+'</td></tr>';
+    $('#r41-med').innerHTML=fila('Líneas con código',m.lineas,BASE.lineas)+fila('Anidamiento máximo',m.anid,BASE.anid)+fila('Complejidad de la principal',m.complejidad,BASE.complejidad)+fila('Números mágicos',m.magicos,BASE.magicos)+fila('Nombres de una letra',m.letras,BASE.letras)+'<tr><td>Comentario que miente</td><td class="'+(m.mentira?'':'r41-bien')+'">'+(m.mentira?'sí':'no')+'</td></tr>';
+    return m;
+  }
+  function decir(r,activado){
+    const out=$('#r41-out'),t=on.has('T');
+    const resto=['M','N','C','G','E'].filter(x=>!on.has(x));
+    let msg=activado?EXPLICA[r]:('Deshiciste «'+NOMBRES[r]+'». El código vuelve al paso anterior y las pruebas lo confirman.');
+    msg+=t?' Ahora: 1 de 6 pruebas en rojo. Deshaz el atajo antes de seguir.':' Ahora: 6 de 6 pruebas en verde.';
+    if(!t&&!resto.length)msg+=' Aplicaste las cinco refactorizaciones sin romper nada: el código hace lo mismo que al principio y se lee de otra manera.';
+    out.textContent=msg;
+  }
+  $('#r41-refs').parentNode.addEventListener('click',ev=>{
+    const b=ev.target.closest('button[data-r]');if(!b)return;
+    const r=b.dataset.r,activar=!on.has(r);
+    if(activar){on.add(r);pila.push(r);}else{on.delete(r);const k=pila.lastIndexOf(r);if(k>=0)pila.splice(k,1);}
+    raiz.querySelectorAll('button[data-r="'+r+'"]').forEach(x=>x.setAttribute('aria-pressed',String(activar)));
+    pintar(activar?r:null);decir(r,activar);
+  });
+  $('#r41-deshacer').addEventListener('click',()=>{
+    const r=pila.pop();if(!r){$('#r41-out').textContent='No hay pasos para deshacer: estás en el código original.';return;}
+    on.delete(r);raiz.querySelectorAll('button[data-r="'+r+'"]').forEach(x=>x.setAttribute('aria-pressed','false'));
+    pintar(null);decir(r,false);
+  });
+  pintar(null);
+  $('#r41-out').textContent='El código original pasa las seis pruebas, pero tiene '+BASE.letras+' nombres de una letra, '+BASE.magicos+' números mágicos, '+BASE.anid+' niveles de sangría y un comentario que miente. Aplica una refactorización a la vez.';
+})();
+</script>
+</body>
+</html>

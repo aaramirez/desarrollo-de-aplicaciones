@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pruebas · Ingeniería de software · Ingeniería de software</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El oficio de construir software en equipo: del requisito a producción, código limpio, patrones de diseño, manejo de errores, pruebas, arquitectura, revisión de código y programar con IA.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="pruebas">
+<header class="topbar"><a class="brand" href="index.html">Ingeniería de <b>software</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 08 DE 11</span><h1>Pruebas: de la pirámide a TDD</h1><p class="lede">Una prueba automática es una pregunta que el equipo le hace al código cada vez que algo cambia: ¿todavía reservas bien una cita?, ¿todavía rechazas el sábado? Este capítulo cuenta la metodología: cuántas pruebas de cada tipo conviene tener (la pirámide), cómo se escribe una buena prueba unitaria, cómo se reemplaza el reloj, la base de datos y el aviso por dobles, qué mide la cobertura y qué no, cómo se escribe la prueba antes del código (TDD) y cómo los criterios de aceptación se vuelven pruebas que se ejecutan (BDD), todo sobre la reserva de citas de Clínica Ejemplo.</p></header>
+<section><h2>Para qué se prueba: confianza para cambiar</h2><div class="prose"><p>En el capítulo anterior, Bruno Salas cambió la reserva de citas para que devolviera un Result en lugar de lanzar excepciones. Fue un cambio grande: tocó cinco funciones y la forma en que todo el resto del código las usa. Lo hizo un jueves por la tarde y lo subió el mismo día sin miedo. No porque sea temerario, sino porque el proyecto tenía veinte pruebas que, en menos de un segundo, comprobaron que cada regla de la clínica seguía respondiendo lo mismo. Si alguna hubiera fallado, lo habría sabido antes que cualquier paciente.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en un trapecista y en su red. La red no sirve para hacer el número: el número es el mismo con o sin ella. Sirve para que el trapecista se atreva a intentar el salto nuevo, el difícil, porque sabe que si falla no se rompe nada. Las pruebas automáticas son la red de un equipo de software: no hacen que el código funcione, pero permiten cambiarlo (refactorizarlo, agregarle una regla, actualizar una biblioteca) sabiendo que si algo se rompe, se va a notar en segundos y no en producción.</p></div><div class="prose"><p>Esa es la razón principal para probar, y conviene decirla así porque cambia lo que se busca: <b>una prueba automática</b> (<i>automated test</i>) es código que ejecuta otro código y comprueba que hace lo que debe, y su valor no está en el día en que se escribe, sino en todos los días siguientes, cuando alguien cambia algo. Cuando una prueba que pasaba empieza a fallar, encontró una <b>regresión</b> (<i>regression</i>): algo que funcionaba dejó de funcionar. Y cuanto antes se encuentra un error, más barato es arreglarlo, una idea que el capítulo 1 mostró con su laboratorio del costo de un error según la etapa (con el debate sobre las cifras famosas incluido).</p><p>Cómo se escribe la primera prueba con <code>pytest</code>, qué es un <code>assert</code> y cómo se corre está en <a href="https://aaramirez.github.io/fundamentos-programacion/temario.html" target="_blank" rel="noopener">Fundamentos de programación</a>. Aquí se da por sabido y se trata la <b>metodología</b>: qué probar, cuánto de cada tipo, cómo aislar lo que se prueba, cómo saber si las pruebas alcanzan y en qué orden escribirlas. Todo con el proyecto <code>citas-ejemplo</code>, en la carpeta <code>cap08_pruebas/</code>, que prueba un <code>ServicioDeReservas</code> como el del capítulo 6 (recibe su reloj, su repositorio y su avisador desde afuera) con las reglas y el Result del capítulo 7.</p></div></section>
+<section><h2>La pirámide: unitarias, de integración y de punta a punta</h2><div class="prose"><p>No todas las pruebas son iguales. Algunas prueban una función sola, en milésimas de segundo. Otras prueban el sistema entero, como lo usaría un paciente, y tardan segundos o minutos. Las tres familias clásicas son:</p><ul><li><b>Pruebas unitarias</b> (<i>unit tests</i>): una unidad pequeña (una función, una clase) aislada de todo lo demás: sin disco, sin red, sin reloj de verdad. Son rápidas, precisas (cuando fallan, dicen exactamente dónde) y baratas de mantener.</li><li><b>Pruebas de integración</b> (<i>integration tests</i>): varias piezas juntas, con algo real de por medio: un archivo, una base de datos, otra biblioteca. Comprueban que las piezas encajan, lo que las unitarias no pueden ver.</li><li><b>Pruebas de punta a punta</b> (<i>end-to-end tests</i>, o E2E): el sistema completo, desde afuera, como lo usaría una persona: abrir el formulario, elegir la hora, presionar «Reservar» y ver la confirmación. Dan la mayor confianza, pero son lentas, frágiles (fallan por razones que no son errores, como una animación que tardó) y, cuando fallan, cuesta saber por qué.</li></ul><p>La <b>pirámide de pruebas</b> (<i>test pyramid</i>) dice cuántas conviene tener de cada una: muchas unitarias en la base, menos de integración en el medio y pocas de punta a punta en la punta. La popularizó Mike Cohn en su libro <i>Succeeding with Agile</i> (2009), y la idea de fondo es económica: poner la mayor parte de la confianza donde es más barata y más rápida de obtener, y reservar las pruebas caras para lo que solo ellas pueden comprobar.</p></div><figure class="fig fig-esquema" id="08-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 420" style="min-width:760px" role="img" aria-label="La pirámide de pruebas de la reserva de citas. Abajo, la franja más ancha: unitarias, con test_unitarias, test_dobles y test_aceptacion, 13 pruebas, milisegundos, sin disco ni red. En el medio: integración, con test_integracion, 2 pruebas con el clinica.json real y un archivo de citas de verdad. Arriba, la punta: de punta a punta, con test_punta_a_punta, 1 prueba que corre el programa entero en otro proceso, la más lenta. A la izquierda, hacia arriba: más confianza en el sistema completo, más lentas y más frágiles. A la derecha, hacia abajo: más rápidas, más baratas y más precisas al fallar. Al lado, el cono de helado, el antipatrón: muchas pruebas manuales y de punta a punta y pocas unitarias.">
+<defs>
+<marker id="f08d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<path d="M360 30L432 130H288Z" class="d-sis"/>
+<text x="360" y="104" class="t t-s t-b k-sis" text-anchor="middle">E2E</text>
+<text x="360" y="120" class="t t-xs" text-anchor="middle">1 prueba</text>
+<path d="M285 134H435L520 250H200Z" class="c-red"/>
+<text x="360" y="176" class="t t-s t-b k-red" text-anchor="middle">Integración</text>
+<text x="360" y="194" class="t t-xs t-mono" text-anchor="middle">test_integracion.py</text>
+<text x="360" y="212" class="t t-xs" text-anchor="middle">2 pruebas: clinica.json real</text>
+<text x="360" y="228" class="t t-xs" text-anchor="middle">y un archivo de citas de verdad</text>
+<path d="M197 254H523L620 390H100Z" class="c-enl"/>
+<text x="360" y="292" class="t t-b k-enl" text-anchor="middle">Unitarias</text>
+<text x="360" y="314" class="t t-xs t-mono" text-anchor="middle">test_unitarias.py · test_dobles.py</text>
+<text x="360" y="330" class="t t-xs t-mono" text-anchor="middle">test_aceptacion.py</text>
+<text x="360" y="352" class="t t-s" text-anchor="middle">13 pruebas en 0,09 s</text>
+<text x="360" y="370" class="t t-xs t-m" text-anchor="middle">sin disco, sin red, con reloj fijo</text>
+<text x="452" y="80" class="t t-xs t-mono">test_punta_a_punta.py</text>
+<text x="452" y="96" class="t t-xs">corre el programa entero</text>
+<text x="452" y="112" class="t t-xs">en otro proceso: 0,16 s</text>
+<path d="M60 380V50" class="ln" marker-end="url(#f08d1-a)"/>
+<text x="40" y="220" class="t t-xs t-m" transform="rotate(-90 40 220)" text-anchor="middle">más confianza en el todo · más lentas · más frágiles</text>
+<path d="M640 60V380" class="ln" marker-end="url(#f08d1-a)"/>
+<text x="660" y="220" class="t t-xs t-m" transform="rotate(90 660 220)" text-anchor="middle">más rápidas · más baratas · más precisas al fallar</text>
+<text x="790" y="40" class="t t-xs t-b t-m" text-anchor="middle">EL ANTIPATRÓN</text>
+<text x="790" y="58" class="t t-s t-b" text-anchor="middle">cono de helado</text>
+<ellipse cx="790" cy="110" rx="70" ry="40" class="d-sis"/>
+<text x="790" y="106" class="t t-xs" text-anchor="middle">pruebas manuales</text>
+<text x="790" y="122" class="t t-xs" text-anchor="middle">y muchas E2E</text>
+<path d="M724 140H856L790 300Z" class="caja"/>
+<text x="790" y="180" class="t t-xs" text-anchor="middle">integración</text>
+<text x="790" y="250" class="t t-xs" text-anchor="middle">pocas</text>
+<text x="790" y="264" class="t t-xs" text-anchor="middle">unitarias</text>
+<text x="790" y="330" class="t t-xs t-m" text-anchor="middle">lento de revisar,</text>
+<text x="790" y="346" class="t t-xs t-m" text-anchor="middle">frágil, se ignora</text>
+<text x="20" y="412" class="t t-s t-m">Cada error se prueba en el piso más bajo que pueda detectarlo. Tiempos medidos en la máquina donde se escribió el curso.</text>
+</svg></div><figcaption><b>La pirámide de pruebas de la reserva de citas.</b> Un triángulo en tres franjas. Abajo, la más ancha: «unitarias», con los archivos <code>test_unitarias.py</code>, <code>test_dobles.py</code> y <code>test_aceptacion.py</code> (13 pruebas) y una etiqueta «milisegundos, sin disco ni red». En el medio: «integración», con <code>test_integracion.py</code> (2 pruebas: el <code>clinica.json</code> real y un archivo de citas de verdad), «centésimas de segundo». Arriba, la punta: «de punta a punta», con <code>test_punta_a_punta.py</code> (1 prueba: corre el programa entero en otro proceso), «la más lenta». A la izquierda, una flecha que sube: «más confianza en el sistema completo, más lentas, más frágiles». A la derecha, una flecha que baja: «más rápidas, más baratas, más precisas al fallar». Al lado, en pequeño, el cono de helado invertido: muchas pruebas manuales y de punta a punta arriba y pocas unitarias abajo, el antipatrón.</figcaption></figure><div class="prose"><p>La forma contraria tiene nombre: el <b>cono de helado</b> (<i>ice cream cone</i>), con muchas pruebas manuales y de punta a punta arriba y pocas unitarias abajo. Es lo que aparece cuando un equipo prueba solo «haciendo clic»: cada versión tarda días en revisarse, las pruebas automáticas que existen fallan a cada rato por razones ajenas, y el equipo empieza a ignorarlas.</p><p>La pirámide no es una ley. Kent C. Dodds propuso el <b>trofeo de pruebas</b> (<i>testing trophy</i>) para aplicaciones de interfaz, con más peso en la integración, porque en un frontend la mayoría de los errores están en cómo encajan los componentes. Lo que no cambia es el principio: cada prueba se escribe en el nivel más bajo que pueda detectar el error. Si una regla de la clínica se puede probar con una función, no hace falta abrir un navegador para probarla.</p></div><div class="lab" id="08-lab-3"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Arma la pirámide de un proyecto y mira cuánto tarda y cuánto cuesta cada forma</h3></div><p class="hint">Mueve cuántas pruebas unitarias, de integración y de punta a punta tiene la reserva de citas (o elige una forma ya armada: pirámide, trofeo, cono de helado) y mira la figura, el tiempo que tarda la suite completa, cuántas fallan por razones que no son errores en cada corrida y qué tipos de errores quedan sin vigilar. Los tiempos y las tasas son simulados, con valores típicos de cada tipo.</p><style>
+[id="08-lab-3"] .i8l3-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:10px}
+[id="08-lab-3"] .i8l3-caja{border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="08-lab-3"] .i8l3-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+[id="08-lab-3"] svg.i8l3-fig{width:100%;height:auto;display:block}
+[id="08-lab-3"] .i8l3-met{display:grid;gap:7px}
+[id="08-lab-3"] .i8l3-met div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;font:500 .82rem var(--f-body);align-items:center}
+[id="08-lab-3"] .i8l3-met b{font:600 .86rem var(--f-mono);text-align:right}
+[id="08-lab-3"] .i8l3-barra{display:block;grid-column:1 / -1;height:8px;border-radius:4px;background:var(--grid);overflow:hidden}
+[id="08-lab-3"] .i8l3-barra i{display:block;height:100%;background:var(--good);transition:width .25s}
+[id="08-lab-3"] .i8l3-barra i.bajo{background:var(--warm)}
+[id="08-lab-3"] .i8l3-corr{font:500 .78rem/1.6 var(--f-mono);margin-top:6px;overflow-wrap:anywhere}
+[id="08-lab-3"] .i8l3-corr span{display:inline-block;width:14px;height:14px;border-radius:3px;margin:0 2px -2px 0;background:var(--good)}
+[id="08-lab-3"] .i8l3-corr span.f{background:var(--warm)}
+[id="08-lab-3"] .readout.texto{display:block;line-height:1.55}
+@media (prefers-reduced-motion: reduce){[id="08-lab-3"] .i8l3-barra i{transition:none}}
+</style>
+<p class="hint">Simulación con valores típicos (no medidos en un proyecto real): una unitaria tarda 5 ms, una de integración 150 ms y una de punta a punta 8 s; en cada corrida, una de punta a punta falla sin que haya un error 3 veces de cada 100, una de integración 2 de cada 1.000 y una unitaria 1 de cada 10.000. Las 20 corridas usan una semilla fija.</p>
+<div class="btns" id="i8l3-pre" role="group" aria-label="Formas ya armadas">
+  <button type="button" data-p="piramide" aria-pressed="true">pirámide</button>
+  <button type="button" data-p="trofeo" aria-pressed="false">trofeo</button>
+  <button type="button" data-p="cono" aria-pressed="false">cono de helado</button>
+  <button type="button" data-p="solo" aria-pressed="false">solo unitarias</button>
+</div>
+<div class="ctls" style="margin-top:8px">
+  <label class="ctl" for="i8l3-u">Unitarias <input type="range" id="i8l3-u" min="0" max="400" step="10"><output id="i8l3-uo" for="i8l3-u"></output></label>
+  <label class="ctl" for="i8l3-i">Integración <input type="range" id="i8l3-i" min="0" max="150" step="5"><output id="i8l3-io" for="i8l3-i"></output></label>
+  <label class="ctl" for="i8l3-e">Punta a punta <input type="range" id="i8l3-e" min="0" max="60" step="1"><output id="i8l3-eo" for="i8l3-e"></output></label>
+</div>
+<div class="i8l3-grid">
+  <div class="i8l3-caja">
+    <span class="i8l3-rot">La forma de la suite</span>
+    <svg class="i8l3-fig" id="i8l3-fig" viewBox="0 0 320 210" role="img" aria-label="Forma de la suite de pruebas: tres franjas cuyo ancho es proporcional a la cantidad de pruebas de cada tipo"></svg>
+  </div>
+  <div class="i8l3-caja">
+    <span class="i8l3-rot">Lo que cuesta y lo que vigila</span>
+    <div class="i8l3-met" id="i8l3-met"></div>
+  </div>
+</div>
+<div class="btns" style="margin-top:10px"><button type="button" id="i8l3-run">Correr la suite 20 veces (simulado)</button></div>
+<div class="i8l3-corr" id="i8l3-corr" aria-live="polite"></div>
+<div class="readout texto" id="i8l3-out" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Corre la pirámide piso por piso y mira cuánto tarda cada uno</h3></div><p>Vas a correr por separado los tres pisos de pruebas del capítulo y a pedirle a <code>pytest</code> la lista de las más lentas. Necesitas el proyecto <code>citas-ejemplo</code> con su entorno virtual activado (la instalación está en la práctica del capítulo 7). Desde la carpeta <code>citas-ejemplo</code>:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python -m pytest cap08_pruebas/test_unitarias.py cap08_pruebas/test_dobles.py cap08_pruebas/test_aceptacion.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pytest cap08_pruebas/test_integracion.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pytest cap08_pruebas/test_punta_a_punta.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pytest cap08_pruebas --durations=3</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Anota cuántas pruebas pasan en cada piso y el tiempo que informa cada comando.</span></li><li><span>Lee la lista del último comando: las pruebas más lentas, de mayor a menor.</span></li><li><span>Abre <code>cap08_pruebas/test_punta_a_punta.py</code> y busca qué ejecuta con <code>subprocess.run</code>.</span></li></ol><p><b>Qué observar:</b> los tres primeros comandos informan <code>13 passed</code>, <code>2 passed</code> y <code>1 passed</code>, y la única prueba de punta a punta tarda más que las trece unitarias juntas (en la máquina donde se escribió el curso, 0,16 s contra 0,09 s), porque arranca otro Python y corre el programa entero. El último comando la pone primera en la lista. Los tiempos cambian de una máquina a otra; la proporción, no tanto. Multiplica por mil pruebas y se entiende la forma de la pirámide.</p></div></section>
+<section><h2>Una buena prueba unitaria: preparar, actuar y verificar</h2><div class="prose"><p>Una prueba unitaria bien escrita se lee como un experimento, en tres tiempos. Primero se <b>prepara</b> el escenario (<i>arrange</i>): se crean los objetos y los datos. Después se <b>actúa</b> (<i>act</i>): se llama, una sola vez, a lo que se quiere probar. Y al final se <b>verifica</b> (<i>assert</i>): se comprueba el resultado. Es el patrón <b>AAA</b> (<i>Arrange, Act, Assert</i>), que describió Bill Wake en 2001, y en el proyecto se ve así:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def test_una_reserva_valida_queda_guardada_y_se_avisa_una_vez():</span>
+<span class="ln">    # Preparar</span>
+<span class="ln">    servicio, repositorio, avisador = nuevo_servicio()          # «ahora» es el lunes a las 08:00</span>
+<span class="ln">    # Actuar</span>
+<span class="ln">    resultado = servicio.reservar("P-001", "consulta", MARTES_10)</span>
+<span class="ln">    # Verificar</span>
+<span class="ln">    assert isinstance(resultado, Ok)</span>
+<span class="ln">    assert repositorio.citas_del_dia(MARTES_10.date()) == [resultado.valor]</span>
+<span class="ln">    assert avisador.avisos == [("P-001", "Consulta general el 08/12 a las 10:00 en Consultorio 1.")]</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div></div><figure class="fig fig-esquema" id="08-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 420" style="min-width:760px" role="img" aria-label="Anatomía de una prueba unitaria. Tres bloques apilados con las líneas de la prueba. Preparar, en azul: crear el servicio con un reloj fijo, un repositorio en memoria y un avisador espía. Actuar, en violeta: una sola llamada, servicio.reservar P-001 consulta MARTES_10. Verificar, en verde: tres assert sobre el resultado, lo guardado y el aviso. A la derecha, el nombre de la prueba dividido en partes: una reserva válida, queda guardada, y se avisa una vez; el nombre dice el escenario y lo esperado para que al fallar se entienda sin abrir el archivo. Abajo, FIRST: rápida, independiente, repetible, se verifica sola, oportuna.">
+<text x="20" y="28" class="t t-s t-mono t-b">def test_una_reserva_valida_queda_guardada_y_se_avisa_una_vez():</text>
+<rect x="20" y="44" width="560" height="62" rx="8" class="c-red"/>
+<text x="36" y="66" class="t t-xs t-b k-red">PREPARAR · ARRANGE</text>
+<text x="36" y="88" class="t t-s t-mono">servicio, repositorio, avisador = nuevo_servicio()</text>
+<rect x="20" y="116" width="560" height="62" rx="8" class="c-tra"/>
+<text x="36" y="138" class="t t-xs t-b k-tra">ACTUAR · ACT (una sola llamada)</text>
+<text x="36" y="160" class="t t-s t-mono">resultado = servicio.reservar("P-001", "consulta", MARTES_10)</text>
+<rect x="20" y="188" width="560" height="98" rx="8" class="c-enl"/>
+<text x="36" y="210" class="t t-xs t-b k-enl">VERIFICAR · ASSERT</text>
+<text x="36" y="232" class="t t-s t-mono">assert isinstance(resultado, Ok)</text>
+<text x="36" y="252" class="t t-s t-mono">assert repositorio.citas_del_dia(...) == [resultado.valor]</text>
+<text x="36" y="272" class="t t-s t-mono">assert avisador.avisos == [("P-001", "Consulta general…")]</text>
+<rect x="610" y="44" width="270" height="242" rx="8" class="caja"/>
+<text x="626" y="68" class="t t-xs t-b t-m">EL NOMBRE ES LA ESPECIFICACIÓN</text>
+<rect x="626" y="82" width="238" height="28" rx="14" class="c-red"/>
+<text x="745" y="101" class="t t-s k-red" text-anchor="middle">una reserva válida</text>
+<rect x="626" y="118" width="238" height="28" rx="14" class="c-enl"/>
+<text x="745" y="137" class="t t-s k-enl" text-anchor="middle">queda guardada</text>
+<rect x="626" y="154" width="238" height="28" rx="14" class="c-enl"/>
+<text x="745" y="173" class="t t-s k-enl" text-anchor="middle">y se avisa una vez</text>
+<text x="626" y="210" class="t t-s">el escenario y lo esperado:</text>
+<text x="626" y="228" class="t t-s">si falla, el informe de pytest</text>
+<text x="626" y="246" class="t t-s">ya dice qué se rompió, sin</text>
+<text x="626" y="264" class="t t-s">abrir el archivo</text>
+<text x="20" y="320" class="t t-xs t-b t-m">FIRST, LAS CINCO CUALIDADES</text>
+<rect x="20" y="332" width="164" height="56" rx="8" class="caja"/>
+<text x="102" y="356" class="t t-b" text-anchor="middle">F · rápida</text>
+<text x="102" y="374" class="t t-xs t-m" text-anchor="middle">fast</text>
+<rect x="194" y="332" width="164" height="56" rx="8" class="caja"/>
+<text x="276" y="356" class="t t-b" text-anchor="middle">I · independiente</text>
+<text x="276" y="374" class="t t-xs t-m" text-anchor="middle">del orden y de las demás</text>
+<rect x="368" y="332" width="164" height="56" rx="8" class="caja"/>
+<text x="450" y="356" class="t t-b" text-anchor="middle">R · repetible</text>
+<text x="450" y="374" class="t t-xs t-m" text-anchor="middle">sin la hora real</text>
+<rect x="542" y="332" width="164" height="56" rx="8" class="caja"/>
+<text x="624" y="356" class="t t-b" text-anchor="middle">S · se verifica sola</text>
+<text x="624" y="374" class="t t-xs t-m" text-anchor="middle">pasa o falla</text>
+<rect x="716" y="332" width="164" height="56" rx="8" class="caja"/>
+<text x="798" y="356" class="t t-b" text-anchor="middle">T · oportuna</text>
+<text x="798" y="374" class="t t-xs t-m" text-anchor="middle">junto con el código</text>
+<text x="20" y="412" class="t t-s t-m">Archivo: cap08_pruebas/test_unitarias.py del proyecto citas-ejemplo.</text>
+</svg></div><figcaption><b>Anatomía de una prueba unitaria.</b> Tres bloques apilados, cada uno con su color y las líneas de código de la prueba de arriba. «Preparar» (azul): crear el servicio con un reloj fijo, un repositorio en memoria y un avisador espía. «Actuar» (violeta): una sola llamada, <code>servicio.reservar("P-001", "consulta", MARTES_10)</code>. «Verificar» (verde): tres <code>assert</code> sobre el resultado, lo guardado y el aviso. A la derecha, el nombre de la prueba dividido en partes, «una reserva válida / queda guardada / y se avisa una vez», con la nota: el nombre dice el escenario y lo esperado, para que al fallar se entienda sin abrir el archivo. Abajo, las cinco letras de FIRST con su palabra: rápida, independiente, repetible, se verifica sola, oportuna.</figcaption></figure><div class="prose"><p>Además de su forma, una buena prueba unitaria tiene cinco cualidades que se resumen con el acrónimo <b>FIRST</b>, que popularizó el libro <i>Clean Code</i> (2008): es rápida (<i>fast</i>), <b>independiente</b> (<i>independent</i>) de las demás y del orden en que se corran, <b>repetible</b> (<i>repeatable</i>): da lo mismo hoy, mañana y en otra máquina, <b>se verifica sola</b> (<i>self-validating</i>): pasa o falla, sin que nadie tenga que leer una salida para decidir, y es <b>oportuna</b> (<i>timely</i>): se escribe junto con el código, no meses después.</p><p>La repetible es la que más se rompe sin que se note. Una prueba que usa la hora real (<code>datetime.now()</code>) para revisar la regla de las 2 horas pasa hoy y falla el sábado, o pasa en la mañana y falla en la tarde. Por eso todas las pruebas del capítulo usan un reloj fijo, y por eso <code>ServicioDeReservas</code> recibe el reloj desde afuera: es la inyección de dependencias del capítulo 6 rindiendo su fruto.</p><p>Otras dos costumbres hacen que las pruebas sirvan de verdad:</p><ul><li><b>Una prueba, un comportamiento.</b> Si una prueba revisa la regla del horario y la de la anticipación a la vez, cuando falla no se sabe cuál de las dos se rompió.</li><li><b>Probar los bordes.</b> Los errores viven en los límites: la regla dice «al menos 2 horas», así que hay que probar 2 horas y 1 minuto, exactamente 2 horas y 1 hora con 59 minutos. <code>pytest.mark.parametrize</code> corre la misma prueba con varios datos, y cada caso aparece por separado en el informe:</li></ul><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">@pytest.mark.parametrize(("ahora", "aceptada"), [</span>
+<span class="ln">    (datetime(2026, 12, 8, 7, 59), True),    # 2 h 1 min antes</span>
+<span class="ln">    (datetime(2026, 12, 8, 8, 0), True),     # exactamente 2 h: el borde se acepta</span>
+<span class="ln">    (datetime(2026, 12, 8, 8, 1), False),    # 1 h 59 min antes</span>
+<span class="ln">])</span>
+<span class="ln">def test_anticipacion_minima_de_dos_horas(ahora, aceptada):</span>
+<span class="ln">    servicio, _, _ = nuevo_servicio(ahora)</span>
+<span class="ln">    resultado = servicio.reservar("P-001", "control", MARTES_10)</span>
+<span class="ln">    assert resultado.ok is aceptada</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div></div></section>
+<section><h2>Dobles de prueba: <i>stub</i>, <i>mock</i>, <i>fake</i> y <i>spy</i></h2><div class="prose"><p>El <code>ServicioDeReservas</code> depende de tres cosas que no conviene usar en una prueba unitaria: el reloj del sistema (cambia), el repositorio (escribe en disco) y el avisador (en producción envía un mensaje de texto de verdad a un paciente de verdad). La solución es la misma que usa el cine con las escenas peligrosas: un doble.</p></div><div class="analogia"><b>Imagínalo así</b><p>En una película, el doble de riesgo reemplaza al actor solo en la escena del salto. Desde la cámara se ve igual, hace lo que la escena necesita, y el actor no corre peligro. Hay dobles que solo se quedan quietos en el fondo, dobles que repiten una frase fija y dobles que, además, llevan una cámara para grabar lo que pasó. Los dobles de prueba son lo mismo: objetos que se hacen pasar por la dependencia real, cada uno con un propósito distinto.</p></div><div class="prose"><p>El nombre general, <b>doble de prueba</b> (<i>test double</i>), y la clasificación que se usa hoy vienen del libro <i>xUnit Test Patterns</i> de Gerard Meszaros (2007), que Martin Fowler difundió en su artículo «Mocks Aren't Stubs». Los cuatro del título del capítulo están en el proyecto:</p><ul><li>Un <b>stub</b> (<i>stub</i>, talón) responde siempre lo que la prueba le dijo. <code>RelojFijo</code> devuelve siempre la misma hora: así la prueba decide qué hora es.</li><li>Un <b>fake</b> (<i>fake</i>, falso) funciona de verdad, pero con un atajo que lo hace inservible en producción. <code>RepositorioEnMemoria</code> guarda y busca citas en una lista: recuerda, y por eso la regla de una cita por día funciona con él.</li><li>Un <b>spy</b> (<i>spy</i>, espía) hace lo mínimo y anota cada llamada, para que la prueba revise después qué pasó. <code>AvisadorEspia</code> no envía nada; guarda cada aviso en una lista.</li><li>Un <b>mock</b> (<i>mock</i>, simulacro) viene con la expectativa incluida: la prueba le dice qué llamadas debe recibir, y él mismo falla si no se cumplen. En Python se arma con <code>unittest.mock</code>, de la biblioteca estándar desde la versión 3.3 (2012).</li></ul><p>Meszaros nombra un quinto, el <b>dummy</b> (<i>dummy</i>, maniquí): un objeto que se pasa solo para llenar un parámetro y que nunca se usa. Así se ven, resumidos, el stub y el spy de <code>dobles.py</code> y el mock de <code>test_dobles.py</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">class RelojFijo:                            # stub</span>
+<span class="ln">    def __init__(self, momento): self.momento = momento</span>
+<span class="ln">    def ahora(self): return self.momento</span>
+<span class="ln"></span>
+<span class="ln">class AvisadorEspia:                        # spy</span>
+<span class="ln">    def __init__(self): self.avisos = []</span>
+<span class="ln">    def avisar(self, paciente, texto): self.avisos.append((paciente, texto))</span>
+<span class="ln"></span>
+<span class="ln">def test_mock_trae_la_expectativa_y_falla_si_no_se_cumple():</span>
+<span class="ln">    avisador = Mock(spec=AvisadorSMS)      # spec: solo deja llamar lo que existe en AvisadorSMS</span>
+<span class="ln">    servicio = ServicioDeReservas(CLINICA, RelojFijo(LUNES_8), RepositorioEnMemoria(), avisador)</span>
+<span class="ln">    resultado = servicio.reservar("P-001", "consulta", MARTES_10)</span>
+<span class="ln">    avisador.avisar.assert_called_once_with("P-001", confirmacion(resultado.valor))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div></div><figure class="fig fig-arquitectura" id="08-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 470" style="min-width:760px" role="img" aria-label="Cuatro dobles alrededor del servicio de reservas. En el centro, ServicioDeReservas, que depende de tres interfaces: Reloj, Repositorio y Avisador. Arriba, en producción: RelojDelSistema con la hora real, RepositorioArchivo con un archivo en disco y AvisadorSMS que envía un mensaje al paciente. Abajo, en las pruebas: RelojFijo, un stub que responde lo que la prueba le dice; RepositorioEnMemoria, un fake que funciona con un atajo; AvisadorEspia, un spy que anota y la prueba revisa después; y Mock con spec AvisadorSMS, un mock que trae la expectativa y falla solo. Como el servicio depende de las interfaces y no de las clases, cualquiera de las dos franjas encaja.">
+<defs>
+<marker id="f08d3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<rect x="20" y="14" width="860" height="104" rx="10" class="d-sis"/>
+<text x="36" y="36" class="t t-xs t-b k-sis">EN PRODUCCIÓN</text>
+<rect x="60" y="48" width="200" height="56" rx="8" class="caja"/>
+<text x="160" y="72" class="t t-s t-mono t-b" text-anchor="middle">RelojDelSistema</text>
+<text x="160" y="90" class="t t-xs t-m" text-anchor="middle">la hora real: cambia</text>
+<rect x="350" y="48" width="200" height="56" rx="8" class="caja"/>
+<text x="450" y="72" class="t t-s t-mono t-b" text-anchor="middle">RepositorioArchivo</text>
+<text x="450" y="90" class="t t-xs t-m" text-anchor="middle">un archivo en disco</text>
+<rect x="640" y="48" width="200" height="56" rx="8" class="caja"/>
+<text x="740" y="72" class="t t-s t-mono t-b" text-anchor="middle">AvisadorSMS</text>
+<text x="740" y="90" class="t t-xs t-m" text-anchor="middle">un mensaje de verdad</text>
+<rect x="60" y="150" width="200" height="34" rx="17" class="c-tra"/>
+<text x="160" y="172" class="t t-s t-mono k-tra" text-anchor="middle">Reloj</text>
+<rect x="350" y="150" width="200" height="34" rx="17" class="c-tra"/>
+<text x="450" y="172" class="t t-s t-mono k-tra" text-anchor="middle">Repositorio</text>
+<rect x="640" y="150" width="200" height="34" rx="17" class="c-tra"/>
+<text x="740" y="172" class="t t-s t-mono k-tra" text-anchor="middle">Avisador</text>
+<path d="M160 104V146" class="ln ln-d"/>
+<path d="M450 104V146" class="ln ln-d"/>
+<path d="M740 104V146" class="ln ln-d"/>
+<rect x="320" y="214" width="260" height="46" rx="10" class="c-red"/>
+<text x="450" y="242" class="t t-b t-mono k-red" text-anchor="middle">ServicioDeReservas</text>
+<path d="M370 214C300 200 220 196 166 188" class="ln" marker-end="url(#f08d3-a)"/>
+<path d="M450 214V188" class="ln" marker-end="url(#f08d3-a)"/>
+<path d="M530 214C600 200 680 196 734 188" class="ln" marker-end="url(#f08d3-a)"/>
+<text x="600" y="232" class="t t-xs t-m">depende de las interfaces,</text>
+<text x="600" y="246" class="t t-xs t-m">no de las clases</text>
+<rect x="20" y="290" width="860" height="160" rx="10" class="c-enl"/>
+<text x="36" y="312" class="t t-xs t-b k-enl">EN LAS PRUEBAS</text>
+<text x="170" y="312" class="t t-xs t-m">cada doble cumple la misma interfaz que la clase real de arriba</text>
+<rect x="40" y="326" width="190" height="108" rx="8" class="caja"/>
+<text x="135" y="348" class="t t-s t-mono t-b" text-anchor="middle">RelojFijo</text>
+<text x="135" y="368" class="t t-s t-b k-enl" text-anchor="middle">stub</text>
+<text x="135" y="390" class="t t-xs" text-anchor="middle">responde lo que</text>
+<text x="135" y="406" class="t t-xs" text-anchor="middle">la prueba le dice</text>
+<rect x="250" y="326" width="190" height="108" rx="8" class="caja"/>
+<text x="345" y="348" class="t t-s t-mono t-b" text-anchor="middle">RepositorioEnMemoria</text>
+<text x="345" y="368" class="t t-s t-b k-enl" text-anchor="middle">fake</text>
+<text x="345" y="390" class="t t-xs" text-anchor="middle">funciona de verdad,</text>
+<text x="345" y="406" class="t t-xs" text-anchor="middle">con una lista</text>
+<rect x="460" y="326" width="190" height="108" rx="8" class="caja"/>
+<text x="555" y="348" class="t t-s t-mono t-b" text-anchor="middle">AvisadorEspia</text>
+<text x="555" y="368" class="t t-s t-b k-enl" text-anchor="middle">spy</text>
+<text x="555" y="390" class="t t-xs" text-anchor="middle">anota cada aviso;</text>
+<text x="555" y="406" class="t t-xs" text-anchor="middle">la prueba revisa después</text>
+<rect x="670" y="326" width="190" height="108" rx="8" class="caja"/>
+<text x="765" y="348" class="t t-xs t-mono t-b" text-anchor="middle">Mock(spec=AvisadorSMS)</text>
+<text x="765" y="368" class="t t-s t-b k-enl" text-anchor="middle">mock</text>
+<text x="765" y="390" class="t t-xs" text-anchor="middle">trae la expectativa:</text>
+<text x="765" y="406" class="t t-xs t-mono" text-anchor="middle">assert_called_once_with</text>
+</svg></div><figcaption><b>Cuatro dobles alrededor del servicio de reservas.</b> En el centro, <code>ServicioDeReservas</code>. Arriba, una franja «en producción», con sus tres dependencias reales: <code>RelojDelSistema</code> (la hora real), <code>RepositorioArchivo</code> (un archivo en disco) y <code>AvisadorSMS</code> (un mensaje al paciente). Abajo, una franja «en las pruebas», con los dobles que toman su lugar, cada uno con su etiqueta y lo que hace: <code>RelojFijo</code>, stub («responde lo que le digo»); <code>RepositorioEnMemoria</code>, fake («funciona, con un atajo»); <code>AvisadorEspia</code>, spy («anota y la prueba revisa después»); <code>Mock(spec=AvisadorSMS)</code>, mock («trae la expectativa y falla solo»). Las flechas del servicio van a la interfaz del medio (<code>Reloj</code>, <code>Repositorio</code>, <code>Avisador</code>), no a las clases: por eso cualquiera de las dos franjas encaja.</figcaption></figure><div class="prose"><p>La diferencia entre un spy y un mock es sutil y produce discusiones largas. La práctica que más se recomienda es usar mocks con moderación: una prueba llena de <code>assert_called_once_with</code> verifica <b>cómo</b> trabaja el código por dentro (qué llama, en qué orden), y se rompe cada vez que se refactoriza aunque el comportamiento siga igual. Fowler llama «clásicos» a quienes prefieren verificar el estado final con stubs y fakes, y «mockistas» a quienes verifican las interacciones con mocks. Un criterio útil: usa un mock o un spy cuando la llamada <b>es</b> el comportamiento que importa (enviar el aviso al paciente, y solo si la reserva salió bien), y verifica el estado en todo lo demás.</p><p>Un mock también sirve para simular lo que es difícil de provocar con la dependencia real. En <code>test_dobles.py</code>, el avisador lanza <code>TimeoutError</code> (<code>avisador.avisar.side_effect = TimeoutError(...)</code>) y la prueba muestra algo incómodo: la cita ya quedó guardada cuando el aviso falló, y el error sale tal cual. ¿Debería deshacerse la reserva? ¿Reintentar el aviso más tarde? Las pruebas no deciden eso, pero lo ponen sobre la mesa, que es la mitad del trabajo.</p></div></section>
+<section><h2>Cobertura: qué mide y qué no</h2><div class="prose"><p>¿Cuántas pruebas son suficientes? La métrica más usada para responderlo es la <b>cobertura de código</b> (<i>code coverage</i>): el porcentaje de las líneas del programa que se ejecutaron al menos una vez mientras corrían las pruebas. En Python la mide <code>coverage.py</code>, una de las tres dependencias del proyecto:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">python -m coverage run -m pytest cap08_pruebas</span>
+<span class="ln">python -m coverage report -m --include="cap08_pruebas/*"</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El informe da, por archivo, las líneas, las que no se ejecutaron y el porcentaje. Las del capítulo están casi todas al 100 %, y las dos líneas que faltan cuentan una historia cada una. Una es <code>RelojDelSistema.ahora()</code>, que ninguna prueba usa a propósito. La otra es el <code>print</code> de <code>AvisadorSMS</code>, que <b>sí se ejecuta</b>: lo hace la prueba de punta a punta, pero en otro proceso, que <code>coverage</code> no mide. La cobertura dice qué líneas corrieron en este proceso, no qué tan bien está probado el sistema.</p><p>Hay dos formas comunes de medirla. La <b>cobertura de líneas</b> (<i>line coverage</i>) cuenta las líneas ejecutadas. La <b>cobertura de ramas</b> (<i>branch coverage</i>), que <code>coverage.py</code> mide con <code>--branch</code>, además pide que cada <code>if</code> se haya recorrido por sus dos caminos, el verdadero y el falso. La segunda es más exigente, pero las dos tienen el mismo límite, y es el tema del laboratorio de esta sección.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def en_horario(inicio: time, minutos: int) -&gt; bool:</span>
+<span class="ln">    if inicio &lt; ABRE or inicio &gt;= CIERRA:</span>
+<span class="ln">        return False</span>
+<span class="ln">    en_almuerzo = ALMUERZO[0] &lt;= inicio &lt; ALMUERZO[1]</span>
+<span class="ln">    return not en_almuerzo</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>cobertura_enganosa.py</code> tiene esta función, y <code>test_cobertura_enganosa.py</code> tres pruebas que la recorren completa: 100 % de líneas y 100 % de ramas. Las tres pasan. Y la función tiene un error: una Consulta general de 30 minutos a las 11:45 termina a las 12:15, dentro del almuerzo, y <code>en_horario</code> dice que sí, porque solo mira la hora de inicio. Su parámetro <code>minutos</code> ni siquiera se usa. Ninguna de las tres pruebas preguntó por una cita que <b>termina</b> en el almuerzo.</p></div><figure class="fig fig-comparacion" id="08-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 420" style="min-width:760px" role="img" aria-label="Lo que la cobertura ve y lo que no. Arriba, la función en_horario con sus cinco líneas, todas marcadas como ejecutadas, y el contador 5 de 5 líneas y 2 de 2 ramas: 100 por ciento. Abajo, una línea de tiempo del día de 08:00 a 17:00 con el almuerzo sombreado de 12:00 a 13:00 y las citas que prueban las tres pruebas: 07:30, rechazada, bien; 12:15, rechazada, bien; y de 10:00 a 10:30, aceptada, bien. En naranja, la cita que nadie probó: de 11:45 a 12:15, que cruza el borde del almuerzo y la función acepta. La cobertura dice qué líneas corrieron, no qué casos se pensaron.">
+<rect x="20" y="14" width="560" height="140" rx="8" class="caja"/>
+<rect x="28" y="24" width="8" height="18" class="c-enl"/>
+<text x="46" y="38" class="t t-s t-mono">def en_horario(inicio, minutos):</text>
+<rect x="28" y="48" width="8" height="18" class="c-enl"/>
+<text x="72.4" y="62" class="t t-s t-mono">if inicio &lt; ABRE or inicio &gt;= CIERRA:</text>
+<rect x="28" y="72" width="8" height="18" class="c-enl"/>
+<text x="98.8" y="86" class="t t-s t-mono">return False</text>
+<rect x="28" y="96" width="8" height="18" class="c-enl"/>
+<text x="72.4" y="110" class="t t-s t-mono">en_almuerzo = ALMUERZO[0] &lt;= inicio &lt; ALMUERZO[1]</text>
+<rect x="28" y="120" width="8" height="18" class="c-enl"/>
+<text x="72.4" y="134" class="t t-s t-mono">return not en_almuerzo</text>
+<rect x="610" y="14" width="270" height="140" rx="8" class="c-enl"/>
+<text x="745" y="44" class="t t-xs t-b k-enl" text-anchor="middle">INFORME DE COBERTURA</text>
+<text x="745" y="88" class="t t-b k-enl" text-anchor="middle" style="font-size:30px">100 %</text>
+<text x="745" y="116" class="t t-s" text-anchor="middle">5 de 5 líneas · 2 de 2 ramas</text>
+<text x="745" y="136" class="t t-xs t-m" text-anchor="middle">las 3 pruebas pasan</text>
+<text x="20" y="190" class="t t-xs t-b t-m">EL DÍA EN LA CLÍNICA Y LAS CITAS QUE SE PROBARON</text>
+<rect x="320" y="206" width="70" height="100" class="d-inet"/>
+<text x="355" y="224" class="t t-xs t-m" text-anchor="middle">almuerzo</text>
+<path d="M40 290H880" class="ln"/>
+<path d="M40 284V296M110 284V296M180 284V296M250 284V296M320 284V296M390 284V296M460 284V296M530 284V296M600 284V296M670 284V296" class="ln"/>
+<text x="40" y="314" class="t t-xs t-m" text-anchor="middle">08:00</text>
+<text x="180" y="314" class="t t-xs t-m" text-anchor="middle">10:00</text>
+<text x="320" y="314" class="t t-xs t-m" text-anchor="middle">12:00</text>
+<text x="390" y="314" class="t t-xs t-m" text-anchor="middle">13:00</text>
+<text x="670" y="314" class="t t-xs t-m" text-anchor="middle">17:00</text>
+<text x="2" y="250" class="t t-xs t-m">07:30</text>
+<circle cx="18" cy="262" r="6" class="c-enl"/>
+<text x="30" y="266" class="t t-xs k-enl">rechazada ✓</text>
+<rect x="180" y="250" width="35" height="22" rx="4" class="c-enl"/>
+<text x="198" y="244" class="t t-xs k-enl" text-anchor="middle">10:00–10:30 aceptada ✓</text>
+<circle cx="337" cy="262" r="6" class="c-enl"/>
+<text x="400" y="246" class="t t-xs k-enl">12:15 rechazada ✓</text>
+<rect x="302" y="270" width="35" height="16" rx="4" class="d-sis"/>
+<path d="M319 286V340" class="ln" style="stroke:var(--warm)"/>
+<rect x="160" y="340" width="400" height="46" rx="8" class="d-sis"/>
+<text x="360" y="360" class="t t-s t-b k-sis" text-anchor="middle">11:45–12:15: la cita que nadie probó</text>
+<text x="360" y="377" class="t t-xs" text-anchor="middle">cruza el almuerzo y en_horario dice True</text>
+<text x="20" y="412" class="t t-s t-m">La cobertura dice qué líneas corrieron, no qué casos se pensaron. El parámetro minutos ni se usa.</text>
+</svg></div><figcaption><b>Lo que la cobertura ve y lo que no.</b> Arriba, la función <code>en_horario</code> con sus cinco líneas, todas marcadas en verde («ejecutada»), y el contador «5 de 5 líneas, 2 de 2 ramas: 100 %». Abajo, una línea de tiempo del día en la clínica, de 08:00 a 17:00, con el almuerzo sombreado de 12:00 a 13:00, y las citas que prueban las tres pruebas: 07:30 (rechazada, bien), 12:15 (rechazada, bien) y 10:00 a 10:30 (aceptada, bien). En naranja, la cita que nadie probó: de 11:45 a 12:15, que cruza el borde del almuerzo y la función acepta. La nota: la cobertura dice qué líneas corrieron, no qué casos se pensaron.</figcaption></figure><div class="prose"><p>La lección no es que la cobertura no sirva. Una línea que ninguna prueba ejecuta es una línea de la que no se sabe nada, y el informe la señala con su número: es un buen lugar para empezar. La lección es que <b>una cobertura alta no prueba que las pruebas sean buenas</b>, y que convertirla en meta («nadie integra código con menos de 90 %») invita a escribir pruebas que ejecutan líneas sin verificar nada. Es la <b>ley de Goodhart</b> aplicada al código: cuando una medida se vuelve un objetivo, deja de ser una buena medida. Para saber si las pruebas de verdad detectan errores existe otra técnica, que queda en las preguntas para investigar.</p></div><div class="lab" id="08-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Cobertura engañosa: un código con 100 % de cobertura y un error que ninguna prueba ve</h3></div><p class="hint">Activa y desactiva las pruebas de <code>en_horario</code> y mira qué líneas pinta la cobertura y qué porcentaje marca. Después agrega casos tuyos (una hora de inicio y una duración) en la línea de tiempo del día y descubre la cita que la función acepta mal aunque la cobertura diga 100 %. Al final, cambia a la versión corregida y mira cómo cambia el veredicto de cada prueba.</p><style>
+[id="08-lab-2"] .i8l2-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:10px 0 6px}
+[id="08-lab-2"] .i8l2-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+[id="08-lab-2"] .i8l2-caja{border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="08-lab-2"] .i8l2-cod{margin:0;font:500 .74rem/1.7 var(--f-mono);font-variant-ligatures:none;overflow-x:auto}
+[id="08-lab-2"] .i8l2-cod div{display:grid;grid-template-columns:22px 1fr;gap:6px;white-space:pre}
+[id="08-lab-2"] .i8l2-cod div span:first-child{border-radius:3px;text-align:center;color:var(--muted);font-size:.66rem}
+[id="08-lab-2"] .i8l2-cod div.si span:first-child{background:var(--good-soft);color:var(--good)}
+[id="08-lab-2"] .i8l2-cod div.no span:first-child{background:var(--warm-soft);color:var(--warm)}
+[id="08-lab-2"] .i8l2-cov{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;margin-top:8px}
+[id="08-lab-2"] .i8l2-cov b{font:700 1.6rem var(--f-mono)}
+[id="08-lab-2"] .i8l2-pruebas{display:grid;gap:5px}
+[id="08-lab-2"] .i8l2-pruebas label{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font:500 .8rem/1.35 var(--f-body);border:1px solid var(--line);border-left-width:4px;border-radius:6px;padding:5px 8px}
+[id="08-lab-2"] .i8l2-pruebas label.v{border-left-color:var(--good)} [id="08-lab-2"] .i8l2-pruebas label.r{border-left-color:var(--warm);background:var(--warm-soft)} [id="08-lab-2"] .i8l2-pruebas label.n{opacity:.55}
+[id="08-lab-2"] .i8l2-pruebas code{font-size:.74rem}
+[id="08-lab-2"] .i8l2-est{font:700 .64rem var(--f-display);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+[id="08-lab-2"] label.v .i8l2-est{color:var(--good)} [id="08-lab-2"] label.r .i8l2-est{color:var(--warm)}
+[id="08-lab-2"] .i8l2-nuevo{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:8px}
+[id="08-lab-2"] .i8l2-nuevo label{display:grid;gap:3px;font:600 .74rem var(--f-display);color:var(--muted)}
+[id="08-lab-2"] .i8l2-nuevo select{font:500 .85rem var(--f-body);padding:4px 6px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+[id="08-lab-2"] .i8l2-scroll{overflow-x:auto}
+[id="08-lab-2"] svg.i8l2-dia{width:100%;min-width:520px;height:auto;display:block;margin-top:6px}
+[id="08-lab-2"] .readout.texto{display:block;line-height:1.55}
+</style>
+<p class="hint">El código y las pruebas son los de <code>cap08_pruebas/cobertura_enganosa.py</code>. La cobertura de esta simulación cuenta las líneas que ejecutan las pruebas marcadas, como <code>coverage report</code>.</p>
+<div class="btns" id="i8l2-ver" role="group" aria-label="Versión de la función">
+  <button type="button" data-v="0" aria-pressed="true">en_horario (la del proyecto)</button>
+  <button type="button" data-v="1" aria-pressed="false">en_horario corregida</button>
+</div>
+<div class="i8l2-grid" style="margin-top:10px">
+  <div class="i8l2-caja">
+    <span class="i8l2-rot">El código y su cobertura</span>
+    <div class="i8l2-cod" id="i8l2-cod"></div>
+    <div class="i8l2-cov"><b id="i8l2-pct">0 %</b><span id="i8l2-det" class="hint" style="margin:0"></span></div>
+  </div>
+  <div class="i8l2-caja">
+    <span class="i8l2-rot">Las pruebas</span>
+    <div class="i8l2-pruebas" id="i8l2-pruebas"></div>
+    <div class="i8l2-nuevo">
+      <label for="i8l2-hora">Hora de inicio<select id="i8l2-hora"></select></label>
+      <label for="i8l2-serv">Servicio<select id="i8l2-serv"><option value="30">Consulta general (30 min)</option><option value="15">Control (15 min)</option><option value="15">Vacunación (15 min)</option></select></label>
+      <div class="btns"><button type="button" id="i8l2-agr">Agregar prueba</button></div>
+    </div>
+  </div>
+</div>
+<span class="i8l2-rot">El día en la clínica: las citas que prueban las pruebas</span>
+<div class="i8l2-scroll"><svg class="i8l2-dia" id="i8l2-dia" viewBox="0 0 640 120" role="img" aria-label="Línea de tiempo del día de 07:00 a 18:00 con el horario de atención, el almuerzo y cada cita probada"></svg></div>
+<div class="readout texto" id="i8l2-out" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Mide la cobertura y escribe la prueba que faltaba</h3></div><p>Vas a medir la cobertura del capítulo, comprobar que <code>cobertura_enganosa.py</code> está al 100 % y luego escribir la prueba que encuentra su error. Necesitas el proyecto con el entorno virtual activado. Desde la carpeta <code>citas-ejemplo</code>:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python -m coverage run -m pytest cap08_pruebas</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m coverage report -m --include="cap08_pruebas/*"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m coverage run --branch -m pytest cap08_pruebas/test_cobertura_enganosa.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m coverage report -m --include="cap08_pruebas/cobertura_enganosa.py"</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>En el primer informe, busca <code>infraestructura.py</code> y las dos líneas que faltan (columna <code>Missing</code>); ábrelo y mira qué hay en ellas.</span></li><li><span>En el segundo, confirma el 100 % de <code>cobertura_enganosa.py</code>, ahora con ramas.</span></li><li><span>Agrega al final de <code>cap08_pruebas/test_cobertura_enganosa.py</code> esta prueba y corre <code>python -m pytest cap08_pruebas/test_cobertura_enganosa.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def test_una_consulta_que_termina_en_el_almuerzo_no():</span>
+<span class="ln">    assert en_horario(time(11, 45), 30) is False</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="4" style="counter-reset:st 3"><li><span>Al terminar, borra la prueba que agregaste, para que <code>python -m pytest</code> siga en verde.</span></li></ol><p><b>Qué observar:</b> el primer informe marca <code>15, 56</code> en <code>infraestructura.py</code>: el reloj del sistema, que nadie usa, y el <code>print</code> de <code>AvisadorSMS</code>, que la prueba de punta a punta sí ejecuta en otro proceso. El segundo informe dice <code>100%</code> con las columnas <code>Branch</code> y <code>BrPart</code> en 2 y 0. La prueba nueva falla con <code>assert True is False</code>: con la cobertura al tope, faltaba el caso. En Windows las rutas del informe salen con <code>\</code>; en macOS y Linux, con <code>/</code>.</p></div></section>
+<section><h2>TDD: rojo, verde y refactorizar</h2><div class="prose"><p>Hasta aquí, las pruebas se escribieron después del código. El <b>desarrollo guiado por pruebas</b> (<i>test-driven development</i>, TDD) invierte el orden: primero se escribe una prueba que falla, después el código mínimo para que pase, y al final se mejora el código con la prueba de guardia. Kent Beck lo formuló en su libro <i>Test-Driven Development: By Example</i> (2002), dentro de la Programación Extrema, y lo resumió en un ciclo de tres colores:</p><ol class="steps"><li><span><b>Rojo</b> (<i>red</i>): escribe una prueba pequeña para el siguiente comportamiento que quieres, córrela y <b>mírala fallar</b>. Si pasa sin código nuevo, la prueba no prueba lo que crees.</span></li><li><span><b>Verde</b> (<i>green</i>): escribe el código más simple que la haga pasar, aunque sea feo. Nada más.</span></li><li><span><b>Refactorizar</b> (<i>refactor</i>): con todas las pruebas en verde, limpia el código (nombres, duplicación), corriendo las pruebas después de cada cambio. Las técnicas son las del capítulo 4.</span></li></ol></div><figure class="fig fig-flujo" id="08-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 432" style="min-width:760px" role="img" aria-label="El ciclo rojo, verde, refactorizar con la regla de cancelación. Tres estaciones en círculo, en el sentido del reloj. Rojo: escribe una prueba que falla; la prueba de cancelar 23 horas 59 minutos antes cobra 12,5, y el resultado es NotImplementedError. Verde: el código mínimo que la hace pasar, con if cita.inicio menos ahora mayor o igual que 24 horas devuelve 0 y si no el precio por 0,5; el resultado es 3 passed. Refactorizar: mejora sin cambiar lo que hace, con las constantes HORAS_SIN_CARGO igual a 24 y FRACCION_DEL_CARGO igual a 0,5; el resultado sigue siendo 3 passed. En el centro, la regla: nunca se escribe código de producción sin una prueba en rojo que lo pida. Al costado, el paso intermedio: con return 0.0, 1 failed y 2 passed.">
+<defs>
+<marker id="f08d5-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<rect x="250" y="14" width="300" height="118" rx="12" class="d-sis"/>
+<text x="400" y="40" class="t t-b k-sis" text-anchor="middle">1 · ROJO</text>
+<text x="400" y="60" class="t t-s" text-anchor="middle">escribe una prueba que falla</text>
+<text x="400" y="82" class="t t-xs t-mono" text-anchor="middle">23 h 59 min antes → cobra 12.5</text>
+<rect x="290" y="94" width="220" height="26" rx="13" class="caja"/>
+<text x="400" y="112" class="t t-xs t-mono" text-anchor="middle">3 failed: NotImplementedError</text>
+<rect x="520" y="230" width="360" height="130" rx="12" class="c-enl"/>
+<text x="700" y="256" class="t t-b k-enl" text-anchor="middle">2 · VERDE</text>
+<text x="700" y="276" class="t t-s" text-anchor="middle">el código mínimo que la hace pasar</text>
+<text x="536" y="300" class="t t-xs t-mono">if cita.inicio - ahora &gt;= timedelta(hours=24):</text>
+<text x="560" y="316" class="t t-xs t-mono">return 0.0</text>
+<text x="536" y="332" class="t t-xs t-mono">return cita.servicio.precio * 0.5</text>
+<text x="860" y="350" class="t t-xs t-mono k-enl" text-anchor="end">3 passed</text>
+<rect x="20" y="230" width="340" height="130" rx="12" class="c-red"/>
+<text x="190" y="256" class="t t-b k-red" text-anchor="middle">3 · REFACTORIZAR</text>
+<text x="190" y="276" class="t t-s" text-anchor="middle">mejora sin cambiar lo que hace</text>
+<text x="36" y="302" class="t t-xs t-mono">HORAS_SIN_CARGO = 24</text>
+<text x="36" y="318" class="t t-xs t-mono">FRACCION_DEL_CARGO = 0.5</text>
+<text x="36" y="334" class="t t-xs t-m">las pruebas, después de cada cambio</text>
+<text x="344" y="350" class="t t-xs t-mono k-red" text-anchor="end">3 passed</text>
+<path d="M550 90C640 110 700 160 705 224" class="ln" style="stroke-width:2" marker-end="url(#f08d5-a)"/>
+<path d="M520 330C460 360 420 360 366 330" class="ln" style="stroke-width:2" marker-end="url(#f08d5-a)"/>
+<path d="M150 230C130 160 170 100 244 84" class="ln" style="stroke-width:2" marker-end="url(#f08d5-a)"/>
+<text x="400" y="176" class="t t-s t-b" text-anchor="middle">Nunca se escribe código</text>
+<text x="400" y="194" class="t t-s t-b" text-anchor="middle">sin una prueba en rojo</text>
+<text x="400" y="212" class="t t-s t-b" text-anchor="middle">que lo pida.</text>
+<text x="20" y="140" class="t t-xs t-m">siguiente</text>
+<text x="20" y="154" class="t t-xs t-m">comportamiento</text>
+<rect x="600" y="14" width="280" height="96" rx="8" class="caja"/>
+<text x="616" y="38" class="t t-xs t-b t-m">EL PASO QUE MUCHOS SE SALTAN</text>
+<text x="616" y="60" class="t t-xs t-mono">return 0.0</text>
+<text x="616" y="80" class="t t-xs t-mono">1 failed, 2 passed</text>
+<text x="616" y="98" class="t t-xs">dos pruebas no alcanzaban</text>
+<text x="20" y="400" class="t t-s t-m">Regla nueva del capítulo 8: cancelar es gratis hasta 24 horas antes; con menos, se cobra la mitad del precio.</text>
+<text x="20" y="420" class="t t-s t-m">Las pruebas: cap08_pruebas/rojo_cancelacion.py. El código: cancelacion.py. Una solución: cancelacion_resuelta.py.</text>
+</svg></div><figcaption><b>El ciclo rojo, verde, refactorizar con la regla de cancelación.</b> Tres estaciones en círculo, unidas por flechas en el sentido del reloj. Rojo: «escribe una prueba que falla», con la prueba <code>cancelar 23 h 59 min antes cobra 12,5</code> y el resultado <code>NotImplementedError</code>. Verde: «el código mínimo que la hace pasar», con <code>if cita.inicio - ahora &gt;= timedelta(hours=24): return 0.0</code> y <code>return cita.servicio.precio * 0.5</code>, y el resultado <code>3 passed</code>. Refactorizar: «mejora sin cambiar lo que hace», con las constantes <code>HORAS_SIN_CARGO = 24</code> y <code>FRACCION_DEL_CARGO = 0.5</code>, y el resultado, otra vez, <code>3 passed</code>. En el centro, la regla: nunca se escribe código de producción sin una prueba en rojo que lo pida. Al costado, el paso intermedio que muchos se saltan: con <code>return 0.0</code>, <code>1 failed, 2 passed</code>.</figcaption></figure><div class="prose"><p>El capítulo lo practica con una regla nueva de la clínica, que agrega aquí: cancelar es gratis hasta 24 horas antes de la cita (<code>cancelacionSinCargoHoras</code> en <code>datos/clinica.json</code>) y, con menos de 24 horas, se cobra la mitad del precio del servicio. La función <code>cargo_por_cancelar(cita, ahora)</code> todavía no existe: <code>cancelacion.py</code> solo lanza <code>NotImplementedError</code>. Las pruebas ya están escritas en <code>rojo_cancelacion.py</code>, que no se llama <code>test_*.py</code> para que la suite del proyecto siga en verde mientras tanto:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def test_con_dos_dias_de_anticipacion_no_se_cobra():</span>
+<span class="ln">    assert cargo_por_cancelar(CITA, datetime(2026, 12, 8, 10, 0)) == 0</span>
+<span class="ln"></span>
+<span class="ln">def test_exactamente_24_horas_antes_todavia_no_se_cobra():</span>
+<span class="ln">    assert cargo_por_cancelar(CITA, datetime(2026, 12, 9, 10, 0)) == 0</span>
+<span class="ln"></span>
+<span class="ln">def test_con_menos_de_24_horas_se_cobra_la_mitad():</span>
+<span class="ln">    assert cargo_por_cancelar(CITA, datetime(2026, 12, 9, 10, 1)) == 12.5</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Lo que TDD cambia no es solo el orden. Escribir la prueba primero obliga a decidir <b>qué</b> debe hacer el código antes de pensar en <b>cómo</b>: ¿24 horas exactas cobran o no? La prueba del medio obliga a responderlo (no cobran) antes de escribir un solo <code>if</code>. Y el código que sale de TDD es probable por construcción: nadie escribe una función que dependa de <code>datetime.now()</code> por dentro si tuvo que escribir antes una prueba que le pasa la hora.</p><p>TDD tiene críticos serios. En 2014, David Heinemeier Hansson, el creador de Ruby on Rails, publicó «TDD is dead. Long live testing», donde sostenía que escribir siempre la prueba antes lleva a diseños con capas de más; la discusión que siguió, con Kent Beck y Martin Fowler, se publicó en una serie de conversaciones llamada «Is TDD Dead?». La conclusión práctica de muchos equipos es intermedia: TDD brilla en la lógica de negocio con reglas claras, como la cancelación, y rinde menos en la exploración, cuando todavía no se sabe qué se quiere construir.</p></div><div class="lab" id="08-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>TDD paso a paso: escribe la prueba antes, mírala en rojo y luego en verde</h3></div><p class="hint">Construye la regla de cancelación en ciclos. En cada paso eliges qué prueba agregar y qué versión del código escribir (desde la que no hace nada hasta la completa), y el laboratorio corre las pruebas y pinta cada una en rojo o en verde. Intenta escribir código sin una prueba en rojo que lo pida, o una prueba que pasa sin código nuevo, y mira qué te dice.</p><style>
+[id="08-lab-1"] .i8l1-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:10px 0 6px}
+[id="08-lab-1"] .i8l1-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+[id="08-lab-1"] .i8l1-caja{border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="08-lab-1"] .i8l1-pruebas{display:grid;gap:6px}
+[id="08-lab-1"] .i8l1-pruebas label{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;border:1px solid var(--line);border-left-width:4px;border-radius:6px;padding:6px 8px;font:500 .82rem/1.35 var(--f-body)}
+[id="08-lab-1"] .i8l1-pruebas label code{font-size:.74rem;overflow-wrap:anywhere}
+[id="08-lab-1"] .i8l1-pruebas label.v{border-left-color:var(--good)}
+[id="08-lab-1"] .i8l1-pruebas label.r{border-left-color:var(--warm);background:var(--warm-soft)}
+[id="08-lab-1"] .i8l1-pruebas label.n{opacity:.6}
+[id="08-lab-1"] .i8l1-est{font:700 .66rem var(--f-display);letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;border-radius:999px;white-space:nowrap}
+[id="08-lab-1"] label.v .i8l1-est{background:var(--good-soft);color:var(--good)}
+[id="08-lab-1"] label.r .i8l1-est{background:var(--warm);color:var(--paper)}
+[id="08-lab-1"] label.n .i8l1-est{color:var(--muted)}
+[id="08-lab-1"] pre.i8l1-cod{margin:8px 0 0;font:500 .76rem/1.55 var(--f-mono);background:var(--paper);border-radius:8px;padding:9px 11px;overflow-x:auto;white-space:pre;font-variant-ligatures:none}
+[id="08-lab-1"] .i8l1-res{font:600 .9rem var(--f-mono);margin:8px 0 0}
+[id="08-lab-1"] .i8l1-res.v{color:var(--good)} [id="08-lab-1"] .i8l1-res.r{color:var(--warm)}
+[id="08-lab-1"] .i8l1-ciclo{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+[id="08-lab-1"] .i8l1-ciclo span{font:700 .72rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:999px;border:1.5px solid var(--line);color:var(--muted)}
+[id="08-lab-1"] .i8l1-ciclo span.on.rojo{background:var(--warm);border-color:var(--warm);color:var(--paper)}
+[id="08-lab-1"] .i8l1-ciclo span.on.verde{background:var(--good);border-color:var(--good);color:var(--paper)}
+[id="08-lab-1"] .i8l1-ciclo span.on.refac{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+[id="08-lab-1"] ol.i8l1-hist{margin:6px 0 0;padding-left:20px;font:400 .8rem/1.5 var(--f-body);max-height:150px;overflow:auto}
+[id="08-lab-1"] ol.i8l1-hist li.alerta{color:var(--warm)}
+[id="08-lab-1"] .readout.texto{display:block;line-height:1.55}
+</style>
+<p class="hint">Regla de la clínica: cancelar es gratis hasta 24 horas antes de la cita; con menos de 24 horas se cobra la mitad del precio. La cita es una Consulta general (25 USD) el jueves 10 a las 10:00. Simulación de <code>python -m pytest cap08_pruebas/rojo_cancelacion.py</code>.</p>
+<div class="i8l1-ciclo" aria-hidden="true"><span id="i8l1-c-r" class="rojo">rojo</span><span id="i8l1-c-v" class="verde">verde</span><span id="i8l1-c-f" class="refac">refactorizar</span></div>
+<div class="i8l1-grid">
+  <div class="i8l1-caja">
+    <span class="i8l1-rot">1. Las pruebas (agrega de a una)</span>
+    <div class="i8l1-pruebas" id="i8l1-pruebas"></div>
+  </div>
+  <div class="i8l1-caja">
+    <span class="i8l1-rot">2. El código de cargo_por_cancelar</span>
+    <div class="btns" id="i8l1-ver" role="group" aria-label="Versión del código"></div>
+    <pre class="i8l1-cod" id="i8l1-cod"></pre>
+    <p class="i8l1-res" id="i8l1-res" aria-live="polite"></p>
+  </div>
+</div>
+<span class="i8l1-rot">Lo que hiciste, paso a paso</span>
+<ol class="i8l1-hist" id="i8l1-hist"></ol>
+<div class="btns" style="margin-top:8px"><button type="button" id="i8l1-reini">Empezar de nuevo</button></div>
+<div class="readout texto" id="i8l1-out" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>De rojo a verde con la regla de cancelación</h3></div><p>Vas a hacer el ciclo completo de TDD sobre <code>cancelacion.py</code>. Necesitas el proyecto con el entorno virtual activado. Desde la carpeta <code>citas-ejemplo</code>:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python -m pytest cap08_pruebas/rojo_cancelacion.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Corre el comando: es el rojo. Lee el error de cada prueba.</span></li><li><span>Abre <code>cap08_pruebas/cancelacion.py</code> y reemplaza la línea del <code>raise</code> por lo mínimo, <code>return 0.0</code>. Corre el comando otra vez.</span></li><li><span>Escribe lo justo para el verde: si <code>cita.inicio - ahora</code> es mayor o igual que <code>timedelta(hours=24)</code>, devuelve <code>0.0</code>; si no, <code>cita.servicio.precio * 0.5</code> (agrega <code>timedelta</code> al <code>import</code> de <code>datetime</code>). Corre el comando.</span></li><li><span>Refactoriza: dale nombre al 24 y al 0,5, corre otra vez y compara con <code>cap08_pruebas/cancelacion_resuelta.py</code>.</span></li></ol><p><b>Qué observar:</b> en el paso 1, <code>3 failed</code> con <code>NotImplementedError: Todavía no existe: primero la prueba (rojo_cancelacion.py).</code> En el paso 2, <code>1 failed, 2 passed</code>: el código que no hace nada ya pasa dos pruebas, las que esperan 0, y la que falla dice <code>assert 0.0 == 12.5</code>. Por eso hacen falta las tres. En el paso 3, <code>3 passed</code>, y en el 4 sigue igual: refactorizar no cambia el comportamiento. Si en el paso 3 escribes <code>&gt;</code> en lugar de <code>&gt;=</code>, la prueba de las 24 horas exactas falla: el borde se decidió en la prueba antes que en el código.</p></div></section>
+<section><h2>BDD: los criterios de aceptación como pruebas ejecutables</h2><div class="prose"><p>En el capítulo 2, Elena Vidal escribió los criterios de aceptación de las historias con el formato Dado, Cuando, Entonces. El <b>desarrollo guiado por comportamiento</b> (<i>behavior-driven development</i>, BDD) da el paso siguiente: que esos mismos criterios, escritos en el lenguaje del negocio, sean las pruebas. Lo propuso Dan North en su artículo «Introducing BDD» (2006), después de notar que a muchos equipos la palabra «prueba» de TDD los confundía: lo que de verdad estaban escribiendo era una descripción del comportamiento esperado.</p><p>En BDD, un criterio se escribe como un <b>escenario</b> (<i>scenario</i>) con tres partes: <b>Dado</b> (<i>Given</i>) un contexto, <b>Cuando</b> (<i>When</i>) ocurre algo y <b>Entonces</b> (<i>Then</i>) se espera un resultado. El proyecto lo escribe en <code>test_aceptacion.py</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">Escenario: reservo con menos de 2 horas de anticipación</span>
+<span class="ln">  Dado que son las 09:00 del martes 8 de diciembre</span>
+<span class="ln">  Cuando pido un Control para las 10:30 de ese día</span>
+<span class="ln">  Entonces la reserva se rechaza con el código anticipacion-insuficiente</span>
+<span class="ln">  Y no recibo ningún aviso</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Y la prueba sigue el escenario paso por paso, con cada frase como comentario encima de su línea:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def test_escenario_reservo_con_menos_de_2_horas():</span>
+<span class="ln">    # Dado que son las 09:00 del martes 8 de diciembre</span>
+<span class="ln">    servicio, avisos = dado_que_son_las(datetime(2026, 12, 8, 9, 0))</span>
+<span class="ln">    # Cuando pido un Control para las 10:30 de ese día</span>
+<span class="ln">    resultado = servicio.reservar("P-001", "control", datetime(2026, 12, 8, 10, 30))</span>
+<span class="ln">    # Entonces la reserva se rechaza con el código anticipacion-insuficiente</span>
+<span class="ln">    assert resultado.error.codigo == "anticipacion-insuficiente"</span>
+<span class="ln">    # Y no recibo ningún aviso</span>
+<span class="ln">    assert avisos.avisos == []</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div></div><figure class="fig fig-flujo" id="08-diagrama-6"><div class="lienzo"><svg viewBox="0 0 900 400" style="min-width:760px" role="img" aria-label="De la conversación a la prueba que se ejecuta. Cuatro etapas de izquierda a derecha. Primera, Lucía de producto, Elena de calidad y Bruno de desarrollo conversan sobre la regla de las 2 horas con un ejemplo concreto. Segunda, el escenario escrito en Dado, Cuando, Entonces, en el idioma de la clínica. Tercera, los pasos enlazados con código, cada frase con su línea de Python; en el proyecto a mano, y con pytest-bdd o behave desde un archivo .feature. Cuarta, pytest corre el escenario y lo pinta en verde o en rojo. Una flecha vuelve de la cuarta a la primera: cuando el escenario falla, la conversación se retoma con el ejemplo que no funcionó.">
+<defs>
+<marker id="f08d6-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<rect x="20" y="20" width="190" height="250" rx="10" class="caja"/>
+<text x="115" y="44" class="t t-xs t-b t-m" text-anchor="middle">1 · CONVERSACIÓN</text>
+<circle cx="57" cy="68" r="8" class="c-red"/>
+<path d="M43 94C43 80 71 80 71 94Z" class="c-red"/>
+<circle cx="115" cy="68" r="8" class="c-red"/>
+<path d="M101 94C101 80 129 80 129 94Z" class="c-red"/>
+<circle cx="173" cy="68" r="8" class="c-red"/>
+<path d="M159 94C159 80 187 80 187 94Z" class="c-red"/>
+<text x="57" y="108" class="t t-xs" text-anchor="middle">Lucía</text>
+<text x="115" y="108" class="t t-xs" text-anchor="middle">Elena</text>
+<text x="173" y="108" class="t t-xs" text-anchor="middle">Bruno</text>
+<text x="36" y="140" class="t t-s">«¿Y si son las 09:00</text>
+<text x="36" y="158" class="t t-s">y pido para las 10:30?»</text>
+<text x="36" y="186" class="t t-s">«¿Y exactamente</text>
+<text x="36" y="204" class="t t-s">2 horas antes?»</text>
+<text x="36" y="240" class="t t-xs t-m">ejemplos concretos,</text>
+<text x="36" y="254" class="t t-xs t-m">en el idioma del negocio</text>
+<path d="M210 145H236" class="ln" marker-end="url(#f08d6-a)"/>
+<rect x="240" y="20" width="220" height="250" rx="10" class="c-red"/>
+<text x="350" y="44" class="t t-xs t-b k-red" text-anchor="middle">2 · ESCENARIO</text>
+<text x="254" y="74" class="t t-s t-b">Dado</text>
+<text x="254" y="92" class="t t-xs">que son las 09:00 del martes</text>
+<text x="254" y="118" class="t t-s t-b">Cuando</text>
+<text x="254" y="136" class="t t-xs">pido un Control para las 10:30</text>
+<text x="254" y="162" class="t t-s t-b">Entonces</text>
+<text x="254" y="180" class="t t-xs">se rechaza con el código</text>
+<text x="254" y="196" class="t t-xs t-mono">anticipacion-insuficiente</text>
+<text x="254" y="222" class="t t-s t-b">Y</text>
+<text x="254" y="240" class="t t-xs">no recibo ningún aviso</text>
+<path d="M460 145H486" class="ln" marker-end="url(#f08d6-a)"/>
+<rect x="490" y="20" width="230" height="250" rx="10" class="c-tra"/>
+<text x="605" y="44" class="t t-xs t-b k-tra" text-anchor="middle">3 · PASOS EN CÓDIGO</text>
+<text x="504" y="72" class="t t-xs t-mono t-m"># Dado…</text>
+<text x="504" y="88" class="t t-xs t-mono">dado_que_son_las(…9, 0)</text>
+<text x="504" y="114" class="t t-xs t-mono t-m"># Cuando…</text>
+<text x="504" y="130" class="t t-xs t-mono">servicio.reservar(…)</text>
+<text x="504" y="156" class="t t-xs t-mono t-m"># Entonces…</text>
+<text x="504" y="172" class="t t-xs t-mono">assert …codigo == "…"</text>
+<text x="504" y="198" class="t t-xs t-mono t-m"># Y…</text>
+<text x="504" y="214" class="t t-xs t-mono">assert avisos.avisos == []</text>
+<text x="504" y="244" class="t t-xs t-m">a mano en el proyecto; con</text>
+<text x="504" y="258" class="t t-xs t-m">pytest-bdd o behave: .feature</text>
+<path d="M720 145H746" class="ln" marker-end="url(#f08d6-a)"/>
+<rect x="750" y="20" width="130" height="250" rx="10" class="caja"/>
+<text x="815" y="44" class="t t-xs t-b t-m" text-anchor="middle">4 · PYTEST</text>
+<rect x="766" y="70" width="98" height="40" rx="8" class="c-enl"/>
+<text x="815" y="95" class="t t-s t-b k-enl" text-anchor="middle">passed</text>
+<text x="815" y="134" class="t t-xs t-m" text-anchor="middle">o bien</text>
+<rect x="766" y="150" width="98" height="40" rx="8" class="d-sis"/>
+<text x="815" y="175" class="t t-s t-b k-sis" text-anchor="middle">failed</text>
+<path d="M815 270C815 340 600 352 115 352C110 352 112 300 115 274" class="ln ln-d" marker-end="url(#f08d6-a)"/>
+<text x="460" y="372" class="t t-s t-m" text-anchor="middle">si falla, la conversación se retoma con el ejemplo que no funcionó</text>
+<text x="20" y="394" class="t t-xs t-m">Archivo: cap08_pruebas/test_aceptacion.py</text>
+</svg></div><figcaption><b>De la conversación a la prueba que se ejecuta.</b> De izquierda a derecha, cuatro etapas. Primera: Lucía (producto), Elena (calidad) y Bruno (desarrollo) conversan sobre la regla de las 2 horas, con un ejemplo concreto. Segunda: el escenario escrito en Dado, Cuando, Entonces, en el idioma de la clínica. Tercera: los pasos enlazados con código, cada frase con su línea de Python (en el proyecto, a mano; con pytest-bdd o behave, desde un archivo <code>.feature</code>). Cuarta: <code>pytest</code> corre el escenario y lo pinta en verde o en rojo. Una flecha de vuelta, de la cuarta a la primera: cuando el escenario falla, la conversación se retoma con el ejemplo que no funcionó.</figcaption></figure><div class="prose"><p>En proyectos grandes, los escenarios viven en archivos <code>.feature</code> escritos en <b>Gherkin</b> (<i>Gherkin</i>), el lenguaje de Cucumber, la herramienta de BDD más conocida, que nació en Ruby y hoy existe para Java, JavaScript y otros lenguajes. Gherkin tiene sus palabras clave en más de setenta idiomas, español incluido (<code>Dado</code>, <code>Cuando</code>, <code>Entonces</code>). En Python, behave y pytest-bdd leen esos archivos y enlazan cada frase con una función. El proyecto no los instala, para no sumar dependencias, pero la idea es la misma: el texto de Elena es la prueba.</p><p>Lo más valioso de BDD no es la herramienta, sino la conversación. Los escenarios se escriben <b>antes</b>, entre producto, calidad y desarrollo, con ejemplos concretos («¿qué pasa si pido a las 10:30 y son las 09:00?»). En esa conversación aparecen las preguntas que nadie había hecho, como el borde de las 2 horas exactas, y salen ya convertidas en pruebas. Una herramienta de BDD sin esa conversación es solo una forma más larga de escribir pruebas.</p></div></section>
+<section><h2>Calidad en el proceso, según algunos lineamientos de referencia</h2><div class="prose"><p>Las pruebas rinden cuando son parte del proceso del equipo y no un esfuerzo heroico de alguien. Estos son algunos lineamientos de referencia, reunidos de buenas prácticas públicas y reconocidas, que la reserva de citas sigue:</p><ul><li><b>Las pruebas corren solas, en cada cambio.</b> Cada <i>pull request</i> dispara la <b>integración continua</b> (<i>continuous integration</i>, CI), que corre Ruff y <code>pytest</code> en una máquina limpia. Si algo falla, el cambio no se integra. Cómo se arma ese flujo está en <a href="https://aaramirez.github.io/devops/temario.html" target="_blank" rel="noopener">DevOps</a>.</li><li><b>Nadie integra con pruebas en rojo</b>, y nadie las «arregla» borrándolas o marcándolas para saltarlas sin decir por qué.</li><li><b>Cada error corregido trae su prueba.</b> Cuando Elena encuentra un error, la primera tarea de Bruno es una prueba que lo reproduzca (en rojo); después, el arreglo (verde). Así ese error no vuelve.</li><li><b>La cobertura es una señal, no una meta.</b> El informe se mira en cada revisión para encontrar código que nadie ejecuta; un porcentaje alto no reemplaza la pregunta «¿qué casos faltan?».</li><li><b>Las pruebas inestables se atienden.</b> Una <b>prueba inestable</b> (<i>flaky test</i>) pasa y falla sin que cambie el código, casi siempre por la hora real, el orden de ejecución o la red. Se aísla y se corrige pronto, porque un equipo que se acostumbra a ignorar rojos deja de ver los verdaderos.</li><li><b>Las pruebas se revisan como el código.</b> En la revisión de una <i>pull request</i> (capítulo 10), Elena mira si las pruebas prueban lo que dicen: nombres claros, bordes cubiertos, nada de <code>assert True</code>.</li><li><b>Terminado incluye probado.</b> La definición de terminado del equipo (capítulo 10) dice que una historia está terminada cuando sus criterios de aceptación corren como pruebas y pasan.</li></ul><p>Las herramientas concretas de cada plataforma (las pruebas de componentes y de navegador en el frontend, las de contrato y de carga en el backend, las de dispositivos en móviles) están en <a href="https://aaramirez.github.io/frontend/temario.html" target="_blank" rel="noopener">Frontend</a>, <a href="https://aaramirez.github.io/backend/temario.html" target="_blank" rel="noopener">Backend y APIs</a> y <a href="https://aaramirez.github.io/aplicaciones-moviles/temario.html" target="_blank" rel="noopener">Aplicaciones móviles</a>. La metodología es la de este capítulo.</p></div><div class="ml"><b>En la práctica</b><p>En el proyecto <code>citas-ejemplo</code>, todo el capítulo cabe en una línea: <code>python -m pytest</code> desde la raíz corre las pruebas de todos los capítulos en un par de segundos, y <code>ruff check .</code> revisa el estilo. Son los dos comandos que correría la integración continua antes de aceptar cualquier cambio de Bruno. Los archivos <code>rojo_*.py</code> quedan fuera a propósito: son ejercicios que deben fallar, y el <code>README.md</code> de cada capítulo dice cómo correrlos.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p><b>Escribir la prueba que falla antes del código que la hace pasar.</b> El problema era cambiar código que funciona sin romperlo, y la respuesta son las pruebas automáticas: una red que avisa en segundos cuando algo deja de funcionar. La pirámide dice dónde poner el esfuerzo: muchas unitarias, rápidas y precisas, menos de integración y pocas de punta a punta. Una buena prueba unitaria prepara, actúa y verifica, y es rápida, independiente y repetible, para lo cual los dobles (stub, fake, spy, mock) reemplazan el reloj, el disco y el aviso. La cobertura señala lo que nadie ejecuta, pero un 100 % no prueba que las pruebas piensen en los casos correctos. TDD invierte el orden (rojo, verde, refactorizar) y obliga a decidir qué debe hacer el código antes de cómo, y BDD convierte los criterios de aceptación de la conversación en pruebas que se ejecutan. En el capítulo siguiente, las decisiones dejan de ser sobre una función y pasan a ser sobre el sistema entero: la arquitectura.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué la pirámide pone más pruebas unitarias que de punta a punta?</summary><p>Porque las unitarias son rápidas, baratas de mantener y precisas al fallar, y las de punta a punta son lentas, frágiles y difíciles de diagnosticar. Cada error se prueba en el nivel más bajo que pueda detectarlo; las de punta a punta se reservan para lo que solo ellas comprueban.</p></details><details><summary>¿Qué hace que una prueba que usa <code>datetime.now()</code> no sea repetible, y cómo lo resuelve el capítulo?</summary><p>Su resultado depende del momento en que se corre: la regla de las 2 horas pasa en la mañana y falla en la tarde. El servicio recibe el reloj desde afuera y las pruebas le pasan un <code>RelojFijo</code>, un stub que siempre da la misma hora.</p></details><details><summary>¿En qué se diferencian un spy y un mock?</summary><p>Los dos registran llamadas, pero el spy solo las anota y la prueba las revisa después con sus propios <code>assert</code>, mientras que el mock trae la expectativa incluida y verifica él mismo (por ejemplo, con <code>assert_called_once_with</code>).</p></details><details><summary>¿Por qué <code>cobertura_enganosa.py</code> tiene 100 % de cobertura y un error?</summary><p>Porque la cobertura mide qué líneas se ejecutaron, no qué casos se probaron. Las tres pruebas recorren todas las líneas y ramas, pero ninguna prueba una cita que empieza antes del almuerzo y termina dentro, que es justo el caso que la función acepta mal.</p></details><details><summary>En TDD, ¿por qué hay que ver la prueba en rojo antes de escribir el código?</summary><p>Para comprobar que la prueba de verdad prueba algo. Si pasa sin código nuevo, o mide otra cosa o el comportamiento ya existía.</p></details><details><summary>¿Qué tiene que ver un escenario Dado, Cuando, Entonces con una prueba?</summary><p>En BDD son lo mismo: el escenario, escrito en el idioma del negocio, se enlaza paso a paso con código y se ejecuta. El criterio de aceptación deja de ser un documento y pasa a ser una prueba que pasa o falla.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué son las pruebas de mutación y cómo responden a la pregunta que la cobertura no puede responder?<small>Pista: busca «mutation testing mutmut», «PIT mutation testing».</small></li><li>¿Qué son las pruebas basadas en propiedades y qué habría encontrado una herramienta como Hypothesis en <code>en_horario</code>?<small>Pista: busca «property-based testing Hypothesis Python».</small></li><li>¿Qué es una prueba de contrato entre un frontend y un backend, y en qué piso de la pirámide quedaría?<small>Pista: busca «consumer-driven contract testing Pact».</small></li><li>¿Qué son los <i>fixtures</i> de pytest y en qué se diferencian de una función auxiliar como <code>nuevo_servicio()</code>?<small>Pista: busca «pytest fixtures scope».</small></li><li>¿Por qué <code>coverage</code> no mide lo que se ejecuta en otro proceso, y qué hay que configurar para que lo haga?<small>Pista: busca «coverage.py subprocess measurement».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://martinfowler.com/articles/practical-test-pyramid.html" target="_blank" rel="noopener">The Practical Test Pyramid <small>el artículo de Ham Vocke en el sitio de Martin Fowler que recorre la pirámide con ejemplos de cada piso, en inglés</small></a><a class="vid" href="https://martinfowler.com/articles/mocksArentStubs.html" target="_blank" rel="noopener">Mocks Aren't Stubs <small>el artículo de Martin Fowler sobre los dobles de prueba de Meszaros y las escuelas clásica y mockista, en inglés</small></a><a class="vid" href="https://tidyfirst.substack.com/p/canon-tdd" target="_blank" rel="noopener">Canon TDD <small>Kent Beck explica, veinte años después de su libro, cómo es el ciclo de TDD y qué malentendidos tiene, en inglés</small></a><a class="vid" href="https://dannorth.net/introducing-bdd/" target="_blank" rel="noopener">Introducing BDD <small>el artículo de Dan North que propuso el desarrollo guiado por comportamiento y el formato Dado, Cuando, Entonces, en inglés</small></a><a class="vid" href="https://docs.python.org/3/library/unittest.mock.html" target="_blank" rel="noopener">unittest.mock <small>la documentación oficial de los mocks de la biblioteca estándar de Python, en inglés</small></a><a class="vid" href="https://coverage.readthedocs.io/" target="_blank" rel="noopener">Coverage.py <small>la documentación de la herramienta de cobertura del proyecto, con la medición de ramas y de subprocesos, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="08-lab-3"]');
+  const $=s=>raiz.querySelector(s);
+  const NS='http://www.w3.org/2000/svg';
+  const T={u:0.005,i:0.15,e:8}, P={u:0.0001,i:0.002,e:0.03};
+  const PRE={piramide:[300,40,5],trofeo:[120,110,8],cono:[20,15,45],solo:[400,0,0]};
+  const u=$('#i8l3-u'),i=$('#i8l3-i'),e=$('#i8l3-e');
+  function fijar(p){[u.value,i.value,e.value]=PRE[p];}
+  function tiempo(s){if(s<60)return s.toFixed(1).replace('.',',')+' s';const m=Math.floor(s/60),r=Math.round(s%60);return m+' min '+r+' s';}
+  function pct(x){return Math.round(x*100)+' %';}
+  function datos(){
+    const nu=+u.value,ni=+i.value,ne=+e.value;
+    const t=nu*T.u+ni*T.i+ne*T.e;
+    const pLimpia=Math.pow(1-P.u,nu)*Math.pow(1-P.i,ni)*Math.pow(1-P.e,ne);
+    const reglas=1-Math.exp(-(nu/60+ni/120+ne/200));
+    const encaje=1-Math.exp(-(ni/15+ne/30));
+    const todo=1-Math.exp(-(ne/3));
+    return {nu,ni,ne,t,falsa:1-pLimpia,reglas,encaje,todo};
+  }
+  function el(n,a,txt){const x=document.createElementNS(NS,n);for(const k in a)x.setAttribute(k,a[k]);if(txt!=null)x.textContent=txt;return x;}
+  function figura(d){
+    const s=$('#i8l3-fig');s.innerHTML='';
+    const max=Math.max(d.nu,d.ni,d.ne,1);
+    const filas=[['e','punta a punta',d.ne,'--warm'],['i','integración',d.ni,'--accent'],['u','unitarias',d.nu,'--good']];
+    filas.forEach((f,k)=>{
+      const w=Math.max(4,300*Math.sqrt(f[2]/max));const y=10+k*66;
+      s.appendChild(el('rect',{x:160-w/2,y:y,width:w,height:52,rx:6,style:'fill:var('+f[3]+'-soft);stroke:var('+f[3]+');stroke-width:2'}));
+      s.appendChild(el('text',{x:160,y:y+24,'text-anchor':'middle',style:'font:700 13px var(--f-body);fill:var(--ink)'},f[1]));
+      s.appendChild(el('text',{x:160,y:y+42,'text-anchor':'middle',style:'font:600 12px var(--f-mono);fill:var(--ink)'},f[2]+' pruebas'));
+    });
+  }
+  function barra(v){return '<span class="i8l3-barra"><i class="'+(v<0.6?'bajo':'')+'" style="width:'+Math.round(v*100)+'%"></i></span>';}
+  function pintar(limpiarCorridas){
+    const d=datos();
+    $('#i8l3-uo').textContent=d.nu;$('#i8l3-io').textContent=d.ni;$('#i8l3-eo').textContent=d.ne;
+    figura(d);
+    $('#i8l3-met').innerHTML=
+      '<div>Tiempo de la suite completa <b>'+tiempo(d.t)+'</b></div>'+
+      '<div>Corridas con alguna falsa alarma <b>'+pct(d.falsa)+'</b><span class="i8l3-barra"><i class="'+(d.falsa>0.3?'bajo':'')+'" style="width:'+Math.round(d.falsa*100)+'%"></i></span></div>'+
+      '<div>Vigila las reglas de negocio <b>'+pct(d.reglas)+'</b>'+barra(d.reglas)+'</div>'+
+      '<div>Vigila que las piezas encajen <b>'+pct(d.encaje)+'</b>'+barra(d.encaje)+'</div>'+
+      '<div>Vigila el sistema completo <b>'+pct(d.todo)+'</b>'+barra(d.todo)+'</div>';
+    if(limpiarCorridas)$('#i8l3-corr').innerHTML='';
+    let t;
+    if(d.t>300)t='La suite tarda <b>'+tiempo(d.t)+'</b>: nadie la corre antes de cada cambio, y los errores aparecen tarde. ';
+    else if(d.t>60)t='La suite tarda <b>'+tiempo(d.t)+'</b>: se corre en la integración continua, pero ya no en cada guardado. ';
+    else t='La suite tarda <b>'+tiempo(d.t)+'</b>: se puede correr en cada cambio. ';
+    if(d.falsa>0.5)t+='Más de la mitad de las corridas tienen una falsa alarma: el equipo empieza a ignorar el rojo. ';
+    if(d.reglas<0.6)t+='Pocas pruebas rápidas vigilan las reglas de negocio: cada regla nueva se prueba lento y por arriba. ';
+    if(d.encaje<0.6)t+='Casi nada vigila que las piezas encajen (el archivo, la base de datos): esos errores llegan a producción. ';
+    if(d.todo<0.6)t+='Sin pruebas de punta a punta, nadie comprueba el sistema completo. ';
+    if(d.t<=60&&d.falsa<=0.5&&d.reglas>=0.6&&d.encaje>=0.6&&d.todo>=0.6)t+='Es un buen equilibrio: rápida, confiable y vigilando los tres tipos de error.';
+    $('#i8l3-out').innerHTML=t;
+  }
+  function correr(){
+    const d=datos();let semilla=20261208;
+    const rnd=()=>{semilla=(semilla*1103515245+12345)%2147483648;return semilla/2147483648;};
+    let html='',malas=0;
+    for(let k=0;k<20;k++){
+      let falla=false;
+      const prob=[[d.nu,P.u],[d.ni,P.i],[d.ne,P.e]];
+      for(const [n,p] of prob){for(let j=0;j<n&&!falla;j++){if(rnd()<p)falla=true;}}
+      if(falla)malas++;
+      html+='<span class="'+(falla?'f':'')+'" title="corrida '+(k+1)+'"></span>';
+    }
+    $('#i8l3-corr').innerHTML=html+'<br>'+malas+' de 20 corridas en rojo sin que el código tenga un error (falsas alarmas); tiempo total: '+tiempo(20*d.t)+'.';
+  }
+  $('#i8l3-pre').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;fijar(b.dataset.p);$('#i8l3-pre').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));pintar(true);});
+  [u,i,e].forEach(x=>x.addEventListener('input',()=>{$('#i8l3-pre').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));pintar(true);}));
+  $('#i8l3-run').addEventListener('click',correr);
+  fijar('piramide');pintar(true);
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="08-lab-2"]');
+  const $=s=>raiz.querySelector(s);
+  const NS='http://www.w3.org/2000/svg';
+  const ABRE=480,CIERRA=1020,A0=720,A1=780;
+  const hhmm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+  // Cada versión: líneas de código y qué líneas ejecuta un caso (inicio, minutos)
+  const VERS=[
+    {lineas:['def en_horario(inicio, minutos):','    if inicio < ABRE or inicio >= CIERRA:','        return False','    en_almuerzo = ALMUERZO[0] <= inicio < ALMUERZO[1]','    return not en_almuerzo'],
+     run:(i,m)=>{if(i<ABRE||i>=CIERRA)return {r:false,l:[0,1,2],b:'T'};return {r:!(i>=A0&&i<A1),l:[0,1,3,4],b:'F'};}},
+    {lineas:['def en_horario(inicio, minutos):','    fin = inicio + minutos','    if inicio < ABRE or fin > CIERRA:','        return False','    choca = inicio < ALMUERZO[1] and fin > ALMUERZO[0]','    return not choca'],
+     run:(i,m)=>{const f=i+m;if(i<ABRE||f>CIERRA)return {r:false,l:[0,1,2,3],b:'T'};return {r:!(i<A1&&f>A0),l:[0,1,2,4,5],b:'F'};}}
+  ];
+  const correcta=(i,m)=>VERS[1].run(i,m).r;
+  const BASE=[{i:450,m:15,n:'antes de abrir no',e:false},{i:735,m:15,n:'en el almuerzo no',e:false},{i:600,m:30,n:'a media mañana sí',e:true}];
+  let ver=0,pruebas,activas;
+  function reini(){pruebas=BASE.map(p=>({...p}));activas=new Set([0,1,2]);}
+  const horas=$('#i8l2-hora');
+  for(let m=420;m<=1035;m+=15){const o=document.createElement('option');o.value=m;o.textContent=hhmm(m);if(m===705)o.selected=true;horas.appendChild(o);}
+  function el(n,a,txt){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e;}
+  const X=m=>20+(m-420)*600/660;
+  function dia(){
+    const s=$('#i8l2-dia');s.innerHTML='';
+    s.appendChild(el('rect',{x:X(ABRE),y:20,width:X(CIERRA)-X(ABRE),height:64,rx:6,style:'fill:var(--good-soft);stroke:none'}));
+    s.appendChild(el('rect',{x:X(A0),y:20,width:X(A1)-X(A0),height:64,style:'fill:var(--line);stroke:none'}));
+    s.appendChild(el('text',{x:X(750),y:34,'text-anchor':'middle',style:'font:600 10px var(--f-body);fill:var(--muted)'},'almuerzo'));
+    for(let h=7;h<=18;h++){const x=X(h*60);s.appendChild(el('line',{x1:x,x2:x,y1:84,y2:90,style:'stroke:var(--muted)'}));if(h%2===0||h===13||h===17)s.appendChild(el('text',{x:x,y:104,'text-anchor':'middle',style:'font:500 10px var(--f-mono);fill:var(--muted)'},String(h).padStart(2,'0')+':00'));}
+    let fila=0;
+    pruebas.forEach((p,k)=>{
+      if(!activas.has(k))return;
+      const r=VERS[ver].run(p.i,p.m).r;const bien=r===correcta(p.i,p.m);
+      const y=40+(fila%3)*14;fila++;
+      s.appendChild(el('rect',{x:X(p.i),y:y,width:Math.max(4,X(p.i+p.m)-X(p.i)),height:10,rx:3,style:'fill:'+(bien?'var(--good)':'var(--warm)')}));
+    });
+  }
+  function pintar(){
+    const V=VERS[ver];const ejec=new Set(),ramas=new Set();
+    pruebas.forEach((p,k)=>{if(!activas.has(k))return;const r=V.run(p.i,p.m);r.l.forEach(x=>ejec.add(x));ramas.add(r.b);});
+    $('#i8l2-cod').innerHTML=V.lineas.map((t,i)=>'<div class="'+(ejec.has(i)?'si':'no')+'"><span>'+(ejec.has(i)?'✓':'✗')+'</span><span></span></div>').join('');
+    $('#i8l2-cod').querySelectorAll('div span:last-child').forEach((sp,i)=>sp.textContent=V.lineas[i]);
+    const pct=Math.round(100*ejec.size/V.lineas.length);
+    $('#i8l2-pct').textContent=pct+' %';
+    $('#i8l2-det').textContent=ejec.size+' de '+V.lineas.length+' líneas · '+ramas.size+' de 2 ramas del if';
+    let fallan=0,malCasos=[];
+    $('#i8l2-pruebas').innerHTML=pruebas.map((p,k)=>{
+      const on=activas.has(k);const r=V.run(p.i,p.m).r;const ok=r===p.e;if(on&&!ok)fallan++;
+      if(on&&r!==correcta(p.i,p.m))malCasos.push(p);
+      const cl=on?(ok?'v':'r'):'n';
+      return '<label class="'+cl+'"><input type="checkbox" data-k="'+k+'"'+(on?' checked':'')+'><span>'+p.n+'<br><code>en_horario('+hhmm(p.i)+', '+p.m+') is '+(p.e?'True':'False')+'</code></span><span class="i8l2-est">'+(on?(ok?'pasa':'falla'):'apagada')+'</span></label>';
+    }).join('');
+    dia();
+    const act=activas.size;let t='<b>'+act+' prueba(s) marcadas, '+(act-fallan)+' pasan, '+fallan+' fallan.</b> Cobertura: '+pct+' %. ';
+    const propias=pruebas.slice(3).some((p,k)=>activas.has(k+3));
+    if(ver===0&&fallan&&pruebas.some((p,k)=>activas.has(k)&&k>=3&&V.run(p.i,p.m).r!==p.e))t+='Encontraste el error: una cita que empieza antes del almuerzo (o del cierre) y termina después. La cobertura ya estaba en 100 % antes de tu prueba: medía líneas, no casos. Prueba ahora la versión corregida.';
+    else if(ver===0&&pct===100)t+='Todas las líneas se ejecutan y todo pasa. ¿Está bien la función? Agrega una prueba propia: piensa en una cita que <i>termina</i> donde no debería.';
+    else if(ver===0)t+='Faltan líneas por ejecutar: el informe te diría cuáles. Marca más pruebas.';
+    else t+=(fallan?'Alguna prueba esperaba otra cosa: revisa lo que pide.':'La versión corregida mira dónde termina la cita (usa minutos). Con las mismas tres pruebas también llega a 100 %: la cobertura no distingue entre las dos versiones; tu prueba sí.');
+    if(!propias&&ver===1)t+=' Agrega una prueba de 11:45 con Consulta general y compárala en las dos versiones.';
+    $('#i8l2-out').innerHTML=t;
+  }
+  $('#i8l2-pruebas').addEventListener('change',ev=>{const c=ev.target.closest('input');if(!c)return;const k=+c.dataset.k;c.checked?activas.add(k):activas.delete(k);pintar();const f=$('#i8l2-pruebas input[data-k="'+k+'"]');if(f)f.focus();});
+  $('#i8l2-agr').addEventListener('click',()=>{
+    const i=+horas.value,m=+$('#i8l2-serv').value;const e=correcta(i,m);
+    pruebas.push({i,m,n:'tu prueba: '+hhmm(i)+' a '+hhmm(i+m),e});activas.add(pruebas.length-1);pintar();
+  });
+  $('#i8l2-ver').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;ver=+b.dataset.v;$('#i8l2-ver').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));pintar();});
+  reini();pintar();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="08-lab-1"]');
+  const $=s=>raiz.querySelector(s);
+  const PRUEBAS=[
+    {n:'dos días antes no se cobra',c:'martes 10:00 → 0',min:2880,precio:25,esp:0},
+    {n:'exactamente 24 horas antes no se cobra',c:'miércoles 10:00 → 0',min:1440,precio:25,esp:0},
+    {n:'con menos de 24 horas se cobra la mitad',c:'miércoles 10:01 → 12.5',min:1439,precio:25,esp:12.5},
+    {n:'una Vacunación 2 horas antes cobra la mitad',c:'vacuna, jueves 08:00 → 5.0',min:120,precio:10,esp:5}
+  ];
+  const VERS=[
+    {k:'v0',b:'sin escribir',cod:'def cargo_por_cancelar(cita, ahora):\n    raise NotImplementedError',f:()=>{throw 'NotImplementedError';}},
+    {k:'v1',b:'return 0.0',cod:'def cargo_por_cancelar(cita, ahora):\n    return 0.0',f:()=>0},
+    {k:'v2',b:'con >',cod:'def cargo_por_cancelar(cita, ahora):\n    if cita.inicio - ahora > timedelta(hours=24):\n        return 0.0\n    return cita.servicio.precio * 0.5',f:(m,p)=>m>1440?0:p*0.5},
+    {k:'v3',b:'con >=',cod:'def cargo_por_cancelar(cita, ahora):\n    if cita.inicio - ahora >= timedelta(hours=24):\n        return 0.0\n    return cita.servicio.precio * 0.5',f:(m,p)=>m>=1440?0:p*0.5},
+    {k:'v4',b:'refactorizada',cod:'HORAS_SIN_CARGO = 24\nFRACCION_DEL_CARGO = 0.5\n\ndef cargo_por_cancelar(cita, ahora):\n    if cita.inicio - ahora >= timedelta(hours=HORAS_SIN_CARGO):\n        return 0.0\n    return cita.servicio.precio * FRACCION_DEL_CARGO',f:(m,p)=>m>=1440?0:p*0.5}
+  ];
+  let activas,ver,hist,fase;
+  function correr(v,i){
+    const p=PRUEBAS[i];
+    try{const r=VERS[v].f(p.min,p.precio);return {ok:r===p.esp,txt:r===p.esp?'passed':'assert '+fmt(r)+' == '+fmt(p.esp)};}
+    catch(e){return {ok:false,txt:'NotImplementedError'};}
+  }
+  function fmt(x){return Number.isInteger(x)?x.toFixed(1):String(x);}
+  function salidas(v){return PRUEBAS.map((p,i)=>{try{return VERS[v].f(p.min,p.precio);}catch(e){return 'E';}}).join('|');}
+  function estado(){const act=[...activas];const res=act.map(i=>correr(ver,i));return {act,res,rojas:res.filter(r=>!r.ok).length};}
+  function pintar(){
+    const e=estado();
+    $('#i8l1-pruebas').innerHTML=PRUEBAS.map((p,i)=>{
+      const on=activas.has(i);const r=on?correr(ver,i):null;
+      const cl=on?(r.ok?'v':'r'):'n';const est=on?(r.ok?'pasa':'falla'):'sin escribir';
+      return '<label class="'+cl+'"><input type="checkbox" data-i="'+i+'"'+(on?' checked':'')+'><span>'+p.n+'<br><code>'+p.c+'</code>'+(on&&!r.ok?'<br><code>'+r.txt+'</code>':'')+'</span><span class="i8l1-est">'+est+'</span></label>';
+    }).join('');
+    $('#i8l1-ver').innerHTML=VERS.map((v,i)=>'<button type="button" data-v="'+i+'" aria-pressed="'+(i===ver)+'">'+v.b+'</button>').join('');
+    $('#i8l1-cod').textContent=VERS[ver].cod;
+    const res=$('#i8l1-res');
+    if(!e.act.length){res.textContent='no tests ran';res.className='i8l1-res';}
+    else{const pas=e.act.length-e.rojas;res.textContent=(e.rojas?e.rojas+' failed'+(pas?', ':''):'')+(pas?pas+' passed':'');res.className='i8l1-res '+(e.rojas?'r':'v');}
+    ['r','v','f'].forEach(k=>$('#i8l1-c-'+k).classList.toggle('on',fase===k));
+    $('#i8l1-hist').innerHTML=hist.map(h=>'<li'+(h.a?' class="alerta"':'')+'>'+h.t+'</li>').join('');
+    const hl=$('#i8l1-hist');hl.scrollTop=hl.scrollHeight;
+    let t;
+    if(!e.act.length)t='Empieza por el rojo: marca la primera prueba. Todavía no hay código.';
+    else if(e.rojas)t='<b>Rojo:</b> '+e.rojas+' prueba(s) fallan. Ahora sí toca escribir código: elige la versión más simple que las haga pasar.';
+    else if(activas.size<PRUEBAS.length)t='<b>Verde:</b> todo pasa. Puedes refactorizar, o volver al rojo con la siguiente prueba.';
+    else t='<b>Verde con las cuatro pruebas.</b> '+(ver===4?'Y refactorizado: es la versión de <code>cancelacion_resuelta.py</code>.':'Falta el refactor: elige «refactorizada» y comprueba que todo sigue en verde.');
+    $('#i8l1-out').innerHTML=t;
+  }
+  function reini(){activas=new Set();ver=0;hist=[];fase='r';pintar();}
+  $('#i8l1-pruebas').addEventListener('change',ev=>{
+    const c=ev.target.closest('input');if(!c)return;const i=+c.dataset.i;
+    if(c.checked){
+      activas.add(i);const r=correr(ver,i);
+      if(r.ok){hist.push({t:'Agregaste «'+PRUEBAS[i].n+'» y pasó sin código nuevo. ¿Prueba lo que crees? En TDD la prueba nueva primero se ve en rojo.',a:true});}
+      else{hist.push({t:'Rojo: «'+PRUEBAS[i].n+'» falla ('+r.txt+').'});fase='r';}
+    }else{activas.delete(i);hist.push({t:'Quitaste «'+PRUEBAS[i].n+'». Borrar una prueba para ver verde no arregla nada.',a:true});}
+    pintar();const f=$('#i8l1-pruebas input[data-i="'+i+'"]');if(f)f.focus();
+  });
+  $('#i8l1-ver').addEventListener('click',ev=>{
+    const b=ev.target.closest('button');if(!b)return;const nv=+b.dataset.v;if(nv===ver)return;
+    const antes=estado();const cambiaConducta=salidas(nv)!==salidas(ver);const viejo=ver;ver=nv;const despues=estado();
+    const nom='«'+VERS[nv].b+'»';
+    if(antes.act.length&&!antes.rojas&&cambiaConducta){hist.push({t:'Cambiaste el comportamiento a '+nom+' sin una prueba en rojo que lo pidiera: ese código no lo vigila ninguna prueba.',a:true});}
+    else if(!antes.rojas&&antes.act.length&&!cambiaConducta){hist.push({t:'Refactor a '+nom+': mismo comportamiento, '+(despues.rojas?'pero algo se rompió':'todo sigue en verde')+'.'});fase='f';}
+    else if(!antes.act.length){hist.push({t:'Escribiste '+nom+' sin ninguna prueba: en TDD primero va la prueba.',a:true});}
+    else{hist.push({t:nom+': '+(despues.rojas?despues.rojas+' en rojo todavía':'¡verde!')+'.',a:false});fase=despues.rojas?'r':'v';}
+    pintar();const f=$('#i8l1-ver button[data-v="'+nv+'"]');if(f)f.focus();
+  });
+  $('#i8l1-reini').addEventListener('click',reini);
+  reini();
+})();
+</script>
+</body>
+</html>

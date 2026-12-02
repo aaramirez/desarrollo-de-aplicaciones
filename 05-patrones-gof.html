@@ -1,0 +1,910 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Patrones de diseño · Ingeniería de software · Ingeniería de software</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El oficio de construir software en equipo: del requisito a producción, código limpio, patrones de diseño, manejo de errores, pruebas, arquitectura, revisión de código y programar con IA.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="patrones-gof">
+<header class="topbar"><a class="brand" href="index.html">Ingeniería de <b>software</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 05 DE 11</span><h1>Patrones de diseño: creacionales y estructurales</h1><p class="lede">Bruno Salas tiene que crear notificadores, armar citas con muchos datos opcionales, cobrar con una pasarela que habla otro idioma y agregarle reintentos a los SMS sin romper nada. Ninguno de esos problemas es nuevo: tienen nombre desde 1994, cuando cuatro autores catalogaron 23 soluciones en el libro Design Patterns. Este capítulo cuenta de dónde vienen los patrones, cómo se ordenan en tres familias y, con la reserva de citas de Clínica Ejemplo, cinco de los más usados a fondo: Factory Method y Abstract Factory, Builder, Adapter, Decorator y Facade. Cierra con el Singleton, el patrón que casi todos aprenden primero y que sus propios autores quisieron quitar.</p></header>
+<section><h2>Qué es un patrón de diseño y de dónde viene (Alexander, GoF)</h2><div class="prose"><p>En el capítulo 4, el código de la reserva de citas quedó limpio: nombres que explican, funciones cortas y los cinco principios SOLID. Pero los principios dicen <i>qué</i> buscar («que cada clase tenga una sola razón para cambiar», «depender de abstracciones»), no <i>cómo</i> lograrlo en un caso concreto. Cuando Bruno Salas tiene que mandar recordatorios por correo o por SMS sin llenar el código de <code>if canal == "sms"</code>, el principio no le dice qué clases escribir. Un patrón sí.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en la cocina de un restaurante. Nadie inventa cada día cómo hacer un caldo, una salsa madre o un sofrito: son preparaciones con nombre que el equipo conoce, y cuando el jefe dice «arranca un sofrito» todos saben qué hacer y para qué sirve. El nombre ahorra la explicación. Y cada plato las combina distinto: el sofrito no es una receta completa, es una solución conocida para una parte del problema que se adapta al plato del día.</p></div><div class="prose"><p>Un <b>patrón de diseño</b> (<i>design pattern</i>) es eso en el software: una solución con nombre a un problema que se repite al diseñar código. No es una biblioteca ni un fragmento para copiar: es una forma de repartir responsabilidades entre clases y objetos, con su problema, su solución y sus consecuencias, que cada uno escribe a la medida de su programa.</p><p>La idea viene de la arquitectura de edificios. En 1977, Christopher Alexander, Sara Ishikawa y Murray Silverstein publicaron <i>A Pattern Language</i>, con 253 patrones para construir ciudades, barrios y casas, cada uno con un nombre («café en la calle»), el problema que resuelve y su solución. Alexander sostenía que ponerles nombre a las soluciones que funcionan permitía a cualquiera, no solo a los arquitectos, diseñar con ellas.</p><p>Diez años después, en 1987, Kent Beck y Ward Cunningham presentaron en la conferencia OOPSLA un trabajo sobre cómo usar esa idea para programas orientados a objetos. Y en octubre de 1994 salió el libro que fijó el vocabulario: <i>Design Patterns: Elements of Reusable Object-Oriented Software</i>, de Erich Gamma, Richard Helm, Ralph Johnson y John Vlissides, con prólogo de Grady Booch. Como eran cuatro, la comunidad los llamó la <b>banda de los cuatro</b> (<i>Gang of Four</i>, GoF), y a los 23 patrones del libro, los patrones GoF. Los ejemplos del libro están en C++ y Smalltalk; las ideas valen para cualquier lenguaje con objetos.</p><p>Cada patrón del libro se describe con el mismo molde, y conviene aprenderlo porque es la forma de leer cualquier patrón:</p><div class="tbl"><table><thead><tr><th>Parte</th><th>Qué dice</th><th>En Factory Method, por ejemplo</th></tr></thead><tbody><tr><td>Nombre</td><td>Una o dos palabras para hablar del patrón</td><td>Factory Method (método fábrica)</td></tr><tr><td>Intención</td><td>Qué problema resuelve, en una frase</td><td>Dejar que las subclases decidan qué objeto crear</td></tr><tr><td>Estructura</td><td>Las clases que participan y cómo se relacionan, en un <b>diagrama de clases</b> (<i>class diagram</i>)</td><td>Un creador con un método abstracto que devuelve un producto</td></tr><tr><td>Colaboraciones</td><td>Quién llama a quién y en qué orden, en un <b>diagrama de secuencia</b> (<i>sequence diagram</i>)</td><td>El cliente llama al creador, que llama a su método fábrica</td></tr><tr><td>Consecuencias</td><td>Lo que se gana y lo que se paga</td><td>Más clases a cambio de poder agregar productos sin tocar al creador</td></tr></tbody></table></div><p>El libro también deja dos consejos que atraviesan todos sus patrones: «programa contra una interfaz, no contra una implementación» y «prefiere la composición de objetos a la herencia de clases». Los vas a ver en cada sección de este capítulo y del siguiente.</p><p>Los patrones que nacieron en la web, época por época (la fachada de jQuery, el Observer del DOM, la inyección de dependencias de Angular), están contados en <a href="https://aaramirez.github.io/aplicaciones-web/15-arbol-de-patrones.html" target="_blank" rel="noopener">Aplicaciones web, cap. 15 «El árbol genealógico de los patrones»</a>, y lo que aquí se explica en general es lo mismo que allí se ve en su contexto.</p></div></section>
+<section><h2>Los 23 patrones en tres familias: creacionales, estructurales y de comportamiento</h2><div class="prose"><p>El libro ordena sus 23 patrones según el tipo de problema que resuelven. Son tres familias:</p><ul><li>Los <b>patrones creacionales</b> (<i>creational patterns</i>) tratan de cómo se crean los objetos: quién decide qué clase instanciar y cómo se arma un objeto complicado, para que el resto del código no dependa de esas decisiones. Son cinco: Abstract Factory, Builder, Factory Method, Prototype y Singleton.</li><li>Los <b>patrones estructurales</b> (<i>structural patterns</i>) tratan de cómo se combinan clases y objetos para formar estructuras más grandes: envolver, adaptar, simplificar, compartir. Son siete: Adapter, Bridge, Composite, Decorator, Facade, Flyweight y Proxy.</li><li>Los <b>patrones de comportamiento</b> (<i>behavioral patterns</i>) tratan de cómo se reparten las responsabilidades y cómo se comunican los objetos: quién avisa a quién, quién decide, cómo se recorre o se deshace algo. Son once: Chain of Responsibility, Command, Interpreter, Iterator, Mediator, Memento, Observer, State, Strategy, Template Method y Visitor.</li></ul></div><figure class="fig fig-esquema" id="05-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 520" style="min-width:760px" role="img" aria-label="Los 23 patrones GoF en tres familias. Creacionales (5): Abstract Factory, Builder, Factory Method, Prototype y Singleton. Estructurales (7): Adapter, Bridge, Composite, Decorator, Facade, Flyweight y Proxy. De comportamiento (11): Chain of Responsibility, Command, Interpreter, Iterator, Mediator, Memento, Observer, State, Strategy, Template Method y Visitor. Con borde grueso, los que el curso explica a fondo: Factory Method, Abstract Factory, Builder, Adapter, Decorator y Facade en el capítulo 5; Strategy, Observer y Command en el 6. El Singleton, con borde punteado, se explica como advertencia. El resto está en la galería del capítulo 6.">
+<defs><marker id="f05d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f05d1-h" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M1 1L11 6L1 11z" style="fill:var(--card);stroke:var(--muted);stroke-width:1.2"/></marker><marker id="f05d1-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f05d1-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f05d1-d" viewBox="0 0 14 10" refX="1" refY="5" markerWidth="12" markerHeight="9" orient="auto-start-reverse"><path d="M1 5L7 1L13 5L7 9z" class="fl-muted"/></marker></defs>
+<rect x="20" y="16" width="250" height="50" rx="10" class="c-tra"/>
+<text x="145.0" y="37" class="t t-b k-tra" text-anchor="middle">Creacionales (5)</text>
+<text x="145.0" y="56" class="t t-s" text-anchor="middle">¿cómo se crea?</text>
+<rect x="20.0" y="82" width="250.0" height="46" rx="8" class="c-apl" style="stroke-width:2.6"/>
+<text x="30.0" y="101" class="t t-s t-b k-apl">Abstract Factory</text>
+<text x="30.0" y="118" class="t t-s">familias que no se mezclan</text>
+<rect x="20.0" y="138" width="250.0" height="46" rx="8" class="c-apl" style="stroke-width:2.6"/>
+<text x="30.0" y="157" class="t t-s t-b k-apl">Builder</text>
+<text x="30.0" y="174" class="t t-s">armar paso a paso</text>
+<rect x="20.0" y="194" width="250.0" height="46" rx="8" class="c-apl" style="stroke-width:2.6"/>
+<text x="30.0" y="213" class="t t-s t-b k-apl">Factory Method</text>
+<text x="30.0" y="230" class="t t-s">quién decide qué clase crear</text>
+<rect x="20.0" y="250" width="250.0" height="46" rx="8" class="caja"/>
+<text x="30.0" y="269" class="t t-s t-b t-m">Prototype</text>
+<text x="30.0" y="286" class="t t-s t-m">crear copiando</text>
+<rect x="20.0" y="306" width="250.0" height="46" rx="8" class="caja" style="stroke-width:2;stroke-dasharray:5 4;stroke:var(--warm)"/>
+<text x="30.0" y="325" class="t t-s t-b">Singleton</text>
+<text x="30.0" y="342" class="t t-s t-m">una sola instancia</text>
+<rect x="290" y="16" width="250" height="50" rx="10" class="c-tra"/>
+<text x="415.0" y="37" class="t t-b k-tra" text-anchor="middle">Estructurales (7)</text>
+<text x="415.0" y="56" class="t t-s" text-anchor="middle">¿cómo se arma?</text>
+<rect x="290.0" y="82" width="250.0" height="46" rx="8" class="c-apl" style="stroke-width:2.6"/>
+<text x="300.0" y="101" class="t t-s t-b k-apl">Adapter</text>
+<text x="300.0" y="118" class="t t-s">encajar una interfaz ajena</text>
+<rect x="290.0" y="138" width="250.0" height="46" rx="8" class="caja"/>
+<text x="300.0" y="157" class="t t-s t-b t-m">Bridge</text>
+<text x="300.0" y="174" class="t t-s t-m">separar el qué del cómo</text>
+<rect x="290.0" y="194" width="250.0" height="46" rx="8" class="caja"/>
+<text x="300.0" y="213" class="t t-s t-b t-m">Composite</text>
+<text x="300.0" y="230" class="t t-s t-m">tratar igual uno y muchos</text>
+<rect x="290.0" y="250" width="250.0" height="46" rx="8" class="c-apl" style="stroke-width:2.6"/>
+<text x="300.0" y="269" class="t t-s t-b k-apl">Decorator</text>
+<text x="300.0" y="286" class="t t-s">agregar en capas</text>
+<rect x="290.0" y="306" width="250.0" height="46" rx="8" class="c-apl" style="stroke-width:2.6"/>
+<text x="300.0" y="325" class="t t-s t-b k-apl">Facade</text>
+<text x="300.0" y="342" class="t t-s">simplificar un subsistema</text>
+<rect x="290.0" y="362" width="250.0" height="46" rx="8" class="caja"/>
+<text x="300.0" y="381" class="t t-s t-b t-m">Flyweight</text>
+<text x="300.0" y="398" class="t t-s t-m">compartir lo que no cambia</text>
+<rect x="290.0" y="418" width="250.0" height="46" rx="8" class="caja"/>
+<text x="300.0" y="437" class="t t-s t-b t-m">Proxy</text>
+<text x="300.0" y="454" class="t t-s t-m">controlar el acceso</text>
+<rect x="560" y="16" width="320" height="50" rx="10" class="c-tra"/>
+<text x="720.0" y="37" class="t t-b k-tra" text-anchor="middle">De comportamiento (11)</text>
+<text x="720.0" y="56" class="t t-s" text-anchor="middle">¿cómo se comporta?</text>
+<rect x="560.0" y="82" width="155.0" height="46" rx="8" class="caja"/>
+<text x="570.0" y="101" class="t t-s t-b t-m">Chain of Responsibility</text>
+<text x="570.0" y="118" class="t t-s t-m">quién atiende el pedido</text>
+<rect x="560.0" y="138" width="155.0" height="46" rx="8" class="c-apl" style="stroke-width:2.6"/>
+<text x="570.0" y="157" class="t t-s t-b k-apl">Command</text>
+<text x="570.0" y="174" class="t t-s">una acción como objeto</text>
+<rect x="560.0" y="194" width="155.0" height="46" rx="8" class="caja"/>
+<text x="570.0" y="213" class="t t-s t-b t-m">Interpreter</text>
+<text x="570.0" y="230" class="t t-s t-m">evaluar una gramática</text>
+<rect x="560.0" y="250" width="155.0" height="46" rx="8" class="caja"/>
+<text x="570.0" y="269" class="t t-s t-b t-m">Iterator</text>
+<text x="570.0" y="286" class="t t-s t-m">recorrer sin ver adentro</text>
+<rect x="560.0" y="306" width="155.0" height="46" rx="8" class="caja"/>
+<text x="570.0" y="325" class="t t-s t-b t-m">Mediator</text>
+<text x="570.0" y="342" class="t t-s t-m">coordinar sin acoplar</text>
+<rect x="560.0" y="362" width="155.0" height="46" rx="8" class="caja"/>
+<text x="570.0" y="381" class="t t-s t-b t-m">Memento</text>
+<text x="570.0" y="398" class="t t-s t-m">volver a un estado</text>
+<rect x="725.0" y="82" width="155.0" height="46" rx="8" class="c-apl" style="stroke-width:2.6"/>
+<text x="735.0" y="101" class="t t-s t-b k-apl">Observer</text>
+<text x="735.0" y="118" class="t t-s">avisar a muchos</text>
+<rect x="725.0" y="138" width="155.0" height="46" rx="8" class="caja"/>
+<text x="735.0" y="157" class="t t-s t-b t-m">State</text>
+<text x="735.0" y="174" class="t t-s t-m">cambiar según el estado</text>
+<rect x="725.0" y="194" width="155.0" height="46" rx="8" class="c-apl" style="stroke-width:2.6"/>
+<text x="735.0" y="213" class="t t-s t-b k-apl">Strategy</text>
+<text x="735.0" y="230" class="t t-s">cambiar el algoritmo</text>
+<rect x="725.0" y="250" width="155.0" height="46" rx="8" class="caja"/>
+<text x="735.0" y="269" class="t t-s t-b t-m">Template Method</text>
+<text x="735.0" y="286" class="t t-s t-m">fijar los pasos</text>
+<rect x="725.0" y="306" width="155.0" height="46" rx="8" class="caja"/>
+<text x="735.0" y="325" class="t t-s t-b t-m">Visitor</text>
+<text x="735.0" y="342" class="t t-s t-m">agregar operaciones</text>
+<rect x="20" y="475" width="26" height="16" rx="4" class="c-apl" style="stroke-width:2.6"/>
+<text x="54" y="488" class="t t-s">a fondo (cap. 5 y 6)</text>
+<rect x="220" y="475" width="26" height="16" rx="4" class="caja" style="stroke-width:2;stroke-dasharray:5 4;stroke:var(--warm)"/>
+<text x="254" y="488" class="t t-s">como advertencia (cap. 5)</text>
+<rect x="450" y="475" width="26" height="16" rx="4" class="caja"/>
+<text x="484" y="488" class="t t-s">en la galería (cap. 6)</text>
+</svg></div><figcaption><b>Los 23 patrones GoF en sus tres familias.</b> Tres columnas: creacionales (5), estructurales (7) y de comportamiento (11). Cada patrón es una pastilla con su nombre en inglés y, debajo, el problema que resuelve en pocas palabras. Las pastillas con borde grueso se explican a fondo: Factory Method, Abstract Factory, Builder, Adapter, Decorator y Facade en este capítulo, y Strategy, Observer y Command en el capítulo 6. El Singleton, con borde punteado, aparece en este capítulo como advertencia. El resto, en gris claro, está en la galería del capítulo 6. Arriba de cada columna, la pregunta de la familia: ¿cómo se crea?, ¿cómo se arma?, ¿cómo se comporta?</figcaption></figure><div class="prose"><p>Los nombres se dejan en inglés porque así aparecen en la documentación y en los equipos. Cuando Bruno escriba en una <i>pull request</i> «agregué un Decorator para los reintentos», Elena Vidal, la analista de calidad, sabrá qué clases buscar sin abrir el código: ese es el valor principal de un patrón.</p><p>Dos advertencias. La primera: 23 no es una lista cerrada; después del libro se catalogaron cientos más, y en el capítulo 6 está uno que los propios autores quisieron agregar, la inyección de dependencias. La segunda: el libro piensa en C++ y Smalltalk de los noventa. A mediados de esa década, Peter Norvig mostró que 16 de los 23 patrones se simplifican o desaparecen en lenguajes dinámicos como Lisp o Dylan. Python está en ese grupo: tiene funciones que se pasan como valores, clases que se pueden guardar en un diccionario y módulos que ya son únicos. Por eso cada sección de este capítulo muestra el patrón en su forma clásica y, al lado, la forma en que se escribe en Python cuando el lenguaje ya hace parte del trabajo.</p></div></section>
+<section><h2>Factory Method y Abstract Factory</h2><div class="prose"><p>Joaquín Ferrer, el administrador de Clínica Ejemplo, quiere que los pacientes reciban un recordatorio de su cita. Algunos prefieren correo y otros SMS, y Lucía Paredes, la dueña de producto, ya anotó en el tablero que el año que viene quieren mensajería instantánea. Bruno escribe la primera versión así:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def recordar(cita, canal):</span>
+<span class="ln">    if canal == "correo":</span>
+<span class="ln">        notificador = NotificadorCorreo()</span>
+<span class="ln">    elif canal == "sms":</span>
+<span class="ln">        notificador = NotificadorSMS()</span>
+<span class="ln">    return notificador.enviar(cita)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Para dos canales es razonable. El problema aparece cuando el mismo <code>if</code> se repite en cinco lugares (recordatorio, confirmación, cancelación…) y cada canal nuevo obliga a encontrarlos todos. La pregunta que resuelven los patrones de esta sección es: ¿cómo escribo código que <i>use</i> un notificador sin decidir <i>cuál</i> crear?</p><h3>Factory Method</h3><p>El <b>método fábrica</b> (<i>Factory Method</i>) pone la creación en un método que las subclases sobrescriben. La clase base, el <b>creador</b> (<i>creator</i>), tiene el algoritmo completo («crear un notificador y enviar»), pero deja un hueco: el método que fabrica el <b>producto</b> (<i>product</i>). Cada subclase llena el hueco con su producto concreto.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">class Recordatorio(ABC):</span>
+<span class="ln">    @abstractmethod</span>
+<span class="ln">    def crear_notificador(self) -&gt; Notificador: ...      # el método fábrica</span>
+<span class="ln"></span>
+<span class="ln">    def recordar(self, cita: Cita) -&gt; str:</span>
+<span class="ln">        notificador = self.crear_notificador()          # no sabe qué clase concreta recibe</span>
+<span class="ln">        return notificador.enviar(cita)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">class RecordatorioPorSMS(Recordatorio):</span>
+<span class="ln">    def crear_notificador(self) -&gt; Notificador:</span>
+<span class="ln">        return NotificadorSMS()</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>recordar</code> no menciona ni el correo ni el SMS: trabaja contra la interfaz <code>Notificador</code>, que solo promete un método <code>enviar(cita)</code>. El canal de mensajería del año que viene será una clase <code>NotificadorMensajeria</code> y una subclase <code>RecordatorioPorMensajeria</code>; <code>Recordatorio</code> no cambia. Es el principio abierto/cerrado del capítulo 4 hecho estructura: abierto a canales nuevos, cerrado a modificaciones.</p></div><figure class="fig fig-esquema" id="05-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 600" style="min-width:760px" role="img" aria-label="Factory Method. Arriba, el diagrama de clases: Recordatorio, abstracta, con recordar(cita) y el método abstracto crear_notificador(); sus subclases RecordatorioPorCorreo y RecordatorioPorSMS. A la derecha, la interfaz Notificador con enviar(cita) y sus implementaciones NotificadorCorreo y NotificadorSMS. Flechas punteadas: cada creador concreto crea su producto. Abajo, la secuencia: el cliente llama recordar(cita) a un RecordatorioPorSMS, que se llama a sí mismo crear_notificador(), crea un NotificadorSMS, le llama enviar(cita) y devuelve el texto del SMS.">
+<defs><marker id="f05d2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f05d2-h" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M1 1L11 6L1 11z" style="fill:var(--card);stroke:var(--muted);stroke-width:1.2"/></marker><marker id="f05d2-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f05d2-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f05d2-d" viewBox="0 0 14 10" refX="1" refY="5" markerWidth="12" markerHeight="9" orient="auto-start-reverse"><path d="M1 5L7 1L13 5L7 9z" class="fl-muted"/></marker></defs>
+<text x="20" y="22" class="t t-b">Diagrama de clases</text>
+<rect x="60" y="40" width="270" height="68" rx="6" class="caja"/>
+<text x="195.0" y="57" class="t t-s t-b t-mono" text-anchor="middle" style="font-style:italic">Recordatorio</text>
+<path d="M60 66H330" class="ln" style="stroke:var(--line)"/>
+<text x="68" y="82" class="t t-s t-mono">recordar(cita)</text>
+<text x="68" y="98" class="t t-s t-mono">crear_notificador()  «abstracto»</text>
+<rect x="20" y="180" width="200" height="52" rx="6" class="caja"/>
+<text x="120.0" y="197" class="t t-s t-b t-mono" text-anchor="middle">RecordatorioPorCorreo</text>
+<path d="M20 206H220" class="ln" style="stroke:var(--line)"/>
+<text x="28" y="222" class="t t-s t-mono">crear_notificador()</text>
+<rect x="240" y="180" width="190" height="52" rx="6" class="c-apl"/>
+<text x="335.0" y="197" class="t t-s t-b t-mono k-apl" text-anchor="middle">RecordatorioPorSMS</text>
+<path d="M240 206H430" class="ln" style="stroke:var(--line)"/>
+<text x="248" y="222" class="t t-s t-mono">crear_notificador()</text>
+<path d="M120 180V150H195V126" class="ln" marker-end="url(#f05d2-h)"/>
+<path d="M335 180V150H195" class="ln"/>
+<rect x="590" y="40" width="220" height="66" rx="6" class="caja"/>
+<text x="700.0" y="57" class="t t-xs t-m" text-anchor="middle">«interfaz»</text>
+<text x="700.0" y="71" class="t t-s t-b t-mono" text-anchor="middle">Notificador</text>
+<path d="M590 80H810" class="ln" style="stroke:var(--line)"/>
+<text x="598" y="96" class="t t-s t-mono">enviar(cita)</text>
+<rect x="500" y="180" width="180" height="52" rx="6" class="caja"/>
+<text x="590.0" y="197" class="t t-s t-b t-mono" text-anchor="middle">NotificadorCorreo</text>
+<path d="M500 206H680" class="ln" style="stroke:var(--line)"/>
+<text x="508" y="222" class="t t-s t-mono">enviar(cita)</text>
+<rect x="700" y="180" width="180" height="52" rx="6" class="c-apl"/>
+<text x="790.0" y="197" class="t t-s t-b t-mono k-apl" text-anchor="middle">NotificadorSMS</text>
+<path d="M700 206H880" class="ln" style="stroke:var(--line)"/>
+<text x="708" y="222" class="t t-s t-mono">enviar(cita)</text>
+<path d="M590 180V150H700V112" class="ln ln-d" marker-end="url(#f05d2-h)"/>
+<path d="M790 180V150H700" class="ln ln-d"/>
+<path d="M330 70L586 70" class="ln" marker-end="url(#f05d2-a)"/>
+<text x="458" y="62" class="t t-s t-m" text-anchor="middle">usa</text>
+<path d="M120 240V262H590V244" class="ln ln-d" marker-end="url(#f05d2-a)"/>
+<text x="360" y="278" class="t t-s t-m" text-anchor="middle">crea</text>
+<path d="M335 240V292H790V244" class="ln ln-d" marker-end="url(#f05d2-a)"/>
+<text x="560" y="308" class="t t-s t-m" text-anchor="middle">crea</text>
+<path d="M20 326H880" class="ln ln-d"/>
+<text x="20" y="352" class="t t-b">Secuencia: recordar una cita por SMS</text>
+<rect x="30" y="368" width="140" height="34" rx="8" class="caja"/>
+<text x="100" y="390" class="t t-s" text-anchor="middle">cliente</text>
+<rect x="270" y="368" width="180" height="34" rx="8" class="c-apl"/>
+<text x="360" y="390" class="t t-s t-mono k-apl" text-anchor="middle">:RecordatorioPorSMS</text>
+<path d="M100 402V580" class="vida"/><path d="M360 402V580" class="vida"/>
+<path d="M100 430L356 430" class="ln" marker-end="url(#f05d2-a)"/>
+<text x="110" y="424" class="t t-b">①</text>
+<text x="130" y="424" class="t t-s t-mono">recordar(cita)</text>
+<path d="M360 450H410V472H364" class="ln" marker-end="url(#f05d2-a)"/>
+<text x="418" y="466" class="t t-b">②</text>
+<text x="438" y="466" class="t t-s t-mono">crear_notificador()</text>
+<path d="M360 500L616 500" class="ln ln-d" marker-end="url(#f05d2-a)"/>
+<text x="470" y="494" class="t t-b">③</text>
+<text x="490" y="494" class="t t-s t-m">«crea»</text>
+<rect x="620" y="484" width="160" height="32" rx="8" class="caja"/>
+<text x="700" y="505" class="t t-s t-mono" text-anchor="middle">:NotificadorSMS</text>
+<path d="M700 516V580" class="vida"/>
+<path d="M360 536L696 536" class="ln" marker-end="url(#f05d2-a)"/>
+<text x="470" y="530" class="t t-b">④</text>
+<text x="490" y="530" class="t t-s t-mono">enviar(cita)</text>
+<path d="M360 566L104 566" class="ln ln-d" marker-end="url(#f05d2-a)"/>
+<text x="150" y="560" class="t t-b">⑤</text>
+<text x="170" y="560" class="t t-s t-mono">&quot;SMS a P-0042: Consulta general 07/12 09:00&quot;</text>
+</svg></div><figcaption><b>Factory Method: el diagrama de clases y el de secuencia.</b> Arriba, las clases en notación UML simplificada: <code>Recordatorio</code> (en cursiva, abstracta) con <code>recordar(cita)</code> y el método abstracto <code>crear_notificador()</code>; dos subclases, <code>RecordatorioPorCorreo</code> y <code>RecordatorioPorSMS</code>, unidas a ella con la flecha de herencia (punta triangular hueca). A la derecha, la interfaz <code>Notificador</code> con <code>enviar(cita)</code> y sus dos implementaciones. Las flechas punteadas «crea» van de cada creador concreto a su producto. Abajo, la secuencia con el tiempo hacia abajo: ① el cliente llama <code>recordar(cita)</code> a un <code>RecordatorioPorSMS</code>; ② este se llama a sí mismo <code>crear_notificador()</code>; ③ crea un <code>NotificadorSMS</code>; ④ le llama <code>enviar(cita)</code>; ⑤ vuelve el texto del SMS.</figcaption></figure><div class="prose"><p>En Python, el Factory Method con subclases es poco común para algo tan chico, porque las clases son objetos que se pueden guardar en un diccionario. La versión que verás más seguido es una <b>función fábrica</b> (<i>factory function</i>) con un registro:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">CANALES = {"correo": NotificadorCorreo, "sms": NotificadorSMS}</span>
+<span class="ln"></span>
+<span class="ln">def crear_notificador(canal: str) -&gt; Notificador:</span>
+<span class="ln">    return CANALES[canal]()</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Agregar un canal es agregar una línea al diccionario. En 2009 los propios autores propusieron generalizar el patrón a «Factory», sin exigir la herencia. Y la biblioteca estándar está llena de <b>constructores alternativos</b> (<i>alternative constructors</i>), como <code>datetime.fromisoformat("2026-12-07T09:00")</code>: métodos de clase que fabrican un objeto a partir de otra cosa.</p><h3>Abstract Factory</h3><p>A veces no se crea un objeto suelto sino una <b>familia</b> de objetos que tienen que ir juntos. La reserva de citas necesita un repositorio (dónde se guardan las citas) y un notificador. En producción, un repositorio que escribe en un archivo y un SMS de verdad; en las pruebas de Elena, un repositorio en memoria y un notificador que no envía nada. Mezclarlos sería un error: una prueba que guarda en memoria pero manda SMS reales a pacientes de verdad.</p><p>La <b>fábrica abstracta</b> (<i>Abstract Factory</i>) es una interfaz con un método de creación por cada miembro de la familia, y una implementación por cada familia:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">class FabricaDeAmbiente(ABC):</span>
+<span class="ln">    @abstractmethod</span>
+<span class="ln">    def crear_repositorio(self) -&gt; Repositorio: ...</span>
+<span class="ln">    @abstractmethod</span>
+<span class="ln">    def crear_notificador(self) -&gt; Notificador: ...</span>
+<span class="ln"></span>
+<span class="ln">class FabricaPruebas(FabricaDeAmbiente):</span>
+<span class="ln">    def crear_repositorio(self):  return RepositorioEnMemoria()</span>
+<span class="ln">    def crear_notificador(self):  return NotificadorEnMemoria()</span>
+<span class="ln"></span>
+<span class="ln">def reservar_con(fabrica: FabricaDeAmbiente, cita: Cita) -&gt; str:</span>
+<span class="ln">    repositorio = fabrica.crear_repositorio()          # ninguna clase concreta a la vista</span>
+<span class="ln">    notificador = fabrica.crear_notificador()</span>
+<span class="ln">    repositorio.guardar(cita)</span>
+<span class="ln">    return notificador.enviar(cita)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Quien elige la fábrica elige la familia entera de una vez, y la mezcla equivocada deja de ser posible. El ejemplo clásico del libro es una interfaz gráfica con dos «temas» (botones, ventanas y barras de un mismo estilo); en la biblioteca de Java, <code>DocumentBuilderFactory.newInstance()</code> entrega la familia de objetos de un analizador de XML sin que el programa sepa cuál está instalado.</p></div><figure class="fig fig-esquema" id="05-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 470" style="min-width:760px" role="img" aria-label="Abstract Factory. A la izquierda, la interfaz FabricaDeAmbiente con crear_repositorio() y crear_notificador(), y sus implementaciones FabricaProduccion y FabricaPruebas. A la derecha, dos filas de productos: producción con RepositorioArchivo y NotificadorSMS; pruebas con RepositorioEnMemoria y NotificadorEnMemoria. Cada fábrica crea solo los productos de su fila. Abajo, el cliente reservar_con(fabrica, cita) depende solo de las interfaces, y una cruz marca la mezcla que la fábrica impide: repositorio en memoria con SMS real.">
+<defs><marker id="f05d3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f05d3-h" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M1 1L11 6L1 11z" style="fill:var(--card);stroke:var(--muted);stroke-width:1.2"/></marker><marker id="f05d3-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f05d3-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f05d3-d" viewBox="0 0 14 10" refX="1" refY="5" markerWidth="12" markerHeight="9" orient="auto-start-reverse"><path d="M1 5L7 1L13 5L7 9z" class="fl-muted"/></marker></defs>
+<rect x="20" y="30" width="250" height="82" rx="6" class="caja"/>
+<text x="145.0" y="47" class="t t-xs t-m" text-anchor="middle">«interfaz»</text>
+<text x="145.0" y="61" class="t t-s t-b t-mono" text-anchor="middle">FabricaDeAmbiente</text>
+<path d="M20 70H270" class="ln" style="stroke:var(--line)"/>
+<text x="28" y="86" class="t t-s t-mono">crear_repositorio()</text>
+<text x="28" y="102" class="t t-s t-mono">crear_notificador()</text>
+<rect x="20" y="170" width="250" height="68" rx="6" class="d-sis"/>
+<text x="145.0" y="187" class="t t-s t-b t-mono k-sis" text-anchor="middle">FabricaProduccion</text>
+<path d="M20 196H270" class="ln" style="stroke:var(--line)"/>
+<text x="28" y="212" class="t t-s t-mono">crear_repositorio()</text>
+<text x="28" y="228" class="t t-s t-mono">crear_notificador()</text>
+<rect x="20" y="300" width="250" height="68" rx="6" class="c-apl"/>
+<text x="145.0" y="317" class="t t-s t-b t-mono k-apl" text-anchor="middle">FabricaPruebas</text>
+<path d="M20 326H270" class="ln" style="stroke:var(--line)"/>
+<text x="28" y="342" class="t t-s t-mono">crear_repositorio()</text>
+<text x="28" y="358" class="t t-s t-mono">crear_notificador()</text>
+<path d="M20 334H8V71H16" class="ln" marker-end="url(#f05d3-h)"/>
+<path d="M20 204H8" class="ln"/>
+<text x="560" y="26" class="t t-s t-b t-mono" text-anchor="middle">Repositorio</text>
+<text x="780" y="26" class="t t-s t-b t-mono" text-anchor="middle">Notificador</text>
+<text x="560" y="42" class="t t-xs t-m" text-anchor="middle">«interfaz»</text>
+<text x="780" y="42" class="t t-xs t-m" text-anchor="middle">«interfaz»</text>
+<text x="345" y="196" class="t t-s t-b k-sis">producción</text>
+<rect x="460" y="176" width="200" height="26" rx="6" class="d-sis"/>
+<text x="560.0" y="193" class="t t-s t-b t-mono k-sis" text-anchor="middle">RepositorioArchivo</text>
+<rect x="690" y="176" width="190" height="26" rx="6" class="d-sis"/>
+<text x="785.0" y="193" class="t t-s t-b t-mono k-sis" text-anchor="middle">NotificadorSMS</text>
+<text x="345" y="326" class="t t-s t-b k-apl">pruebas</text>
+<rect x="460" y="306" width="200" height="26" rx="6" class="c-apl"/>
+<text x="560.0" y="323" class="t t-s t-b t-mono k-apl" text-anchor="middle">RepositorioEnMemoria</text>
+<rect x="690" y="306" width="190" height="26" rx="6" class="c-apl"/>
+<text x="785.0" y="323" class="t t-s t-b t-mono k-apl" text-anchor="middle">NotificadorEnMemoria</text>
+<path d="M560 176L560 50" class="ln ln-d" marker-end="url(#f05d3-h)"/>
+<path d="M785 176L785 50" class="ln ln-d" marker-end="url(#f05d3-h)"/>
+<text x="670" y="290" class="t t-xs t-m" text-anchor="middle">las dos filas implementan las mismas interfaces</text>
+<path d="M270 210C320 210 360 230 456 200" class="ln ln-d" marker-end="url(#f05d3-a)"/>
+<path d="M270 228C420 260 600 250 686 200" class="ln ln-d" marker-end="url(#f05d3-a)"/>
+<text x="400" y="276" class="t t-s t-m">crea</text>
+<path d="M270 340C320 340 360 340 456 330" class="ln ln-d" marker-end="url(#f05d3-a)"/>
+<path d="M270 358C420 390 600 380 686 330" class="ln ln-d" marker-end="url(#f05d3-a)"/>
+<text x="400" y="404" class="t t-s t-m">crea</text>
+<rect x="20" y="410" width="330" height="44" rx="8" class="caja"/>
+<text x="185" y="437" class="t t-s t-mono" text-anchor="middle">reservar_con(fabrica, cita)</text>
+<text x="370" y="428" class="t t-s">solo conoce las interfaces: elige la fábrica y viene</text>
+<text x="370" y="444" class="t t-s">la familia entera</text>
+<rect x="690" y="410" width="190" height="44" rx="8" class="caja" style="stroke:var(--warm);stroke-dasharray:4 3"/>
+<text x="785" y="429" class="t t-s" text-anchor="middle">EnMemoria + SMS real</text>
+<text x="785" y="446" class="t t-s t-b" text-anchor="middle" style="fill:var(--warm)">✖ no se puede pedir</text>
+</svg></div><figcaption><b>Abstract Factory: dos familias que no se mezclan.</b> A la izquierda, la interfaz <code>FabricaDeAmbiente</code> con <code>crear_repositorio()</code> y <code>crear_notificador()</code>, y sus dos implementaciones, <code>FabricaProduccion</code> y <code>FabricaPruebas</code>. A la derecha, dos filas de productos: en la de producción, <code>RepositorioArchivo</code> y <code>NotificadorSMS</code>; en la de pruebas, <code>RepositorioEnMemoria</code> y <code>NotificadorEnMemoria</code>; las dos implementan las mismas interfaces. Las flechas punteadas «crea» van de cada fábrica solo a los productos de su fila. Abajo, el cliente <code>reservar_con(fabrica, cita)</code> depende únicamente de las interfaces; una cruz marca la combinación que la fábrica impide: repositorio en memoria con SMS real.</figcaption></figure><div class="prose"><p>Abstract Factory tiene un costo que conviene decir: agregar un <i>miembro</i> a la familia (por ejemplo, un cobrador) obliga a tocar la interfaz y todas las fábricas. Agregar una <i>familia</i> nueva (un ambiente de preproducción) es barato. Por eso sirve cuando las familias cambian más que sus miembros. En el capítulo 6 verás que la inyección de dependencias resuelve el mismo problema de otra manera, y hoy es la forma más común de elegir entre «lo de producción» y «lo de pruebas».</p></div><div class="lab" id="05-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Cada patrón con su diagrama animado y su código: elige uno y mira cómo viaja una llamada entre los objetos</h3></div><p class="hint">Elige un patrón (Factory Method, Abstract Factory, Builder, Adapter, Decorator o Facade) y avanza paso a paso con «Siguiente», o pulsa «Reproducir». En cada paso se enciende el objeto que tiene el control, la flecha del mensaje y la línea del código de Python que lo hace; abajo, una lectura explica qué pasa. Vuelve a este laboratorio al final de cada sección del capítulo.</p><style>
+[id="05-lab-1"] .p51-lienzo{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px}
+[id="05-lab-1"] .p51-lienzo svg{display:block;min-width:560px;width:100%;max-width:760px;margin:0 auto;height:auto;font-family:var(--f-display)}
+[id="05-lab-1"] .p51-caja{fill:var(--paper);stroke:var(--line);stroke-width:1.2}
+[id="05-lab-1"] .p51-caja.p51-on{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2}
+[id="05-lab-1"] .p51-nom{fill:var(--ink);font:600 11px var(--f-mono);font-variant-ligatures:none}
+[id="05-lab-1"] .p51-vida{stroke:var(--line);stroke-width:1.2;stroke-dasharray:3 5}
+[id="05-lab-1"] .p51-msg{stroke:var(--muted);stroke-width:1.4;fill:none}
+[id="05-lab-1"] .p51-msg.p51-ret{stroke-dasharray:5 4}
+[id="05-lab-1"] .p51-msg.p51-act{stroke:var(--accent);stroke-width:2.4}
+[id="05-lab-1"] .p51-msg.p51-err{stroke:var(--warm)}
+[id="05-lab-1"] .p51-txt{fill:var(--ink);font:400 11px var(--f-mono);font-variant-ligatures:none}
+[id="05-lab-1"] .p51-txt.p51-act{fill:var(--accent);font-weight:700}
+[id="05-lab-1"] .p51-txt.p51-err{fill:var(--warm)}
+[id="05-lab-1"] .p51-pkt{fill:var(--warm)}
+[id="05-lab-1"] .p51-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px;align-items:start}
+[id="05-lab-1"] pre.p51-cod{margin:0;font:400 .78rem/1.55 var(--f-mono);background:var(--paper);border-radius:8px;padding:10px 0;overflow-x:auto;font-variant-ligatures:none}
+[id="05-lab-1"] pre.p51-cod span{display:block;padding:0 12px;white-space:pre}
+[id="05-lab-1"] pre.p51-cod span.p51-on{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+[id="05-lab-1"] .p51-paso{font:600 .8rem var(--f-display);color:var(--muted)}
+[id="05-lab-1"] button:disabled{opacity:.45;cursor:default}
+@media (prefers-reduced-motion: reduce){[id="05-lab-1"] .p51-pkt{display:none}}
+</style>
+<div class="btns" id="p51-pat" role="group" aria-label="Patrón">
+  <button type="button" data-p="fm" aria-pressed="true">Factory Method</button>
+  <button type="button" data-p="af" aria-pressed="false">Abstract Factory</button>
+  <button type="button" data-p="bu" aria-pressed="false">Builder</button>
+  <button type="button" data-p="ad" aria-pressed="false">Adapter</button>
+  <button type="button" data-p="de" aria-pressed="false">Decorator</button>
+  <button type="button" data-p="fa" aria-pressed="false">Facade</button>
+</div>
+<div class="p51-lienzo"><svg id="p51-svg" role="img" aria-label="Diagrama de secuencia del patrón elegido"></svg></div>
+<div class="btns">
+  <button type="button" id="p51-ant">◀ Anterior</button>
+  <button type="button" id="p51-sig" class="primary">Siguiente ▶</button>
+  <button type="button" id="p51-rep">Reproducir</button>
+  <button type="button" id="p51-ini">Reiniciar</button>
+  <span class="p51-paso" id="p51-paso" aria-hidden="true"></span>
+</div>
+<div class="p51-cols">
+  <pre class="p51-cod" id="p51-cod" aria-label="Código de Python del patrón"></pre>
+  <div class="readout texto" id="p51-out" aria-live="polite"></div>
+</div></div></section>
+<section><h2>Builder</h2><div class="prose"><p>Una cita tiene paciente, servicio, fecha y hora, consultorio y, opcionalmente, un canal de recordatorio. Más adelante tendrá notas, un convenio de pago y un indicador de primera visita. Con un constructor común, crearla se vuelve una lista larga de argumentos en la que es fácil equivocarse de orden, y peor: la validación queda repartida. ¿La hora cae en horario de atención? ¿Respeta las 2 horas de anticipación? ¿Una consulta de 30 minutos a las 11:45 pisa el almuerzo de 12:00 a 13:00? Esas preguntas necesitan <i>todos</i> los datos a la vez.</p></div><div class="analogia"><b>Imagínalo así</b><p>Es como pedir un sándwich en un mostrador donde lo arman a la vista. Dices el pan, después el relleno, después los agregados, en el orden que quieras y sin decir lo que no te importa. El que lo arma revisa todo junto al final, antes de envolverlo: si pediste algo que no hay, te lo dice en ese momento, no a mitad de camino.</p></div><div class="prose"><p>El <b>constructor</b> (<i>Builder</i>) separa el armado de un objeto complejo de su representación final. Un objeto auxiliar recibe los datos paso a paso, con métodos de nombre claro, y un último método, <code>construir()</code>, revisa todo junto y entrega el objeto terminado, que puede ser inmutable:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">cita = (ConstructorDeCita(clinica, ahora)</span>
+<span class="ln">        .para("P-0042")</span>
+<span class="ln">        .servicio("consulta")</span>
+<span class="ln">        .el("2026-12-07T09:00")</span>
+<span class="ln">        .en("Consultorio 2")</span>
+<span class="ln">        .con_recordatorio("sms")</span>
+<span class="ln">        .construir())</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Cada método guarda un dato y devuelve el mismo constructor (<code>return self</code>), y por eso las llamadas se encadenan. Esa forma de escribir es una <b>interfaz fluida</b> (<i>fluent interface</i>), la misma que jQuery hizo famosa en la web y que <a href="https://aaramirez.github.io/aplicaciones-web/07-jquery.html" target="_blank" rel="noopener">Aplicaciones web, cap. 7</a> cuenta en su contexto. El trabajo importante está en <code>construir()</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def construir(self) -&gt; Cita:</span>
+<span class="ln">    servicio = self._clinica.servicio(self._servicio)</span>
+<span class="ln">    errores = []</span>
+<span class="ln">    if not dentro_del_horario(self._clinica, self._inicio, servicio.minutos):</span>
+<span class="ln">        errores.append("fuera del horario de atención")</span>
+<span class="ln">    if self._inicio - self._ahora &lt; self._clinica.anticipacion_minima:</span>
+<span class="ln">        errores.append("se reserva con al menos 2 horas de anticipación")</span>
+<span class="ln">    if errores:</span>
+<span class="ln">        raise ValueError("; ".join(errores))</span>
+<span class="ln">    return Cita(self._paciente, servicio, consultorio, self._inicio, self._recordatorio)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Una cita a medio armar nunca sale del constructor. Y como la <code>Cita</code> es una <code>dataclass(frozen=True)</code>, nadie puede cambiarle la hora después sin pasar otra vez por las reglas.</p></div><figure class="fig fig-esquema" id="05-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 520" style="min-width:760px" role="img" aria-label="Builder. Arriba, el diagrama de clases: el cliente usa ConstructorDeCita, con los pasos para, servicio, el, en y con_recordatorio, que devuelven el mismo constructor, y construir(), que devuelve una Cita inmutable. Abajo, la secuencia: cinco llamadas cortas del cliente al constructor, una por dato, que solo se guardan; la sexta, construir(), revisa horario, almuerzo y anticipación, y entrega la Cita o un ValueError con las fallas.">
+<defs><marker id="f05d4-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f05d4-h" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M1 1L11 6L1 11z" style="fill:var(--card);stroke:var(--muted);stroke-width:1.2"/></marker><marker id="f05d4-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f05d4-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f05d4-d" viewBox="0 0 14 10" refX="1" refY="5" markerWidth="12" markerHeight="9" orient="auto-start-reverse"><path d="M1 5L7 1L13 5L7 9z" class="fl-muted"/></marker></defs>
+<rect x="20" y="50" width="120" height="40" rx="8" class="caja"/>
+<text x="80" y="75" class="t t-s" text-anchor="middle">cliente</text>
+<path d="M140 70L236 70" class="ln" marker-end="url(#f05d4-a)"/>
+<text x="188" y="62" class="t t-s t-m" text-anchor="middle">usa</text>
+<rect x="240" y="20" width="330" height="116" rx="6" class="caja"/>
+<text x="405.0" y="37" class="t t-s t-b t-mono" text-anchor="middle">ConstructorDeCita</text>
+<path d="M240 46H570" class="ln" style="stroke:var(--line)"/>
+<text x="248" y="62" class="t t-s t-mono">para(paciente) → ConstructorDeCita</text>
+<text x="248" y="78" class="t t-s t-mono">servicio(codigo) → ConstructorDeCita</text>
+<text x="248" y="94" class="t t-s t-mono">el(inicio) / en(consultorio) → …</text>
+<text x="248" y="110" class="t t-s t-mono">con_recordatorio(canal) → …</text>
+<text x="248" y="126" class="t t-s t-mono">construir() → Cita</text>
+<path d="M570 70L656 70" class="ln ln-d" marker-end="url(#f05d4-a)"/>
+<text x="613" y="62" class="t t-s t-m" text-anchor="middle">crea</text>
+<rect x="660" y="30" width="220" height="98" rx="6" class="c-apl"/>
+<text x="770.0" y="47" class="t t-xs t-m" text-anchor="middle">«inmutable: frozen»</text>
+<text x="770.0" y="61" class="t t-s t-b t-mono k-apl" text-anchor="middle">Cita</text>
+<path d="M660 70H880" class="ln" style="stroke:var(--line)"/>
+<text x="668" y="86" class="t t-s t-mono">paciente, servicio</text>
+<text x="668" y="102" class="t t-s t-mono">consultorio, inicio</text>
+<text x="668" y="118" class="t t-s t-mono">recordatorio</text>
+<path d="M20 160H880" class="ln ln-d"/>
+<rect x="30" y="176" width="120" height="32" rx="8" class="caja"/>
+<text x="90" y="197" class="t t-s" text-anchor="middle">cliente</text>
+<rect x="330" y="176" width="200" height="32" rx="8" class="caja"/>
+<text x="430" y="197" class="t t-s t-mono" text-anchor="middle">:ConstructorDeCita</text>
+<path d="M90 208V500" class="vida"/><path d="M430 208V500" class="vida"/>
+<path d="M90 236L426 236" class="ln" marker-end="url(#f05d4-a)"/>
+<text x="102" y="230" class="t t-s t-mono">.para(&quot;P-0042&quot;)</text>
+<text x="440" y="240" class="t t-xs t-m">guarda el dato</text>
+<path d="M90 266L426 266" class="ln" marker-end="url(#f05d4-a)"/>
+<text x="102" y="260" class="t t-s t-mono">.servicio(&quot;consulta&quot;)</text>
+<text x="440" y="270" class="t t-xs t-m">guarda el dato</text>
+<path d="M90 296L426 296" class="ln" marker-end="url(#f05d4-a)"/>
+<text x="102" y="290" class="t t-s t-mono">.el(&quot;2026-12-07T09:00&quot;)</text>
+<text x="440" y="300" class="t t-xs t-m">guarda el dato</text>
+<path d="M90 326L426 326" class="ln" marker-end="url(#f05d4-a)"/>
+<text x="102" y="320" class="t t-s t-mono">.en(&quot;Consultorio 2&quot;)</text>
+<text x="440" y="330" class="t t-xs t-m">guarda el dato</text>
+<path d="M90 356L426 356" class="ln" marker-end="url(#f05d4-a)"/>
+<text x="102" y="350" class="t t-s t-mono">.con_recordatorio(&quot;sms&quot;)</text>
+<text x="440" y="360" class="t t-xs t-m">guarda el dato</text>
+<path d="M90 396L426 396" class="ln" marker-end="url(#f05d4-a)" style="stroke-width:2"/>
+<text x="102" y="390" class="t t-s t-b t-mono">.construir()</text>
+<rect x="560" y="330" width="320" height="104" rx="10" class="c-tra"/>
+<text x="720" y="352" class="t t-s t-b k-tra" text-anchor="middle">validación con todos los datos</text>
+<text x="576" y="374" class="t t-s">✔ lunes a viernes, 08:00 a 17:00</text>
+<text x="576" y="394" class="t t-s">✔ no pisa el almuerzo (12:00 a 13:00)</text>
+<text x="576" y="414" class="t t-s">✔ al menos 2 horas de anticipación</text>
+<path d="M430 396L556 382" class="ln" marker-end="url(#f05d4-a)"/>
+<path d="M560 448L94 448" class="ln ln-d" marker-end="url(#f05d4-g)" style="stroke:var(--good)"/>
+<text x="110" y="442" class="t t-s t-b" style="fill:var(--good)">Cita(...) completa e inmutable</text>
+<path d="M560 480L94 480" class="ln ln-d" marker-end="url(#f05d4-w)" style="stroke:var(--warm)"/>
+<text x="110" y="474" class="t t-s t-mono" style="fill:var(--warm)">ValueError(&quot;fuera del horario de atención; …&quot;)</text>
+</svg></div><figcaption><b>Builder: armar paso a paso, validar al final.</b> Arriba, el diagrama de clases: el cliente usa <code>ConstructorDeCita</code>, que tiene los pasos <code>para()</code>, <code>servicio()</code>, <code>el()</code>, <code>en()</code>, <code>con_recordatorio()</code> (cada uno devuelve el mismo constructor) y <code>construir()</code>, que devuelve una <code>Cita</code> inmutable. Abajo, la secuencia: cinco flechas cortas del cliente al constructor, una por paso, cada una con su dato; el constructor solo los guarda. La sexta flecha, <code>construir()</code>, abre una caja de validación con tres chequeos (horario, almuerzo, anticipación), y de ella salen dos caminos: la <code>Cita</code> terminada o un <code>ValueError</code> con la lista de fallas.</figcaption></figure><div class="prose"><p>El libro de 1994 presenta el Builder con un «director» que sabe el orden de los pasos. La versión que domina hoy es la fluida, popularizada por Joshua Bloch en <i>Effective Java</i>, porque Java no tiene argumentos con nombre. En Java 11, el cliente HTTP de la biblioteca estándar se usa así:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">HttpRequest pedido = HttpRequest.newBuilder()</span>
+<span class="ln">        .uri(URI.create("https://ejemplo.com/api/citas"))</span>
+<span class="ln">        .header("Accept", "application/json")</span>
+<span class="ln">        .GET()</span>
+<span class="ln">        .build();</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>En Python y en Kotlin la situación es otra: los argumentos con nombre y los valores por omisión resuelven gran parte del problema. <code>Cita(paciente="P-0042", servicio=consulta, inicio=..., consultorio="Consultorio 2")</code> ya es legible. El Builder sigue valiendo la pena cuando la validación necesita todos los datos juntos, cuando el armado tiene pasos que dependen unos de otros o cuando quieres que el objeto final sea inmutable sin un constructor gigante. Si no hay nada de eso, una <code>dataclass</code> con argumentos con nombre es la opción simple.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Corre los patrones creacionales y mira una cita rechazada</h3></div><p>Vas a ejecutar la demostración del capítulo y sus pruebas. Necesitas el proyecto <code>citas-ejemplo</code> con su entorno virtual creado y los paquetes instalados (las instrucciones están en su <code>README.md</code>). Desde la carpeta <code>citas-ejemplo</code>:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>.venv\Scripts\activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap05_patrones_gof.demo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pytest cap05_patrones_gof -vv</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap05_patrones_gof.demo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pytest cap05_patrones_gof -vv</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>En la salida de la demostración, lee el bloque «Builder»: una cita aceptada y una rechazada. ¿Qué regla rompió la segunda?</span></li><li><span>Abre <code>cap05_patrones_gof/demo.py</code> y cambia la hora de la cita rechazada de <code>11:45</code> a <code>11:30</code>. Vuelve a correr la demostración.</span></li><li><span>Cambia el servicio de esa misma cita de <code>"consulta"</code> a <code>"control"</code> y deja la hora en <code>11:45</code>. Corre otra vez.</span></li><li><span>En la lista de pruebas (<code>-vv</code> muestra el nombre de cada una, porque el proyecto ya trae <code>-q</code> en su configuración), busca las de <code>test_creacionales.py</code> que hablan de fábricas y lee qué clase revisa cada una.</span></li></ol><p><b>Qué observar:</b> la consulta de las 11:45 se rechaza con «fuera del horario de atención» porque dura 30 minutos y terminaría a las 12:15, dentro del almuerzo; a las 11:30 termina justo a las 12:00 y pasa. Un control de 15 minutos a las 11:45 también pasa: la regla depende de la hora <i>y</i> del servicio, por eso se revisa en <code>construir()</code>, cuando el constructor ya tiene los dos datos. Las pruebas de fábricas comprueban el tipo de lo que se creó, no el texto: así siguen pasando aunque cambie el mensaje del SMS. Al terminar, deshaz los cambios de <code>demo.py</code>.</p></div></section>
+<section><h2>Adapter</h2><div class="prose"><p>Para cobrar en línea, la clínica contrató una pasarela de pago. Su biblioteca viene del proveedor y no se puede cambiar: los métodos están en inglés, los montos van en centavos (<code>charge(amount_cents, currency, customer_ref)</code>) y la respuesta es un diccionario con <code>"status": "approved"</code>. El sistema de reservas, en cambio, espera un <code>Cobrador</code> con un método <code>cobrar(paciente, monto)</code> que recibe dólares y devuelve un <code>Pago</code>. Las dos piezas sirven; solo que no encajan.</p></div><div class="analogia"><b>Imagínalo así</b><p>Es el adaptador de enchufe que llevas en un viaje. El cargador de tu teléfono funciona y el tomacorriente del hotel también, pero las patas no calzan. No abres el cargador ni cambias la pared: pones una pieza en el medio que por un lado recibe tus patas y por el otro tiene las del país.</p></div><div class="prose"><p>El <b>adaptador</b> (<i>Adapter</i>) es esa pieza: una clase que implementa la interfaz que el sistema espera (el <b>objetivo</b>, <i>target</i>) y, por dentro, llama a la clase que no encaja (la <b>adaptada</b>, <i>adaptee</i>), traduciendo nombres, unidades y respuestas:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">class AdaptadorPasarela(Cobrador):</span>
+<span class="ln">    def __init__(self, pasarela: ClientePasarelaExterna) -&gt; None:</span>
+<span class="ln">        self._pasarela = pasarela</span>
+<span class="ln"></span>
+<span class="ln">    def cobrar(self, paciente: str, monto: Decimal) -&gt; Pago:</span>
+<span class="ln">        centavos = int((monto * 100).to_integral_value())        # 25.00 USD -&gt; 2500</span>
+<span class="ln">        respuesta = self._pasarela.charge(centavos, "USD", paciente)</span>
+<span class="ln">        if respuesta["status"] == "approved":</span>
+<span class="ln">            return Pago(True, respuesta["id"])</span>
+<span class="ln">        return Pago(False, "", self.MOTIVOS.get(respuesta.get("error_code", ""), "rechazado"))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Todo lo que se sabe del proveedor (centavos, moneda, nombres de los estados) está en esta clase. Si la clínica cambia de pasarela, se escribe otro adaptador; y en las pruebas se usa otra implementación de <code>Cobrador</code>, como <code>CobradorEnCaja</code>, sin red.</p></div><figure class="fig fig-esquema" id="05-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 520" style="min-width:760px" role="img" aria-label="Adapter. Arriba, las clases: SistemaDeReservas depende de la interfaz Cobrador, con cobrar(paciente, monto). AdaptadorPasarela la implementa y guarda adentro un ClientePasarelaExterna, con charge(amount_cents, currency, customer_ref), que es código del proveedor y no se cambia. CobradorEnCaja es otra implementación. Abajo, la secuencia: el sistema llama cobrar con P-0042 y 25.00; el adaptador convierte a 2500 centavos y llama charge(2500, USD, P-0042); la pasarela responde status approved con id tx_1001; el adaptador devuelve Pago(aprobado=True, referencia=tx_1001).">
+<defs><marker id="f05d5-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f05d5-h" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M1 1L11 6L1 11z" style="fill:var(--card);stroke:var(--muted);stroke-width:1.2"/></marker><marker id="f05d5-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f05d5-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f05d5-d" viewBox="0 0 14 10" refX="1" refY="5" markerWidth="12" markerHeight="9" orient="auto-start-reverse"><path d="M1 5L7 1L13 5L7 9z" class="fl-muted"/></marker></defs>
+<rect x="20" y="30" width="190" height="52" rx="6" class="caja"/>
+<text x="115.0" y="47" class="t t-s t-b t-mono" text-anchor="middle">SistemaDeReservas</text>
+<path d="M20 56H210" class="ln" style="stroke:var(--line)"/>
+<text x="28" y="72" class="t t-s t-mono">reservar(...)</text>
+<path d="M210 64L296 64" class="ln" marker-end="url(#f05d5-a)"/>
+<text x="253" y="56" class="t t-s t-m" text-anchor="middle">usa</text>
+<rect x="300" y="20" width="260" height="66" rx="6" class="caja"/>
+<text x="430.0" y="37" class="t t-xs t-m" text-anchor="middle">«interfaz»</text>
+<text x="430.0" y="51" class="t t-s t-b t-mono" text-anchor="middle">Cobrador</text>
+<path d="M300 60H560" class="ln" style="stroke:var(--line)"/>
+<text x="308" y="76" class="t t-s t-mono">cobrar(paciente, monto) → Pago</text>
+<rect x="220" y="160" width="250" height="52" rx="6" class="c-apl"/>
+<text x="345.0" y="177" class="t t-s t-b t-mono k-apl" text-anchor="middle">AdaptadorPasarela</text>
+<path d="M220 186H470" class="ln" style="stroke:var(--line)"/>
+<text x="228" y="202" class="t t-s t-mono">cobrar(paciente, monto) → Pago</text>
+<rect x="500" y="160" width="170" height="52" rx="6" class="caja"/>
+<text x="585.0" y="177" class="t t-s t-b t-mono" text-anchor="middle">CobradorEnCaja</text>
+<path d="M500 186H670" class="ln" style="stroke:var(--line)"/>
+<text x="508" y="202" class="t t-s t-mono">cobrar(...) → Pago</text>
+<path d="M345 160V130H430V94" class="ln ln-d" marker-end="url(#f05d5-h)"/>
+<path d="M585 160V130H430" class="ln ln-d"/>
+<rect x="560" y="280" width="320" height="82" rx="6" class="d-sis"/>
+<text x="720.0" y="297" class="t t-xs t-m" text-anchor="middle">«código del proveedor: no se cambia»</text>
+<text x="720.0" y="311" class="t t-s t-b t-mono k-sis" text-anchor="middle">ClientePasarelaExterna</text>
+<path d="M560 320H880" class="ln" style="stroke:var(--line)"/>
+<text x="568" y="336" class="t t-s t-mono">charge(amount_cents, currency,</text>
+<text x="568" y="352" class="t t-s t-mono">       customer_ref) → dict</text>
+<path d="M345 218V320H556" class="ln" marker-end="url(#f05d5-a)" marker-start="url(#f05d5-d)"/>
+<text x="360" y="312" class="t t-s t-m">guarda adentro y le delega</text>
+<path d="M20 380H880" class="ln ln-d"/>
+<rect x="5" y="392" width="170" height="28" rx="8" class="caja"/>
+<text x="90" y="410" class="t t-s t-mono" text-anchor="middle">:SistemaDeReservas</text>
+<path d="M90 420V512" class="vida"/>
+<rect x="245" y="392" width="170" height="28" rx="8" class="c-apl"/>
+<text x="330" y="410" class="t t-s t-mono" text-anchor="middle">:AdaptadorPasarela</text>
+<path d="M330 420V512" class="vida"/>
+<rect x="615" y="392" width="170" height="28" rx="8" class="d-sis"/>
+<text x="700" y="410" class="t t-s t-mono" text-anchor="middle">:ClientePasarelaExterna</text>
+<path d="M700 420V512" class="vida"/>
+<path d="M90 440L326 440" class="ln" marker-end="url(#f05d5-a)"/>
+<text x="100" y="434" class="t t-b">①</text>
+<text x="118" y="434" class="t t-s t-mono">cobrar(&quot;P-0042&quot;, 25.00)</text>
+<path d="M330 462L696 462" class="ln" marker-end="url(#f05d5-a)"/>
+<text x="340" y="456" class="t t-b">②</text>
+<text x="358" y="456" class="t t-s t-mono">charge(2500, &quot;USD&quot;, &quot;P-0042&quot;)</text>
+<path d="M700 484L334 484" class="ln ln-d" marker-end="url(#f05d5-a)"/>
+<text x="392" y="478" class="t t-b">③</text>
+<text x="410" y="478" class="t t-s t-mono">{&quot;status&quot;: &quot;approved&quot;, &quot;id&quot;: &quot;tx_1001&quot;}</text>
+<path d="M330 506L94 506" class="ln ln-d" marker-end="url(#f05d5-a)"/>
+<text x="100" y="500" class="t t-b">④</text>
+<text x="118" y="500" class="t t-s t-mono">Pago(True, &quot;tx_1001&quot;)</text>
+</svg></div><figcaption><b>Adapter: traducir sin tocar a ninguno de los dos.</b> Arriba, las clases: el <code>SistemaDeReservas</code> depende de la interfaz <code>Cobrador</code> (<code>cobrar(paciente, monto)</code>); <code>AdaptadorPasarela</code> la implementa y guarda adentro un <code>ClientePasarelaExterna</code> (<code>charge(amount_cents, currency, customer_ref)</code>), marcado como «código del proveedor, no se cambia». <code>CobradorEnCaja</code> es otra implementación de la misma interfaz. Abajo, la secuencia: ① el sistema llama <code>cobrar("P-0042", 25.00)</code>; ② el adaptador convierte a 2500 centavos y llama <code>charge(2500, "USD", "P-0042")</code>; ③ la pasarela responde <code>{"status": "approved", "id": "tx_1001"}</code>; ④ el adaptador devuelve <code>Pago(aprobado=True, referencia="tx_1001")</code>. Las etiquetas junto a las flechas muestran el mismo dato en los dos idiomas.</figcaption></figure><div class="prose"><p>El libro describe dos variantes: el <b>adaptador de objeto</b> (<i>object adapter</i>), que guarda a la adaptada adentro, como el de arriba, y el <b>adaptador de clase</b> (<i>class adapter</i>), que hereda de las dos. El de objeto es el más usado porque prefiere la composición.</p><p>Hay adaptadores en todo el software que conecta piezas de distinto origen. En Python, <code>io.TextIOWrapper</code> envuelve un flujo de bytes y lo presenta como un flujo de texto: <code>open("datos/clinica.json")</code> te entrega uno, y por eso lees cadenas aunque el disco guarde bytes. En Java, la biblioteca de registro SLF4J tiene adaptadores para hablar con las bibliotecas de registro que ya existían. Y en una arquitectura grande, la capa que traduce entre el modelo de tu sistema y el de un sistema externo, que el diseño guiado por el dominio llama <b>capa anticorrupción</b> (<i>anti-corruption layer</i>), es un adaptador a escala de servicio; la integración entre sistemas está en <a href="https://aaramirez.github.io/backend/temario.html" target="_blank" rel="noopener">Backend y APIs</a>.</p></div></section>
+<section><h2>Decorator</h2><div class="prose"><p>Los SMS fallan a veces: el operador no responde y el mensaje no sale. Bruno necesita agregar reintentos. Elena pide que cada envío quede en una bitácora para revisar quejas. Joaquín quiere que no se envíen mensajes de noche. Y Lucía anota una historia nueva: copia por correo para quien lo pida. Cuatro agregados, todos opcionales, que se pueden combinar de muchas maneras.</p><p>La primera idea es la herencia: <code>NotificadorSMSConReintentos</code>, <code>NotificadorSMSConReintentosYRegistro</code>, <code>NotificadorSMSConRegistroSinNoche</code>… Con cuatro agregados hay dieciséis combinaciones posibles, y con correo además de SMS, el doble. Es la <b>explosión de subclases</b> (<i>subclass explosion</i>) que el libro usa para presentar el patrón.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en un regalo. La caja es la caja, con lo que trae adentro. Encima puedes ponerle papel, después una cinta, después una tarjeta. Cada capa agrega algo sin abrir la de abajo, y el resultado sigue siendo «un regalo» que se entrega igual. Puedes poner la tarjeta debajo de la cinta o encima, y no es lo mismo: el que lo recibe la ve en un momento distinto.</p></div><div class="prose"><p>El <b>decorador</b> (<i>Decorator</i>) agrega responsabilidades a un objeto envolviéndolo en otro que tiene la misma interfaz. Cada envoltorio guarda adentro un <code>Notificador</code>, hace lo suyo antes o después y le pasa la llamada:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">class ConReintentos(Envoltorio):</span>
+<span class="ln">    def enviar(self, cita: Cita) -&gt; str:</span>
+<span class="ln">        for intento in range(1, self.intentos + 1):</span>
+<span class="ln">            try:</span>
+<span class="ln">                return self.interno.enviar(cita)</span>
+<span class="ln">            except ConnectionError:</span>
+<span class="ln">                if intento == self.intentos:</span>
+<span class="ln">                    raise</span>
+<span class="ln"></span>
+<span class="ln">class ConCopiaAlCorreo(Envoltorio):</span>
+<span class="ln">    def enviar(self, cita: Cita) -&gt; str:</span>
+<span class="ln">        resultado = self.interno.enviar(cita)</span>
+<span class="ln">        return f"{resultado} + copia por correo"</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Como cada envoltorio <i>es</i> un <code>Notificador</code>, se pueden apilar en el orden que se quiera, y quien los usa sigue llamando <code>enviar(cita)</code> sin saber cuántas capas hay:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">bitacora = []</span>
+<span class="ln">notificador = ConRegistro(ConReintentos(SMSSimulado(fallas=2), intentos=3), bitacora)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div></div><figure class="fig fig-esquema" id="05-diagrama-6"><div class="lienzo"><svg viewBox="0 0 900 480" style="min-width:760px" role="img" aria-label="Decorator. A la izquierda, el diagrama de clases: la interfaz Notificador con enviar(cita); SMSSimulado la implementa; Envoltorio también la implementa y guarda un Notificador adentro, lo que permite apilar capas. De Envoltorio heredan ConRegistro, ConReintentos, ConHorarioSilencioso y ConCopiaAlCorreo. A la derecha, la cebolla: ConRegistro afuera, ConReintentos en el medio y SMSSimulado en el centro. La llamada entra por fuera, el SMS falla dos veces y la capa de reintentos vuelve a intentar; la respuesta sube. La bitácora de la capa de afuera anota solo dos líneas: enviar aviso y enviado.">
+<defs><marker id="f05d6-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f05d6-h" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M1 1L11 6L1 11z" style="fill:var(--card);stroke:var(--muted);stroke-width:1.2"/></marker><marker id="f05d6-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f05d6-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f05d6-d" viewBox="0 0 14 10" refX="1" refY="5" markerWidth="12" markerHeight="9" orient="auto-start-reverse"><path d="M1 5L7 1L13 5L7 9z" class="fl-muted"/></marker></defs>
+<rect x="130" y="20" width="200" height="66" rx="6" class="caja"/>
+<text x="230.0" y="37" class="t t-xs t-m" text-anchor="middle">«interfaz»</text>
+<text x="230.0" y="51" class="t t-s t-b t-mono" text-anchor="middle">Notificador</text>
+<path d="M130 60H330" class="ln" style="stroke:var(--line)"/>
+<text x="138" y="76" class="t t-s t-mono">enviar(cita) → str</text>
+<rect x="20" y="150" width="150" height="52" rx="6" class="caja"/>
+<text x="95.0" y="167" class="t t-s t-b t-mono" text-anchor="middle">SMSSimulado</text>
+<path d="M20 176H170" class="ln" style="stroke:var(--line)"/>
+<text x="28" y="192" class="t t-s t-mono">enviar(cita)</text>
+<rect x="220" y="150" width="200" height="68" rx="6" class="c-tra"/>
+<text x="320.0" y="167" class="t t-s t-b t-mono k-tra" text-anchor="middle">Envoltorio</text>
+<path d="M220 176H420" class="ln" style="stroke:var(--line)"/>
+<text x="228" y="192" class="t t-s t-mono">interno: Notificador</text>
+<text x="228" y="208" class="t t-s t-mono">enviar(cita)</text>
+<path d="M95 150V125H230V84" class="ln ln-d" marker-end="url(#f05d6-h)"/>
+<path d="M300 150V125H230" class="ln ln-d"/>
+<path d="M420 190H450V52H334" class="ln" marker-end="url(#f05d6-a)" marker-start="url(#f05d6-d)"/>
+<text x="444" y="120" class="t t-s t-m" text-anchor="end">guarda</text>
+<text x="444" y="134" class="t t-s t-m" text-anchor="end">uno adentro</text>
+<rect x="240" y="290" width="190" height="30" rx="6" class="caja"/>
+<text x="335" y="310" class="t t-s t-mono" text-anchor="middle">ConRegistro</text>
+<path d="M240 305H220" class="ln"/>
+<rect x="240" y="330" width="190" height="30" rx="6" class="caja"/>
+<text x="335" y="350" class="t t-s t-mono" text-anchor="middle">ConReintentos</text>
+<path d="M240 345H220" class="ln"/>
+<rect x="240" y="370" width="190" height="30" rx="6" class="caja"/>
+<text x="335" y="390" class="t t-s t-mono" text-anchor="middle">ConHorarioSilencioso</text>
+<path d="M240 385H220" class="ln"/>
+<rect x="240" y="410" width="190" height="30" rx="6" class="caja"/>
+<text x="335" y="430" class="t t-s t-mono" text-anchor="middle">ConCopiaAlCorreo</text>
+<path d="M240 425H220" class="ln"/>
+<path d="M220 425V240H320V226" class="ln" marker-end="url(#f05d6-h)"/>
+<rect x="520" y="30" width="360" height="300" rx="18" class="c-tra"/>
+<text x="540" y="54" class="t t-s t-b t-mono k-tra">ConRegistro(bitacora)</text>
+<rect x="550" y="72" width="300" height="210" rx="14" class="c-apl"/>
+<text x="568" y="94" class="t t-s t-b t-mono k-apl">ConReintentos(intentos=3)</text>
+<rect x="600" y="130" width="200" height="90" rx="10" class="caja"/>
+<text x="700" y="158" class="t t-s t-b t-mono" text-anchor="middle">SMSSimulado(fallas=2)</text>
+<text x="700" y="180" class="t t-s" text-anchor="middle" style="fill:var(--warm)">intento 1 ✖  intento 2 ✖</text>
+<text x="700" y="200" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">intento 3 ✔</text>
+<path d="M640 12V128" class="ln" marker-end="url(#f05d6-a)" style="stroke-width:2"/>
+<text x="650" y="22" class="t t-s t-mono">enviar(cita)</text>
+<path d="M760 128V12" class="ln ln-d" marker-end="url(#f05d6-a)" style="stroke-width:2"/>
+<text x="770" y="22" class="t t-s t-mono">&quot;SMS a P-0042 …&quot;</text>
+<path d="M600 175C570 175 570 240 600 250C640 262 680 250 690 222" class="ln" marker-end="url(#f05d6-w)" style="stroke:var(--warm)"/>
+<text x="568" y="270" class="t t-s" style="fill:var(--warm)">reintenta tras cada ConnectionError</text>
+<rect x="520" y="350" width="360" height="110" rx="10" class="caja"/>
+<text x="536" y="372" class="t t-s t-b">bitácora con el registro afuera (2 líneas)</text>
+<text x="536" y="392" class="t t-s t-mono">enviar aviso a P-0042 · enviado</text>
+<text x="536" y="418" class="t t-s t-b">con el registro adentro (6 líneas)</text>
+<text x="536" y="438" class="t t-s t-mono">enviar · falló · enviar · falló · enviar · enviado</text>
+</svg></div><figcaption><b>Decorator: capas con la misma interfaz.</b> A la izquierda, el diagrama de clases: la interfaz <code>Notificador</code> con <code>enviar(cita)</code>; <code>SMSSimulado</code> la implementa (el componente concreto); <code>Envoltorio</code> también la implementa y además guarda un <code>Notificador</code> adentro (la flecha de composición que vuelve a la interfaz es lo que permite apilar). De <code>Envoltorio</code> heredan <code>ConRegistro</code>, <code>ConReintentos</code>, <code>ConHorarioSilencioso</code> y <code>ConCopiaAlCorreo</code>. A la derecha, la cebolla: tres rectángulos uno dentro de otro, <code>ConRegistro</code> afuera, <code>ConReintentos</code> en el medio y <code>SMSSimulado</code> en el centro. La llamada entra por fuera, baja capa por capa, el SMS falla dos veces (dos rebotes en la capa de reintentos) y la respuesta sube. La bitácora de la capa externa anota solo dos líneas: «enviar aviso» y «enviado».</figcaption></figure><div class="prose"><p>El orden importa, y es lo que más cuesta ver al principio. Con el registro <i>afuera</i> de los reintentos, la bitácora ve una sola llamada que terminó bien: dos líneas. Con el registro <i>adentro</i>, ve cada intento: seis líneas, dos fallas y un éxito. Las dos versiones son útiles (una para el resumen, otra para diagnosticar), y el decorador permite elegir sin escribir una clase nueva. Lo mismo pasa con el horario silencioso: si está afuera de la copia por correo, de noche no sale nada; si está adentro, la copia sale igual.</p></div><div class="lab" id="05-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Decora un objeto capa por capa y mira qué agrega cada envoltorio</h3></div><p class="hint">Activa o quita capas (registro, reintentos, horario silencioso, copia por correo), cámbialas de orden con las flechas y elige cuántas veces falla el SMS simulado y a qué hora se envía. El laboratorio dibuja la cebolla, escribe la expresión de Python que la arma y muestra, paso a paso, qué hizo cada capa con la llamada. Prueba el registro arriba y abajo de los reintentos con dos fallas, y el horario silencioso a las 22:30 arriba y abajo de la copia por correo.</p><style>
+[id="05-lab-2"] .p52-capas{display:grid;gap:6px}
+[id="05-lab-2"] .p52-capa{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--card)}
+[id="05-lab-2"] .p52-capa label{display:flex;gap:6px;align-items:center;font:600 .84rem var(--f-mono);flex:1 1 200px;min-width:0;font-variant-ligatures:none}
+[id="05-lab-2"] .p52-capa small{display:block;font:400 .78rem var(--f-body);color:var(--muted)}
+[id="05-lab-2"] .p52-capa button{padding:4px 9px}
+[id="05-lab-2"] .p52-flechas{display:flex;gap:6px;margin-left:auto}
+[id="05-lab-2"] .p52-capa.p52-off{opacity:.55}
+[id="05-lab-2"] button:disabled{opacity:.4;cursor:default}
+[id="05-lab-2"] .p52-fila{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+[id="05-lab-2"] .p52-rot{font:600 .74rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+[id="05-lab-2"] .p52-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px;align-items:start}
+[id="05-lab-2"] .p52-cebolla{padding:4px}
+[id="05-lab-2"] .p52-env{border:2px solid var(--accent);border-radius:12px;padding:8px 8px 8px;margin-top:4px;background:var(--accent-soft)}
+[id="05-lab-2"] .p52-env>b{display:block;font:600 .76rem var(--f-mono);color:var(--accent);margin-bottom:4px;overflow-wrap:anywhere;font-variant-ligatures:none}
+[id="05-lab-2"] .p52-env.p52-n1{background:var(--card)}
+[id="05-lab-2"] .p52-centro{border:2px solid var(--ink);border-radius:10px;padding:10px;background:var(--paper);font:600 .8rem var(--f-mono);text-align:center;font-variant-ligatures:none}
+[id="05-lab-2"] pre.p52-mono{margin:0;font:400 .76rem/1.5 var(--f-mono);background:var(--paper);border-radius:8px;padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere;font-variant-ligatures:none}
+[id="05-lab-2"] ol.p52-traza{margin:0;padding:10px 12px 10px 34px;background:var(--paper);border-radius:8px;font:400 .76rem/1.55 var(--f-mono);font-variant-ligatures:none}
+[id="05-lab-2"] ol.p52-traza li.p52-mal{color:var(--warm)}
+[id="05-lab-2"] ol.p52-traza li.p52-bien{color:var(--good)}
+[id="05-lab-2"] .p52-caja>b{display:block;font:600 .72rem var(--f-display);color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+</style>
+<p class="hint">Simulación: el SMS es falso y falla las veces que elijas; las capas hacen exactamente lo que hace <code>cap05_patrones_gof/decoradores.py</code>. La lista va de la capa de afuera (arriba) a la de adentro.</p>
+<div class="p52-capas" id="p52-capas"></div>
+<div class="p52-fila">
+  <span class="p52-rot">El SMS falla</span>
+  <div class="btns" id="p52-fallas" role="group" aria-label="Fallas del SMS">
+    <button type="button" data-v="0" aria-pressed="false">0 veces</button>
+    <button type="button" data-v="1" aria-pressed="false">1 vez</button>
+    <button type="button" data-v="2" aria-pressed="true">2 veces</button>
+    <button type="button" data-v="3" aria-pressed="false">3 veces</button>
+  </div>
+  <span class="p52-rot">Hora del envío</span>
+  <div class="btns" id="p52-hora" role="group" aria-label="Hora del envío">
+    <button type="button" data-v="09:00" aria-pressed="true">09:00</button>
+    <button type="button" data-v="22:30" aria-pressed="false">22:30</button>
+  </div>
+</div>
+<div class="p52-cols">
+  <div class="p52-caja"><b>La cebolla</b><div class="p52-cebolla" id="p52-cebolla" aria-hidden="true"></div></div>
+  <div class="p52-caja"><b>La expresión que la arma</b><pre class="p52-mono" id="p52-expr"></pre>
+    <b style="margin-top:10px">Bitácora de ConRegistro</b><pre class="p52-mono" id="p52-bit"></pre></div>
+</div>
+<div class="p52-caja"><b>Qué hizo cada capa con la llamada enviar(cita)</b><ol class="p52-traza" id="p52-traza"></ol></div>
+<div class="readout texto" id="p52-out" aria-live="polite"></div></div><div class="prose"><p>Un aviso de nombres, porque confunde a todos: los <b>decoradores de Python</b> (<i>decorators</i>), la sintaxis <code>@algo</code> sobre una función que llegó con el PEP 318 en Python 2.4, comparten nombre e idea con este patrón (envolver algo para agregarle comportamiento), pero no son lo mismo. El <code>@</code> envuelve una <i>función</i> cuando se define; el Decorator de GoF envuelve un <i>objeto</i> mientras el programa corre, y se puede armar distinto según la configuración. Un <code>@functools.cache</code> es un decorador de Python que hace lo que haría un Decorator de caché.</p></div><div class="caso"><b>Un caso real</b><p>La biblioteca de entrada y salida de Java es el ejemplo de manual del Decorator, y el que cita casi todo libro sobre el tema. Para leer un archivo de texto línea por línea con un búfer se escribe <code>new BufferedReader(new InputStreamReader(new FileInputStream("citas.txt")))</code>: tres objetos envueltos uno dentro de otro, cada uno con la misma interfaz de lectura y un agregado propio (leer bytes del disco, convertirlos a caracteres, juntarlos en un búfer y partirlos en líneas). El módulo <code>io</code> de Python sigue la misma idea con otra cara: <code>open()</code> arma por ti un <code>TextIOWrapper</code> sobre un <code>BufferedReader</code> sobre un <code>FileIO</code>, y la documentación de <code>io</code> describe esa jerarquía de capas: la cruda, la de búfer y la de texto. En los servidores web, el <i>middleware</i> (las capas por las que pasa cada petición antes de llegar al código de la aplicación: registro, autenticación, compresión) es el mismo patrón, y su orden importa por la misma razón que en el laboratorio.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Cambia el orden de dos capas y compara la bitácora</h3></div><p>Vas a comprobar en el código lo que viste en el laboratorio. Desde la carpeta <code>citas-ejemplo</code>, con el entorno virtual activado:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python -m cap05_patrones_gof.demo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pytest cap05_patrones_gof/test_estructurales.py -vv</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>En la salida, busca el bloque «Decorator»: la línea <code>bitácora:</code> y la línea <code>al revés:</code>. Cuenta las entradas de cada una.</span></li><li><span>Abre <code>cap05_patrones_gof/demo.py</code> y, en la línea del <code>notificador</code> del bloque Decorator, cambia <code>SMSSimulado(fallas=2)</code> por <code>SMSSimulado(fallas=3)</code>. Corre la demostración.</span></li><li><span>Deshaz el cambio. Ahora busca la línea <code>nocturno = ...</code> e intercambia <code>ConCopiaAlCorreo</code> y <code>ConHorarioSilencioso</code> (el reloj de las 22:30 pasa a la capa de afuera). Corre otra vez y compara la última línea del bloque.</span></li><li><span>Lee la prueba <code>test_el_orden_de_las_capas_cambia_la_bitacora</code> y explica con tus palabras qué comprueba.</span></li></ol><p><b>Qué observar:</b> con dos fallas, <code>bitácora:</code> tiene dos entradas y <code>al revés:</code> seis, porque en la segunda el registro está adentro de los reintentos y ve cada intento. Con tres fallas los reintentos se rinden y la demostración termina con un <code>ConnectionError</code>: el decorador no oculta el error cuando ya no puede hacer nada, lo deja subir. Al cambiar el orden de la copia y el horario, de noche ya no aparece «+ copia por correo», porque la capa silenciosa corta la llamada antes de llegar a ella. Deshaz los cambios al terminar.</p></div></section>
+<section><h2>Facade</h2><div class="prose"><p>Con todo lo anterior, reservar una cita ya involucra a varios objetos: el constructor que valida horario y anticipación, una agenda que sabe qué consultorio está libre, la regla de una cita por paciente por día, el cobrador (con su adaptador) y el notificador (con sus decoradores). La página web de reservas, la pantalla de la recepción y, más adelante, una aplicación móvil necesitan hacer todo eso, en ese orden, sin olvidar un paso.</p></div><div class="analogia"><b>Imagínalo así</b><p>Es la ventanilla de un hospital donde dices «quiero una cita con medicina general el lunes». Detrás de la ventanilla alguien revisa la agenda, confirma que no tengas otra cita ese día, cobra y te imprime el comprobante. Tú no hablas con cuatro oficinas: hablas con una ventanilla, y las oficinas siguen existiendo detrás para quien las necesite.</p></div><div class="prose"><p>La <b>fachada</b> (<i>Facade</i>) es una interfaz simple delante de un subsistema complicado. No agrega lógica nueva ni esconde las piezas para siempre: las coordina en el orden correcto para el caso común.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">class SistemaDeReservas:</span>
+<span class="ln">    def reservar(self, paciente, servicio, inicio, ahora) -&gt; Comprobante:</span>
+<span class="ln">        borrador = (ConstructorDeCita(self.clinica, ahora)                     # 1. validar</span>
+<span class="ln">                    .para(paciente).servicio(servicio).el(inicio).construir())</span>
+<span class="ln">        if len(self.agenda.citas_del_paciente(paciente, borrador.inicio.date())) &gt;= 1:</span>
+<span class="ln">            raise ValueError(f"{paciente} ya tiene una cita ese día")         # 2. una por día</span>
+<span class="ln">        consultorio = next(c for c in self.clinica.consultorios               # 3. consultorio</span>
+<span class="ln">                           if self.agenda.libre(c, borrador.inicio, borrador.fin))</span>
+<span class="ln">        cita = Cita(paciente, borrador.servicio, consultorio, borrador.inicio)</span>
+<span class="ln">        pago = self.cobrador.cobrar(paciente, cita.servicio.precio)           # 4. cobrar</span>
+<span class="ln">        self.agenda.agregar(cita)                                             # 5. guardar</span>
+<span class="ln">        return Comprobante(cita, pago, self.notificador.enviar(cita))         #    y avisar</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>(El código del proyecto, en <code>fachada.py</code>, trae además los casos de error: sin consultorio libre o con el pago rechazado.)</p></div><figure class="fig fig-flujo" id="05-diagrama-7"><div class="lienzo"><svg viewBox="0 0 900 470" style="min-width:780px" role="img" aria-label="Facade. Participantes: la página web, la fachada SistemaDeReservas y, detrás, el subsistema: ConstructorDeCita, Agenda, Cobrador y Notificador. La web llama reservar con P-0042, control y el lunes 7 de diciembre a las 10:00. La fachada pide construir al constructor, pregunta a la agenda si el paciente ya tiene cita ese día, busca el primer consultorio libre, cobra 15.00, agrega la cita y la notifica, y devuelve el comprobante. La web conoce un solo método; el orden de los pasos vive en un solo lugar.">
+<defs><marker id="f05d7-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f05d7-h" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M1 1L11 6L1 11z" style="fill:var(--card);stroke:var(--muted);stroke-width:1.2"/></marker><marker id="f05d7-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f05d7-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f05d7-d" viewBox="0 0 14 10" refX="1" refY="5" markerWidth="12" markerHeight="9" orient="auto-start-reverse"><path d="M1 5L7 1L13 5L7 9z" class="fl-muted"/></marker></defs>
+<rect x="330" y="6" width="562" height="456" rx="14" class="d-sis" style="opacity:.55"/>
+<text x="880" y="26" class="t t-xs t-b k-sis" text-anchor="end">SUBSISTEMA</text>
+<rect x="10" y="36" width="120" height="40" rx="8" class="caja"/>
+<text x="70" y="61" class="t t-s" text-anchor="middle">página web</text>
+<path d="M70 76V450" class="vida"/>
+<rect x="170" y="36" width="120" height="40" rx="8" class="c-apl"/>
+<text x="230" y="53" class="t t-s t-mono k-apl" text-anchor="middle">SistemaDe-</text>
+<text x="230" y="68" class="t t-s t-mono k-apl" text-anchor="middle">Reservas</text>
+<path d="M230 76V450" class="vida"/>
+<rect x="350" y="36" width="120" height="40" rx="8" class="caja"/>
+<text x="410" y="53" class="t t-s t-mono" text-anchor="middle">Constructor-</text>
+<text x="410" y="68" class="t t-s t-mono" text-anchor="middle">DeCita</text>
+<path d="M410 76V450" class="vida"/>
+<rect x="490" y="36" width="120" height="40" rx="8" class="caja"/>
+<text x="550" y="61" class="t t-s t-mono" text-anchor="middle">Agenda</text>
+<path d="M550 76V450" class="vida"/>
+<rect x="630" y="36" width="120" height="40" rx="8" class="caja"/>
+<text x="690" y="61" class="t t-s t-mono" text-anchor="middle">Cobrador</text>
+<path d="M690 76V450" class="vida"/>
+<rect x="770" y="36" width="120" height="40" rx="8" class="caja"/>
+<text x="830" y="61" class="t t-s t-mono" text-anchor="middle">Notificador</text>
+<path d="M830 76V450" class="vida"/>
+<path d="M70 108L226 108" class="ln" marker-end="url(#f05d7-a)"/>
+<text x="80" y="102" class="t t-b">①</text>
+<text x="98" y="102" class="t t-s t-mono">reservar(&quot;P-0042&quot;, &quot;control&quot;, &quot;…T10:00&quot;)</text>
+<path d="M230 152L406 152" class="ln" marker-end="url(#f05d7-a)"/>
+<text x="240" y="146" class="t t-b">②</text>
+<text x="258" y="146" class="t t-s t-mono">construir()  ✔ horario</text>
+<path d="M230 196L546 196" class="ln" marker-end="url(#f05d7-a)"/>
+<text x="240" y="190" class="t t-b">③</text>
+<text x="258" y="190" class="t t-s t-mono">¿cita ese día?  no</text>
+<path d="M230 240L546 240" class="ln" marker-end="url(#f05d7-a)"/>
+<text x="240" y="234" class="t t-b">④</text>
+<text x="258" y="234" class="t t-s t-mono">¿libre?  Consultorio 1</text>
+<path d="M230 284L686 284" class="ln" marker-end="url(#f05d7-a)"/>
+<text x="240" y="278" class="t t-b">⑤</text>
+<text x="258" y="278" class="t t-s t-mono">cobrar(15.00)  tx_1002</text>
+<path d="M230 328L546 328" class="ln" marker-end="url(#f05d7-a)"/>
+<text x="240" y="322" class="t t-b">⑥</text>
+<text x="258" y="322" class="t t-s t-mono">agregar(cita)</text>
+<path d="M230 372L826 372" class="ln" marker-end="url(#f05d7-a)"/>
+<text x="240" y="366" class="t t-b">⑦</text>
+<text x="258" y="366" class="t t-s t-mono">enviar(cita)</text>
+<path d="M230 416L74 416" class="ln ln-d" marker-end="url(#f05d7-a)"/>
+<text x="80" y="410" class="t t-b">⑧</text>
+<text x="98" y="410" class="t t-s t-mono">Comprobante(cita, pago, aviso)</text>
+</svg></div><figcaption><b>Facade: una llamada afuera, seis adentro.</b> Participantes arriba: la página web (cliente), la fachada <code>SistemaDeReservas</code> y, detrás de una franja que marca el subsistema, <code>ConstructorDeCita</code>, <code>Agenda</code>, <code>Cobrador</code> y <code>Notificador</code>. El tiempo corre hacia abajo. ① La web llama <code>reservar("P-0042", "control", "2026-12-07T10:00")</code>. ② La fachada pide <code>construir()</code> al constructor, que valida horario y anticipación. ③ Pregunta a la agenda si el paciente ya tiene cita ese día. ④ Busca el primer consultorio libre: «Consultorio 1». ⑤ Llama <code>cobrar(15.00)</code> al cobrador, el precio del control. ⑥ Agrega la cita a la agenda. ⑦ Llama <code>enviar(cita)</code> al notificador. ⑧ Devuelve a la web el comprobante. La web conoce un solo método; el orden de los pasos vive en un solo lugar: la fachada.</figcaption></figure><div class="prose"><p>Una buena fachada no impide usar las piezas directamente: si un reporte necesita la agenda, la consulta; la fachada es un atajo, no un muro. Y no hace el trabajo de los subsistemas, solo los llama en orden. Si empieza a calcular precios o a validar horarios por su cuenta, crece hasta el antipatrón del <b>objeto dios</b> (<i>god object</i>), la clase que sabe y hace todo.</p><p>La fachada más famosa de la web es la función <code>$()</code> de jQuery, que puso una sola cara delante de los DOM distintos de cada navegador de 2006: está contada a fondo en <a href="https://aaramirez.github.io/aplicaciones-web/07-jquery.html" target="_blank" rel="noopener">Aplicaciones web, cap. 7 «jQuery y su época»</a>. En Java, SLF4J lleva el patrón en el nombre (<i>Simple Logging Facade for Java</i>, fachada simple de registro para Java): el código de la aplicación escribe contra la fachada y, al desplegar, se elige qué biblioteca de registro hace el trabajo. En Python, el módulo <code>shutil</code> ofrece «operaciones de alto nivel» sobre archivos, como copiar una carpeta entera, delante de las llamadas de bajo nivel de <code>os</code>.</p></div></section>
+<section><h2>Patrones que se vuelven antipatrones: el Singleton</h2><div class="prose"><p>Bruno necesita la configuración de la clínica (las 2 horas de anticipación, las 24 horas para cancelar sin cargo) en varios lugares. Alguien le sugiere: «hazla Singleton, así hay una sola y todos la ven».</p><p>El <b>Singleton</b> es el quinto patrón creacional. Su intención, en el libro, es asegurar que una clase tenga una sola instancia y dar un punto de acceso global a ella. En Python, la versión clásica se escribe sobrescribiendo <code>__new__</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">class ConfiguracionGlobal:</span>
+<span class="ln">    _instancia = None</span>
+<span class="ln"></span>
+<span class="ln">    def __new__(cls):</span>
+<span class="ln">        if cls._instancia is None:</span>
+<span class="ln">            cls._instancia = super().__new__(cls)</span>
+<span class="ln">            cls._instancia.anticipacion_horas = 2</span>
+<span class="ln">        return cls._instancia</span>
+<span class="ln"></span>
+<span class="ln">def puede_reservar_global(horas_antes: float) -&gt; bool:</span>
+<span class="ln">    return horas_antes &gt;= ConfiguracionGlobal().anticipacion_horas</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Cualquiera que escriba <code>ConfiguracionGlobal()</code> recibe el mismo objeto. Parece cómodo, y por eso es el patrón que casi todos aprenden primero. También es el que más problemas trae, por cuatro razones:</p><ol class="steps"><li><span><b>Es una variable global con otro nombre.</b> Un cambio hecho en un rincón aparece en todos los demás, y nadie sabe quién lo hizo.</span></li><li><span><b>Esconde las dependencias.</b> La firma <code>puede_reservar_global(horas_antes)</code> no dice que depende de la configuración.</span></li><li><span><b>Rompe las pruebas.</b> Si una prueba pone la anticipación en 4 horas y no la devuelve a 2, la siguiente falla por algo que no hizo, y aparecen métodos como <code>_reiniciar()</code> que solo existen para deshacer el estado compartido.</span></li><li><span><b>Complica la concurrencia.</b> Dos hilos pueden ver <code>_instancia is None</code> a la vez y crear dos instancias; las soluciones (candados, el <i>double-checked locking</i> de Java) traen su propia complejidad.</span></li></ol></div><figure class="fig fig-comparacion" id="05-diagrama-8"><div class="lienzo"><svg viewBox="0 0 900 470" style="min-width:760px" role="img" aria-label="El Singleton esconde una dependencia. Arriba: la reserva, la cancelación y una prueba apuntan con flechas punteadas, invisibles en sus firmas, a una sola ConfiguracionGlobal. La prueba escribe anticipacion_horas igual a 4 y la reserva, que corre después, lee 4 sin saberlo: el estado se filtró. Abajo: la raíz del programa crea una Configuracion y la entrega a cada función, visible en la firma; la prueba crea la suya con 4 horas y no toca a nadie más.">
+<defs><marker id="f05d8-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="f05d8-h" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M1 1L11 6L1 11z" style="fill:var(--card);stroke:var(--muted);stroke-width:1.2"/></marker><marker id="f05d8-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f05d8-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f05d8-d" viewBox="0 0 14 10" refX="1" refY="5" markerWidth="12" markerHeight="9" orient="auto-start-reverse"><path d="M1 5L7 1L13 5L7 9z" class="fl-muted"/></marker></defs>
+<text x="20" y="24" class="t t-b">Con el Singleton: acceso global</text>
+<text x="20" y="42" class="t t-s t-m">las firmas no dicen de qué dependen</text>
+<rect x="40" y="64" width="230" height="36" rx="8" class="caja"/>
+<text x="155" y="87" class="t t-s t-mono" text-anchor="middle">test_anticipacion()</text>
+<rect x="320" y="64" width="230" height="36" rx="8" class="caja"/>
+<text x="435" y="87" class="t t-s t-mono" text-anchor="middle">puede_reservar_global(h)</text>
+<rect x="620" y="64" width="230" height="36" rx="8" class="caja"/>
+<text x="735" y="87" class="t t-s t-mono" text-anchor="middle">cancelar(cita)</text>
+<rect x="330" y="150" width="240" height="50" rx="8" class="d-sis"/>
+<text x="450" y="171" class="t t-s t-b t-mono k-sis" text-anchor="middle">ConfiguracionGlobal()</text>
+<text x="450" y="189" class="t t-s t-mono" text-anchor="middle">anticipacion_horas = 4 (!)</text>
+<path d="M155 100C155 140 250 170 326 172" class="ln ln-d" marker-end="url(#f05d8-w)" style="stroke:var(--warm);stroke-width:2"/>
+<text x="20" y="166" class="t t-s t-b" style="fill:var(--warm)">escribe 4 y no lo devuelve</text>
+<path d="M435 100V146" class="ln ln-d" marker-end="url(#f05d8-a)"/>
+<text x="442" y="126" class="t t-s" style="fill:var(--warm)">lee 4: falla sin motivo</text>
+<path d="M735 100C735 140 650 170 574 172" class="ln ln-d" marker-end="url(#f05d8-a)"/>
+<text x="640" y="134" class="t t-s t-m">lee lo mismo</text>
+<path d="M20 228H880" class="ln ln-d"/>
+<text x="20" y="256" class="t t-b">Con la configuración pasada por parámetro</text>
+<text x="20" y="274" class="t t-s t-m">la dependencia está a la vista en la firma</text>
+<rect x="330" y="290" width="240" height="40" rx="8" class="c-apl"/>
+<text x="450" y="315" class="t t-s t-b t-mono k-apl" text-anchor="middle">raíz: Configuracion(2)</text>
+<rect x="320" y="400" width="260" height="36" rx="8" class="caja"/>
+<text x="450" y="423" class="t t-s t-mono" text-anchor="middle">puede_reservar(h, config)</text>
+<rect x="620" y="400" width="240" height="36" rx="8" class="caja"/>
+<text x="740" y="423" class="t t-s t-mono" text-anchor="middle">cancelar(cita, config)</text>
+<path d="M450 330L450 396" class="ln" marker-end="url(#f05d8-a)" style="stroke-width:2"/>
+<path d="M520 330C600 350 720 360 740 396" class="ln" marker-end="url(#f05d8-a)" style="stroke-width:2"/>
+<rect x="30" y="340" width="250" height="40" rx="8" class="c-tra"/>
+<text x="155" y="365" class="t t-s t-b t-mono k-tra" text-anchor="middle">prueba: Configuracion(4)</text>
+<rect x="30" y="400" width="250" height="36" rx="8" class="caja"/>
+<text x="155" y="423" class="t t-s t-mono" text-anchor="middle">test_anticipacion()</text>
+<path d="M155 380L155 396" class="ln" marker-end="url(#f05d8-a)" style="stroke-width:2"/>
+<text x="155" y="456" class="t t-s" text-anchor="middle" style="fill:var(--good)">su propia configuración: no se filtra</text>
+</svg></div><figcaption><b>El Singleton esconde una dependencia; pasarla por parámetro la muestra.</b> Arriba, con el Singleton: tres funciones (la reserva, la cancelación y una prueba) apuntan con flechas punteadas, invisibles en sus firmas, a una sola caja <code>ConfiguracionGlobal</code>. La prueba escribe <code>anticipacion_horas = 4</code> y no lo devuelve, y la reserva, que corre después, lee 4 sin saberlo: el estado se filtró de una prueba a otra. Abajo, con la configuración pasada por parámetro: la raíz del programa crea una <code>Configuracion</code> y la entrega a cada función (flechas sólidas, visibles en la firma); la prueba crea la suya, con 4 horas, y no toca a nadie más.</figcaption></figure><div class="prose"><p>Los propios autores del libro llegaron a la misma conclusión. En una entrevista de 2009, a quince años de la publicación, Erich Gamma contó que en una sesión de revisión de 2005 el grupo había pensado reorganizar el catálogo, y dijo: «estoy a favor de quitar el Singleton; su uso es casi siempre una señal de mal diseño» (en el original, <i>a design smell</i>). En la misma propuesta aparecía, como patrón nuevo, la inyección de dependencias.</p><p>¿Qué hacer entonces? Separar las dos ideas que el Singleton junta. «Una sola instancia» está bien: la configuración se lee una vez al arrancar. «Acceso global desde cualquier parte» es lo que hace daño. La alternativa es crear el objeto una vez, en el arranque, y <b>pasarlo</b> a quien lo necesita:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">@dataclass(frozen=True)</span>
+<span class="ln">class Configuracion:</span>
+<span class="ln">    anticipacion_horas: float = 2</span>
+<span class="ln"></span>
+<span class="ln">def puede_reservar(horas_antes: float, config: Configuracion) -&gt; bool:</span>
+<span class="ln">    return horas_antes &gt;= config.anticipacion_horas</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Ahora la firma dice de qué depende la función, cada prueba pasa la configuración que quiere y nada se filtra. Esa idea, llevada a todo el programa, es la inyección de dependencias del capítulo 6, donde los contenedores ofrecen un «singleton del contenedor»: una sola instancia, pero entregada desde afuera y no tomada de una variable global. Y si de verdad necesitas algo único en Python, el lenguaje ya lo trae: un <b>módulo</b> se ejecuta una sola vez y queda guardado en <code>sys.modules</code>, así que cualquier objeto definido en él es compartido por todos los que lo importan.</p><p>El Singleton no es el único patrón que se vuelve antipatrón sin necesidad: un Builder para un objeto de dos campos o una Abstract Factory con una sola familia agregan clases sin resolver nada. KISS y YAGNI, del capítulo 4, pesan más que el catálogo: un patrón se usa cuando aparece su problema.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p><b>Reconocer un problema que ya tiene nombre.</b> Los patrones son soluciones con nombre a problemas que se repiten: una idea de Christopher Alexander para los edificios (1977) que la banda de los cuatro llevó al software en 1994, con 23 patrones en tres familias. Los creacionales esconden la decisión de qué clase crear: Factory Method la pasa a una subclase o a una función con un registro, Abstract Factory entrega familias que no se mezclan y Builder arma paso a paso y valida todo junto al final. Los estructurales combinan objetos: Adapter traduce una interfaz ajena sin tocarla, Decorator agrega responsabilidades en capas cuyo orden importa y Facade pone una sola puerta delante de un subsistema. El Singleton recuerda que un patrón también puede hacer daño: «una sola instancia» está bien; «acceso global desde cualquier parte» es una dependencia escondida. En todos se repiten los dos consejos del libro: programar contra interfaces y preferir la composición a la herencia. En el capítulo 6 siguen los patrones de comportamiento y la inyección de dependencias, que convierte el «pásalo por parámetro» en la forma de armar un programa entero.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué tiene un patrón de diseño que no tiene una biblioteca?</summary><p>Un patrón es una forma de repartir responsabilidades que cada uno escribe a la medida de su programa; una biblioteca es código que se instala y se llama. El patrón aporta sobre todo un nombre compartido.</p></details><details><summary>¿En qué se diferencian Factory Method y Abstract Factory?</summary><p>Factory Method crea un producto, y la decisión de cuál queda en un método que las subclases sobrescriben (o, en Python, en una función con un registro). Abstract Factory crea una familia de productos que tienen que ir juntos, con un método por miembro y una fábrica por familia, para que no se mezclen.</p></details><details><summary>¿Por qué el Builder valida en construir() y no en cada paso?</summary><p>Porque varias reglas necesitan todos los datos a la vez: que una cita pise el almuerzo depende de la hora y de la duración del servicio. Además, así una cita a medio armar nunca existe fuera del constructor: o sale completa y válida, o no sale.</p></details><details><summary>¿Qué parte del sistema conoce los centavos y los nombres en inglés de la pasarela de pago?</summary><p>Solo el adaptador. El resto del sistema habla con la interfaz Cobrador, en dólares y con un Pago, así que cambiar de proveedor es escribir otro adaptador.</p></details><details><summary>Con dos fallas del SMS, ¿por qué la bitácora tiene dos entradas si el registro está afuera de los reintentos y seis si está adentro?</summary><p>Afuera, el registro ve una sola llamada, la que hizo a la capa de reintentos, y esa terminó bien. Adentro, la capa de reintentos llama tres veces al registro, que anota cada intento: dos fallas y un éxito, con dos líneas cada uno.</p></details><details><summary>¿Qué dos ideas junta el Singleton y cuál de ellas causa los problemas?</summary><p>Junta «una sola instancia» y «acceso global desde cualquier parte». La segunda es la que esconde dependencias, filtra estado entre pruebas y hace que un cambio en un rincón aparezca en todos. La alternativa es crear el objeto una vez y pasarlo a quien lo necesita.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es UML, quiénes lo crearon y qué otros diagramas define, además del de clases y el de secuencia?<small>Pista: busca «UML diagram types» y «Booch Rumbaugh Jacobson».</small></li><li>¿Qué es el <i>double-checked locking</i> y por qué en Java estuvo roto hasta que cambió el modelo de memoria?<small>Pista: busca «double-checked locking is broken declaration».</small></li><li>¿Por qué el principio de sustitución de Liskov (la L de SOLID) es lo que permite apilar decoradores o cambiar de adaptador sin que el resto del código lo note?<small>Pista: busca «Liskov substitution principle decorator».</small></li><li>¿Qué hace exactamente <code>frozen=True</code> en una dataclass de Python, qué error lanza si intentas cambiar un campo y qué no alcanza a impedir?<small>Pista: busca «dataclass frozen FrozenInstanceError».</small></li><li>¿Qué decía Christopher Alexander sobre la «cualidad sin nombre» en <i>The Timeless Way of Building</i> (1979)?<small>Pista: busca «quality without a name Alexander».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://en.wikipedia.org/wiki/Design_Patterns" target="_blank" rel="noopener">Design Patterns (libro) <small>la ficha del libro de 1994, con la lista de los 23 patrones por familia y las críticas que recibió, en inglés</small></a><a class="vid" href="https://www.informit.com/articles/article.aspx?p=1404056" target="_blank" rel="noopener">Design Patterns 15 Years Later <small>la entrevista de 2009 a Gamma, Helm y Johnson, con la propuesta de quitar el Singleton y agregar la inyección de dependencias, en inglés</small></a><a class="vid" href="https://refactoring.guru/es/design-patterns/catalog" target="_blank" rel="noopener">Catálogo de patrones de diseño <small>los 23 patrones con diagramas y ejemplos en varios lenguajes, en español</small></a><a class="vid" href="https://python-patterns.guide/" target="_blank" rel="noopener">Python Design Patterns <small>la guía de Brandon Rhodes sobre qué patrones GoF siguen teniendo sentido en Python y cuáles el lenguaje ya resuelve, en inglés</small></a><a class="vid" href="https://en.wikipedia.org/wiki/A_Pattern_Language" target="_blank" rel="noopener">A Pattern Language <small>el libro de arquitectura de 1977 donde nació la idea de patrón, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="05-lab-1"]');
+  const $=s=>raiz.querySelector(s);
+  const NS='http://www.w3.org/2000/svg';
+  // Cada patrón: participantes, código y pasos {f: desde, t: hacia, m: mensaje, l: línea, r: retorno, e: error, x: explicación}
+  const P={
+    fm:{n:['cliente','RecordatorioPorSMS','NotificadorSMS'],
+      c:['class Recordatorio(ABC):','    def recordar(self, cita):','        notificador = self.crear_notificador()','        return notificador.enviar(cita)','','class RecordatorioPorSMS(Recordatorio):','    def crear_notificador(self):','        return NotificadorSMS()','','RecordatorioPorSMS().recordar(cita)'],
+      s:[{f:0,t:1,m:'recordar(cita)',l:9,x:'El cliente llama recordar(cita). No nombra ningún notificador: solo conoce a Recordatorio.'},
+         {f:1,t:1,m:'crear_notificador()',l:2,x:'recordar() vive en la clase base. Llega al hueco y llama al método fábrica, que la subclase sobrescribió.'},
+         {f:1,t:2,m:'«crea» NotificadorSMS()',l:7,x:'La subclase RecordatorioPorSMS decide la clase concreta. Para otro canal basta otra subclase, sin tocar recordar().'},
+         {f:1,t:2,m:'enviar(cita)',l:3,x:'recordar() usa el producto a través de la interfaz Notificador: solo sabe que tiene un método enviar().'},
+         {f:2,t:0,m:'"SMS a P-0042: Consulta general 07/12 09:00"',l:3,r:1,x:'El texto vuelve hasta el cliente. Ni el cliente ni recordar() escribieron NotificadorSMS: esa decisión quedó en un solo método.'}]},
+    af:{n:['reservar_con','FabricaPruebas','RepositorioEnMemoria','NotificadorEnMemoria'],
+      c:['def reservar_con(fabrica, cita):','    repositorio = fabrica.crear_repositorio()','    notificador = fabrica.crear_notificador()','    repositorio.guardar(cita)','    return notificador.enviar(cita)','','class FabricaPruebas(FabricaDeAmbiente):','    def crear_repositorio(self):  return RepositorioEnMemoria()','    def crear_notificador(self):  return NotificadorEnMemoria()'],
+      s:[{f:0,t:1,m:'crear_repositorio()',l:1,x:'reservar_con recibió una fábrica y le pide un repositorio. No sabe si es la de producción o la de pruebas.'},
+         {f:1,t:2,m:'«crea» RepositorioEnMemoria()',l:7,x:'La fábrica de pruebas crea el miembro de su familia: un repositorio en memoria.'},
+         {f:0,t:1,m:'crear_notificador()',l:2,x:'Ahora le pide el notificador a la misma fábrica.'},
+         {f:1,t:3,m:'«crea» NotificadorEnMemoria()',l:8,x:'Y la fábrica entrega el notificador de la misma familia. Repositorio en memoria con SMS real es una mezcla que esta fábrica no puede producir.'},
+         {f:0,t:2,m:'guardar(cita)',l:3,x:'reservar_con usa los productos solo por sus interfaces: Repositorio y Notificador.'},
+         {f:0,t:3,m:'enviar(cita)',l:4,x:'El aviso no sale a ningún paciente: el notificador en memoria lo guarda en una lista.'},
+         {f:3,t:0,m:'"(en memoria) aviso a P-0042"',l:4,r:1,x:'Con FabricaProduccion, el mismo código guardaría en un archivo y mandaría un SMS. Cambia la fábrica, no reservar_con.'}]},
+    bu:{n:['cliente','ConstructorDeCita','Cita'],
+      c:['cita = (ConstructorDeCita(clinica, ahora)','        .para("P-0042")','        .servicio("consulta")','        .el("2026-12-07T09:00")','        .construir())','','def construir(self):','    # horario, almuerzo y anticipación, juntos','    if errores: raise ValueError(...)','    return Cita(self._paciente, servicio, ...)'],
+      s:[{f:0,t:1,m:'.para("P-0042")',l:1,x:'Cada paso guarda un dato y devuelve el mismo constructor (return self). Todavía no hay cita.'},
+         {f:0,t:1,m:'.servicio("consulta")',l:2,x:'Otro dato guardado. El orden de los pasos es libre y los opcionales se pueden omitir.'},
+         {f:0,t:1,m:'.el("2026-12-07T09:00")',l:3,x:'La fecha y hora: lunes 7 de diciembre de 2026 a las 09:00.'},
+         {f:0,t:1,m:'.construir()',l:4,x:'construir() es el único paso que hace trabajo de verdad.'},
+         {f:1,t:1,m:'valida todo junto ✔',l:7,x:'Revisa con todos los datos a la vez: lunes a viernes de 08:00 a 17:00, que la consulta de 30 minutos no pise el almuerzo y que falten al menos 2 horas.'},
+         {f:1,t:2,m:'«crea» Cita(...)',l:9,x:'Solo si todo está bien crea la Cita, que es inmutable (frozen). Si algo falla, lanza ValueError con la lista de problemas y no sale ninguna cita.'},
+         {f:2,t:0,m:'Cita(P-0042, Consulta general, 09:00)',l:4,r:1,x:'El cliente recibe una cita completa y válida. Una cita a medio armar nunca salió del constructor.'}]},
+    ad:{n:['SistemaDeReservas','AdaptadorPasarela','ClientePasarelaExterna'],
+      c:['class AdaptadorPasarela(Cobrador):','    def cobrar(self, paciente, monto):','        centavos = int(monto * 100)     # 25.00 -> 2500','        r = self._pasarela.charge(centavos, "USD", paciente)','        if r["status"] == "approved":','            return Pago(True, r["id"])','        return Pago(False, "", r["error_code"])'],
+      s:[{f:0,t:1,m:'cobrar("P-0042", 25.00)',l:1,x:'El sistema llama a la interfaz que conoce, Cobrador, en dólares. No sabe que detrás hay una pasarela externa.'},
+         {f:1,t:1,m:'25.00 USD → 2500 centavos',l:2,x:'Primera traducción: la pasarela trabaja en centavos enteros.'},
+         {f:1,t:2,m:'charge(2500, "USD", "P-0042")',l:3,x:'Segunda traducción: el nombre del método y el orden de los argumentos son los del proveedor, en inglés.'},
+         {f:2,t:1,m:'{"status": "approved", "id": "tx_1001"}',l:3,r:1,x:'La pasarela responde con un diccionario, a su manera.'},
+         {f:1,t:1,m:'"approved" → aprobado=True',l:4,x:'Tercera traducción: la respuesta del proveedor se convierte en el Pago que espera el sistema.'},
+         {f:1,t:0,m:'Pago(True, "tx_1001")',l:5,r:1,x:'El sistema recibe un Pago. Todo lo que se sabe del proveedor quedó adentro del adaptador: cambiar de pasarela es escribir otro adaptador.'}]},
+    de:{n:['cliente','ConRegistro','ConReintentos','SMSSimulado'],
+      c:['n = ConRegistro(ConReintentos(SMSSimulado(fallas=1)), bitacora)','','class ConRegistro(Envoltorio):','    def enviar(self, cita):','        self.bitacora.append("enviar aviso")','        return self.interno.enviar(cita)','','class ConReintentos(Envoltorio):','    def enviar(self, cita):','        for intento in range(1, 4):','            try: return self.interno.enviar(cita)','            except ConnectionError: continue'],
+      s:[{f:0,t:1,m:'enviar(cita)',l:0,x:'El cliente llama enviar(cita) a la capa de afuera. Para él es un Notificador más: no sabe cuántas capas hay.'},
+         {f:1,t:1,m:'anota "enviar aviso"',l:4,x:'ConRegistro hace lo suyo antes de pasar la llamada: escribe en la bitácora.'},
+         {f:1,t:2,m:'enviar(cita)',l:5,x:'Y le pasa la llamada a la capa que guarda adentro, con el mismo método.'},
+         {f:2,t:3,m:'enviar(cita)  intento 1',l:10,x:'ConReintentos llama al SMS, que es el componente del centro.'},
+         {f:3,t:2,m:'ConnectionError',l:11,r:1,e:1,x:'El SMS simulado falla la primera vez. La excepción sube a la capa de reintentos, que la atrapa.'},
+         {f:2,t:3,m:'enviar(cita)  intento 2',l:10,x:'ConReintentos vuelve a intentar. ConRegistro no se enteró de la falla: está afuera.'},
+         {f:3,t:2,m:'"SMS a P-0042 …"',l:10,r:1,x:'El segundo intento sale bien.'},
+         {f:2,t:1,m:'"SMS a P-0042 …"',l:10,r:1,x:'La respuesta sube capa por capa.'},
+         {f:1,t:0,m:'"SMS a P-0042 …"',l:5,r:1,x:'La bitácora tiene una sola entrada de envío. Si ConRegistro estuviera adentro de ConReintentos, habría anotado cada intento. El orden de las capas importa.'}]},
+    fa:{n:['web','fachada','Constructor','Agenda','Cobrador','Notificador'],
+      c:['def reservar(self, paciente, servicio, inicio, ahora):','    borrador = ConstructorDeCita(...).construir()','    if self.agenda.citas_del_paciente(...): raise ...','    consultorio = primer_libre(self.agenda)','    pago = self.cobrador.cobrar(paciente, precio)','    self.agenda.agregar(cita)','    aviso = self.notificador.enviar(cita)','    return Comprobante(cita, pago, aviso)'],
+      s:[{f:0,t:1,m:'reservar("P-0042", "control", …)',l:0,x:'La página web conoce un solo método: reservar() de la fachada, SistemaDeReservas. No sabe que hay cuatro piezas detrás.'},
+         {f:1,t:2,m:'construir()',l:1,x:'Paso 1: la fachada usa el Builder para validar horario y anticipación.'},
+         {f:1,t:3,m:'¿cita ese día?  no',l:2,x:'Paso 2: la regla de una cita por paciente por día, consultando la agenda.'},
+         {f:1,t:3,m:'¿libre?  Consultorio 1',l:3,x:'Paso 3: el primer consultorio libre a las 10:00.'},
+         {f:1,t:4,m:'cobrar(15.00)',l:4,x:'Paso 4: cobrar el control, 15 USD, con el cobrador (que puede ser el adaptador de la pasarela).'},
+         {f:1,t:3,m:'agregar(cita)',l:5,x:'Paso 5: guardar la cita en la agenda, solo después de cobrar.'},
+         {f:1,t:5,m:'enviar(cita)',l:6,x:'Paso 6: avisar al paciente (con los decoradores que tenga el notificador).'},
+         {f:1,t:0,m:'Comprobante(cita, pago, aviso)',l:7,r:1,x:'La web recibe el comprobante. El orden de los seis pasos vive en un solo lugar, la fachada, y las piezas siguen disponibles para quien las necesite.'}]}
+  };
+  let pat='fm',paso=0,timer=null,anim=null;
+  const out=$('#p51-out');
+  const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function el(tag,attrs,txt){const n=document.createElementNS(NS,tag);for(const k in attrs)n.setAttribute(k,attrs[k]);if(txt!=null)n.textContent=txt;return n;}
+  function dibujar(){
+    const d=P[pat],svg=$('#p51-svg');svg.textContent='';
+    const W=640,n=d.n.length,col=W/n,H=70+d.s.length*34+16;
+    svg.setAttribute('viewBox','0 0 '+W+' '+H);
+    const xs=d.n.map((_,i)=>col*i+col/2);
+    const s=d.s[paso-1];
+    d.n.forEach((nom,i)=>{
+      const on=s&&(s.f===i||s.t===i);
+      const w=Math.min(col-10,Math.max(70,nom.length*6.7+16));
+      svg.appendChild(el('rect',{x:xs[i]-w/2,y:10,width:w,height:30,rx:7,class:'p51-caja'+(on?' p51-on':'')}));
+      svg.appendChild(el('text',{x:xs[i],y:29,'text-anchor':'middle',class:'p51-nom'},nom));
+      svg.appendChild(el('path',{d:'M'+xs[i]+' 40V'+(H-6),class:'p51-vida'}));
+    });
+    for(let k=0;k<paso;k++){
+      const m=d.s[k],y=68+k*34,act=k===paso-1;
+      const cls=(m.r?' p51-ret':'')+(act?' p51-act':'')+(m.e?' p51-err':'');
+      const a=xs[m.f],b=xs[m.t];
+      let path,tx,anchor='start';
+      if(m.f===m.t){path='M'+a+' '+(y-8)+'h34v14h-30';tx=a+40;}
+      else{const fin=b>a?b-6:b+6;path='M'+a+' '+y+'H'+fin;tx=Math.min(a,b)+8;
+        const pos=d.s[k].m.length*6.6;if(tx+pos>W-4){tx=Math.max(a,b)-8;anchor='end';}}
+      const p=el('path',{d:path,class:'p51-msg'+cls});svg.appendChild(p);
+      if(m.f!==m.t){const dir=b>a?1:-1;const tip=b-dir*6;svg.appendChild(el('path',{d:'M'+tip+' '+(y-4)+'L'+(tip+dir*6)+' '+y+'L'+tip+' '+(y+4)+'z',style:'fill:'+(m.e?'var(--warm)':act?'var(--accent)':'var(--muted)')}));}
+      svg.appendChild(el('text',{x:tx,y:(m.f===m.t?y-12:y-6),'text-anchor':anchor,class:'p51-txt'+(act?' p51-act':'')+(m.e?' p51-err':'')},(k+1)+'. '+m.m));
+      if(act&&m.f!==m.t&&!reduce){
+        const dot=el('circle',{r:5,cx:a,cy:y,class:'p51-pkt'});svg.appendChild(dot);
+        if(anim)cancelAnimationFrame(anim);const t0=performance.now();
+        const mover=t=>{const q=Math.min(1,(t-t0)/600);dot.setAttribute('cx',a+(b-a)*q);if(q<1)anim=requestAnimationFrame(mover);else dot.remove();};
+        anim=requestAnimationFrame(mover);
+      }
+    }
+    $('#p51-cod').innerHTML='';
+    d.c.forEach((linea,i)=>{const sp=document.createElement('span');sp.textContent=linea||' ';if(s&&s.l===i)sp.className='p51-on';$('#p51-cod').appendChild(sp);});
+    $('#p51-paso').textContent='paso '+paso+' de '+d.s.length;
+    out.textContent=s?('Paso '+paso+': '+s.x):'Pulsa «Siguiente» para enviar el primer mensaje entre los objetos del patrón, o «Reproducir» para verlos todos.';
+    $('#p51-ant').disabled=paso===0;$('#p51-sig').disabled=paso===d.s.length;
+  }
+  function parar(){if(timer){clearInterval(timer);timer=null;$('#p51-rep').textContent='Reproducir';}}
+  $('#p51-pat').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;parar();
+    raiz.querySelectorAll('#p51-pat button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));pat=b.dataset.p;paso=0;dibujar();});
+  $('#p51-sig').addEventListener('click',()=>{parar();if(paso<P[pat].s.length){paso++;dibujar();}});
+  $('#p51-ant').addEventListener('click',()=>{parar();if(paso>0){paso--;dibujar();}});
+  $('#p51-ini').addEventListener('click',()=>{parar();paso=0;dibujar();});
+  $('#p51-rep').addEventListener('click',()=>{
+    if(timer){parar();return;}
+    if(paso>=P[pat].s.length)paso=0;
+    $('#p51-rep').textContent='Pausa';
+    timer=setInterval(()=>{if(paso<P[pat].s.length){paso++;dibujar();}else parar();},1500);
+    paso++;dibujar();
+  });
+  dibujar();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="05-lab-2"]');
+  const $=s=>raiz.querySelector(s);
+  const INFO={
+    registro:{n:'ConRegistro',d:'anota cada llamada que le llega en la bitácora',arg:', bitacora'},
+    reintentos:{n:'ConReintentos',d:'si la capa de adentro lanza ConnectionError, vuelve a intentar (hasta 3 veces)',arg:', intentos=3'},
+    silencioso:{n:'ConHorarioSilencioso',d:'entre las 20:00 y las 07:00 pospone el aviso y no llama a la capa de adentro',arg:', ahora'},
+    copia:{n:'ConCopiaAlCorreo',d:'después de la capa de adentro, agrega una copia por correo',arg:''}
+  };
+  let capas=[{k:'registro',on:true},{k:'reintentos',on:true},{k:'silencioso',on:false},{k:'copia',on:false}];
+  let fallas=2,hora='09:00';
+  const out=$('#p52-out');
+  function pintarCapas(){
+    const cont=$('#p52-capas');cont.textContent='';
+    capas.forEach((c,i)=>{
+      const fila=document.createElement('div');fila.className='p52-capa'+(c.on?'':' p52-off');fila.dataset.k=c.k;
+      const lab=document.createElement('label');
+      const cb=document.createElement('input');cb.type='checkbox';cb.checked=c.on;
+      cb.addEventListener('change',()=>{c.on=cb.checked;todo();enfocar(c.k,'cb');});
+      const sp=document.createElement('span');sp.textContent=INFO[c.k].n;
+      const sm=document.createElement('small');sm.textContent=INFO[c.k].d;sp.appendChild(sm);
+      lab.appendChild(cb);lab.appendChild(sp);fila.appendChild(lab);
+      const up=document.createElement('button');up.type='button';up.textContent='▲';up.setAttribute('aria-label','Subir '+INFO[c.k].n+' (más afuera)');up.disabled=i===0;
+      up.addEventListener('click',()=>{[capas[i-1],capas[i]]=[capas[i],capas[i-1]];todo();enfocar(c.k,'up');});
+      const dn=document.createElement('button');dn.type='button';dn.textContent='▼';dn.setAttribute('aria-label','Bajar '+INFO[c.k].n+' (más adentro)');dn.disabled=i===capas.length-1;
+      dn.addEventListener('click',()=>{[capas[i+1],capas[i]]=[capas[i],capas[i+1]];todo();enfocar(c.k,'dn');});
+      up.dataset.r='up';dn.dataset.r='dn';cb.dataset.r='cb';
+      const fl=document.createElement('span');fl.className='p52-flechas';fl.appendChild(up);fl.appendChild(dn);fila.appendChild(fl);cont.appendChild(fila);
+    });
+  }
+  function enfocar(k,r){const f=raiz.querySelector('.p52-capa[data-k="'+k+'"]');if(!f)return;let b=f.querySelector('[data-r="'+r+'"]');if(b&&b.disabled)b=f.querySelector('[data-r="'+(r==='up'?'dn':'up')+'"]');if(b)b.focus();}
+  function simular(){
+    const act=capas.filter(c=>c.on).map(c=>c.k);
+    const traza=[],bit=[];let intentos=0;
+    function enviar(i,prof){
+      const pad='  '.repeat(prof);
+      if(i===act.length){
+        intentos++;
+        if(intentos<=fallas){traza.push({t:pad+'SMSSimulado: intento '+intentos+' → ConnectionError',c:'mal'});throw new Error('el operador de SMS no responde (intento '+intentos+')');}
+        traza.push({t:pad+'SMSSimulado: intento '+intentos+' → enviado',c:'bien'});
+        return 'SMS a P-0042: Consulta general 07/12 09:00';
+      }
+      const k=act[i];
+      if(k==='registro'){
+        traza.push({t:pad+'ConRegistro: anota «enviar aviso a P-0042» y pasa la llamada'});bit.push('enviar aviso a P-0042');
+        try{const r=enviar(i+1,prof+1);bit.push('enviado');traza.push({t:pad+'ConRegistro: anota «enviado»'});return r;}
+        catch(e){bit.push('falló: '+e.message);traza.push({t:pad+'ConRegistro: anota «falló» y deja subir el error',c:'mal'});throw e;}
+      }
+      if(k==='reintentos'){
+        for(let n=1;n<=3;n++){
+          traza.push({t:pad+'ConReintentos: intento '+n+' de 3'});
+          try{return enviar(i+1,prof+1);}
+          catch(e){if(n===3){traza.push({t:pad+'ConReintentos: se rinde y deja subir el error',c:'mal'});throw e;}}
+        }
+      }
+      if(k==='silencioso'){
+        if(hora==='22:30'){traza.push({t:pad+'ConHorarioSilencioso: son las 22:30, pospone y NO llama adentro',c:'mal'});return 'pospuesto hasta las 07:00 (son las 22:30)';}
+        traza.push({t:pad+'ConHorarioSilencioso: son las 09:00, pasa la llamada'});
+        return enviar(i+1,prof+1);
+      }
+      if(k==='copia'){
+        traza.push({t:pad+'ConCopiaAlCorreo: primero pasa la llamada'});
+        const r=enviar(i+1,prof+1);
+        traza.push({t:pad+'ConCopiaAlCorreo: agrega «+ copia por correo»'});
+        return r+' + copia por correo';
+      }
+    }
+    let res,err=null;
+    try{res=enviar(0,0);}catch(e){err=e.message;}
+    return {act,traza,bit,res,err,intentos};
+  }
+  function expresion(act){
+    let s='SMSSimulado(fallas='+fallas+')';
+    for(let i=act.length-1;i>=0;i--)s=INFO[act[i]].n+'('+s+INFO[act[i]].arg+')';
+    return 'notificador = '+s+'\nnotificador.enviar(cita)';
+  }
+  function cebolla(act){
+    const c=$('#p52-cebolla');c.textContent='';let padre=c;
+    act.forEach((k,i)=>{const d=document.createElement('div');d.className='p52-env'+(i%2?' p52-n1':'');const b=document.createElement('b');b.textContent=INFO[k].n;d.appendChild(b);padre.appendChild(d);padre=d;});
+    const centro=document.createElement('div');centro.className='p52-centro';centro.textContent='SMSSimulado(fallas='+fallas+')';padre.appendChild(centro);
+  }
+  function todo(){
+    pintarCapas();
+    const r=simular();
+    cebolla(r.act);
+    $('#p52-expr').textContent=expresion(r.act);
+    $('#p52-bit').textContent=r.act.includes('registro')?(r.bit.length?r.bit.map((x,i)=>(i+1)+'. '+x).join('\n'):'(vacía)'):'(no hay capa de registro)';
+    const ol=$('#p52-traza');ol.textContent='';
+    r.traza.forEach(x=>{const li=document.createElement('li');li.textContent=x.t;if(x.c)li.className='p52-'+x.c;ol.appendChild(li);});
+    const li=document.createElement('li');
+    li.textContent=r.err?('resultado: ConnectionError: '+r.err):('resultado: "'+r.res+'"');li.className=r.err?'p52-mal':'p52-bien';ol.appendChild(li);
+    const iR=r.act.indexOf('registro'),iT=r.act.indexOf('reintentos'),iS=r.act.indexOf('silencioso'),iC=r.act.indexOf('copia');
+    let t;
+    if(r.err)t='El error llegó hasta quien llamó: '+(iT<0?'no hay capa de reintentos que lo atrape.':'los reintentos se rindieron después de 3 intentos y dejaron subir el error, que es lo correcto cuando ya no pueden hacer nada.');
+    else if(iS>=0&&hora==='22:30')t='La capa silenciosa cortó la llamada: el SMS no se intentó ('+r.intentos+' intentos). '+(iC>=0?(iC<iS?'La copia por correo está afuera, así que se agregó igual.':'La copia por correo está adentro de la silenciosa, así que tampoco salió.'):'Sube la copia por correo por encima o por debajo de ella y compara.');
+    else if(iR>=0&&iT>=0)t=(iR<iT?'El registro está afuera de los reintentos: la bitácora ve una sola llamada ('+r.bit.length+' líneas) aunque el SMS se intentó '+r.intentos+' veces.':'El registro está adentro de los reintentos: anota cada intento, '+r.bit.length+' líneas para '+r.intentos+' intentos del SMS. Sirve para diagnosticar; afuera sirve para el resumen.');
+    else t='Envío correcto con '+r.act.length+' capa(s) y '+r.intentos+' intento(s) del SMS. Cada capa tiene la misma interfaz, enviar(cita), así que quien llama no sabe cuántas hay.';
+    out.textContent=t;
+  }
+  function grupo(id,fn){$(id).addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;raiz.querySelectorAll(id+' button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));fn(b.dataset.v);todo();});}
+  grupo('#p52-fallas',v=>{fallas=+v;});
+  grupo('#p52-hora',v=>{hora=v;});
+  todo();
+})();
+</script>
+</body>
+</html>

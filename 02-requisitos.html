@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Requisitos e historias de usuario · Ingeniería de software · Ingeniería de software</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El oficio de construir software en equipo: del requisito a producción, código limpio, patrones de diseño, manejo de errores, pruebas, arquitectura, revisión de código y programar con IA.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="requisitos">
+<header class="topbar"><a class="brand" href="index.html">Ingeniería de <b>software</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 02 DE 11</span><h1>Requisitos e historias de usuario</h1><p class="lede">«Queremos que los pacientes reserven citas en línea» parece un pedido claro hasta que alguien pregunta qué pasa a las 11:45, quién puede cancelar o qué tan rápido tiene que responder. Este capítulo convierte esa frase en requisitos funcionales y no funcionales, en historias de usuario con criterios de aceptación escritos con Dado, Cuando y Entonces, en historias pequeñas que cumplen INVEST y en un mapa que dice qué va en la primera entrega.</p></header>
+<section><h2>Requisitos funcionales y no funcionales</h2><div class="prose"><p>En el capítulo 1, Joaquín Ferrer pidió en una frase lo que quiere para Clínica Ejemplo: «queremos que los pacientes reserven citas en línea». Es una buena frase para empezar una conversación y una pésima frase para empezar a programar. Bruno Salas, el desarrollador, podría escribir algo esta misma tarde, pero tendría que decidir solo decenas de cosas que nadie le dijo: qué servicios se reservan, con cuánta anticipación, qué pasa con el almuerzo, si un paciente puede tener dos citas el mismo día. Cada decisión que tome sin preguntar es una apuesta, y en el capítulo 1 viste lo que cuesta perderla cuando se descubre en producción.</p><p>Un <b>requisito</b> (<i>requirement</i>) es algo que el sistema debe hacer o una condición que debe cumplir para resolver el problema de quien lo pide. Se suelen separar en dos grandes grupos.</p></div><div class="analogia"><b>Imagínalo así</b><p>Cuando encargas una casa, le dices al arquitecto «tres dormitorios, una cocina abierta y un patio». Eso es lo que la casa tiene que tener. Pero también esperas que no se llueva, que aguante un sismo, que la luz del día entre en la cocina y que la cuenta de electricidad no sea una fortuna, aunque quizá no lo digas. Lo primero se ve en el plano; lo segundo se nota cuando ya vives en ella. Un buen arquitecto pregunta por las dos cosas.</p></div><div class="prose"><p>Los <b>requisitos funcionales</b> (<i>functional requirements</i>) dicen <b>qué hace</b> el sistema: el paciente ve los horarios libres, reserva uno, recibe un correo de confirmación, cancela su cita; la recepción ve la agenda del día por consultorio. Son los «tres dormitorios y la cocina».</p><p>Los <b>requisitos no funcionales</b> (<i>non-functional requirements</i>) dicen <b>qué tan bien</b> lo hace y bajo qué condiciones: qué tan rápido responde, cuántas horas al día está disponible, quién puede ver qué datos, si se usa bien desde un celular. También se les llama <b>atributos de calidad</b> (<i>quality attributes</i>). La norma ISO/IEC 25010 los ordena en un modelo de calidad del producto que, en su versión de 2023, tiene nueve características: adecuación funcional, eficiencia de desempeño, compatibilidad, capacidad de interacción, fiabilidad, seguridad, mantenibilidad, flexibilidad y protección (<i>safety</i>, que no causar daño a personas ni bienes). El capítulo 9 los usa para tomar decisiones de arquitectura; aquí importa aprender a pedirlos.</p><p>Hay un tercer tipo que conviene nombrar aparte: las <b>restricciones</b> (<i>constraints</i>), límites que no se discuten. En la clínica, los datos de salud de los pacientes no pueden salir del país ni verlos cualquiera, y el sistema tiene que funcionar con el presupuesto que hay, sin un equipo de operación de guardia.</p></div><figure class="fig fig-comparacion" id="02-diagrama-1"><div class="lienzo"><svg viewBox="0 0 860 470" style="min-width:680px" role="img" aria-label="Lo que la reserva de citas hace y qué tan bien lo hace. A la izquierda, cinco requisitos funcionales: ver horarios libres, reservar, recibir la confirmación, cancelar y ver la agenda del día. A la derecha, cinco requisitos no funcionales, cada uno con su versión vaga y su versión comprobable: rápido, la lista de horarios en menos de 2 segundos para el 95 por ciento de las peticiones; siempre disponible, de 07:00 a 20:00 de lunes a viernes; seguro, solo la recepción ve teléfonos y correos; fácil de usar, reservar en menos de un minuto desde un celular; que aguante, 50 reservas en la misma hora sin errores. Abajo, las restricciones: los datos de salud no salen de la clínica y el presupuesto no alcanza para guardias nocturnas.">
+<text x="20" y="30" class="t t-b k-tra">Funcionales: qué hace</text><text x="20" y="48" class="t t-s t-m">un verbo que alguien puede hacer</text>
+<text x="340" y="30" class="t t-b k-red">No funcionales: qué tan bien lo hace</text><text x="340" y="48" class="t t-s t-m">de la versión vaga a la que se puede comprobar</text>
+<rect x="20" y="64" width="290" height="56" rx="10" class="c-tra"/>
+<text x="36" y="88" class="t t-b">Ver horarios libres</text><text x="36" y="106" class="t t-s t-m">de un servicio en una fecha</text>
+<rect x="20" y="130" width="290" height="56" rx="10" class="c-tra"/>
+<text x="36" y="154" class="t t-b">Reservar</text><text x="36" y="172" class="t t-s t-m">un horario libre</text>
+<rect x="20" y="196" width="290" height="56" rx="10" class="c-tra"/>
+<text x="36" y="220" class="t t-b">Recibir la confirmación</text><text x="36" y="238" class="t t-s t-m">por correo</text>
+<rect x="20" y="262" width="290" height="56" rx="10" class="c-tra"/>
+<text x="36" y="286" class="t t-b">Cancelar</text><text x="36" y="304" class="t t-s t-m">una cita propia</text>
+<rect x="20" y="328" width="290" height="56" rx="10" class="c-tra"/>
+<text x="36" y="352" class="t t-b">Ver la agenda del día</text><text x="36" y="370" class="t t-s t-m">la recepción, por consultorio</text>
+<rect x="340" y="64" width="500" height="56" rx="10" class="c-red"/>
+<text x="356" y="86" class="t t-s t-m" style="text-decoration:line-through">«rápido»</text>
+<text x="356" y="106" class="t t-s t-b">horarios en < 2 s para el 95 % de las peticiones</text>
+<rect x="340" y="130" width="500" height="56" rx="10" class="c-red"/>
+<text x="356" y="152" class="t t-s t-m" style="text-decoration:line-through">«siempre disponible»</text>
+<text x="356" y="172" class="t t-s t-b">de 07:00 a 20:00, de lunes a viernes</text>
+<rect x="340" y="196" width="500" height="56" rx="10" class="c-red"/>
+<text x="356" y="218" class="t t-s t-m" style="text-decoration:line-through">«seguro»</text>
+<text x="356" y="238" class="t t-s t-b">solo la recepción ve teléfonos y correos</text>
+<rect x="340" y="262" width="500" height="56" rx="10" class="c-red"/>
+<text x="356" y="284" class="t t-s t-m" style="text-decoration:line-through">«fácil de usar»</text>
+<text x="356" y="304" class="t t-s t-b">reservar en < 1 minuto desde un celular</text>
+<rect x="340" y="328" width="500" height="56" rx="10" class="c-red"/>
+<text x="356" y="350" class="t t-s t-m" style="text-decoration:line-through">«que aguante»</text>
+<text x="356" y="370" class="t t-s t-b">50 reservas en la misma hora, sin errores</text>
+<rect x="20" y="404" width="820" height="50" rx="10" class="caja" style="stroke-dasharray:5 4"/>
+<text x="36" y="425" class="t t-xs t-b t-m">RESTRICCIONES (NO SE DISCUTEN)</text>
+<text x="36" y="443" class="t t-s">los datos de salud no salen de la clínica · el presupuesto no alcanza para guardias nocturnas</text>
+</svg></div><figcaption><b>Lo que la reserva de citas hace y qué tan bien lo hace.</b> Dos columnas. A la izquierda, cinco requisitos funcionales, cada uno con un verbo: ver horarios libres, reservar, recibir confirmación, cancelar y ver la agenda del día. A la derecha, cinco requisitos no funcionales escritos de dos maneras: en gris, la versión vaga que se suele oír («rápido», «siempre disponible», «seguro», «fácil de usar», «que aguante») y debajo, en negrita, la versión que se puede comprobar (la lista de horarios en menos de 2 segundos para el 95 % de las peticiones; disponible de 07:00 a 20:00 de lunes a viernes; solo la recepción ve teléfonos y correos; reservar en menos de un minuto desde un celular; 50 reservas en la misma hora sin errores). Abajo, una franja con las restricciones: datos de salud que no salen de la clínica y un presupuesto sin guardias nocturnas.</figcaption></figure><div class="prose"><p>La trampa de los no funcionales es que se dicen con adjetivos. «Que sea rápido» no se puede comprobar: ¿rápido para quién, haciendo qué, con cuántos pacientes a la vez? Un requisito no funcional útil tiene un número y una condición: «la lista de horarios aparece en menos de 2 segundos, en un celular con datos móviles, para el 95 % de las peticiones». Así Elena Vidal, la analista de calidad, puede medirlo, y Bruno sabe cuándo terminó. Si nadie sabe el número, la pregunta correcta no es «¿qué número pongo?» sino «¿qué pasa en la clínica si tarda 5 segundos? ¿y si tarda 10?»: la respuesta suele aparecer sola.</p></div></section>
+<section><h2>Hablar con quien pide: preguntas que aclaran</h2><div class="prose"><p>Lo primero que hay que entender de un pedido es que casi nunca llega como un problema: llega como una solución. Joaquín no dijo «la línea telefónica se satura y perdemos pacientes»; dijo «reservas en línea». A veces la solución que pide es la correcta, y a veces hay otra más simple (una segunda línea, un mensaje automático con los horarios libres). Por eso la primera conversación busca el <b>problema detrás del pedido</b>. Una técnica sencilla es preguntar «¿para qué?» varias veces seguidas, hasta llegar a algo que se pueda medir: reservas en línea, ¿para qué? Para que los pacientes no tengan que llamar. ¿Para qué? Porque en las mañanas la línea está ocupada y muchos cuelgan. ¿Qué pasa cuando cuelgan? Algunos no vuelven a llamar, y la agenda queda con huecos. Ahí está el problema, y también la forma de saber si la solución funcionó: menos llamadas para reservar y menos horarios vacíos.</p></div><div class="analogia"><b>Imagínalo así</b><p>Un buen médico no receta lo que el paciente pide. Si alguien llega diciendo «necesito un antibiótico», el médico pregunta desde cuándo, dónde duele, qué empeora y qué alivia, y a veces termina recetando reposo. No desconfía del paciente: sabe que el paciente conoce sus síntomas mejor que nadie, pero que el diagnóstico es otro oficio. Con un pedido de software pasa lo mismo: quien pide conoce su problema, y el equipo ayuda a encontrar la solución.</p></div><div class="prose"><p>A esta etapa se la llama <b>elicitación de requisitos</b> (<i>requirements elicitation</i>): sacar a la luz lo que quien pide sabe pero no ha dicho. Las técnicas más usadas son la <b>entrevista</b> (<i>interview</i>), observar a las personas trabajar (pasar una mañana en la recepción de la clínica enseña más que tres reuniones) y los <b>talleres</b> (<i>workshops</i>) con varias partes interesadas a la vez. Algunas preguntas rinden más que otras:</p><ul><li><b>Por ejemplos concretos.</b> «Cuénteme la última vez que un paciente no pudo conseguir cita» da más información que «¿cuáles son los problemas?».</li><li><b>Por quién.</b> ¿Reserva el paciente, un familiar, la recepción? ¿Quién más mira la agenda?</li><li><b>Por los bordes.</b> ¿Qué pasa si una consulta de 30 minutos empieza a las 11:45? ¿Si dos pacientes eligen el mismo horario al mismo tiempo? ¿Si alguien cancela una hora antes? Los casos raros son donde se esconden las reglas.</li><li><b>Por lo que no se dijo.</b> Cuántos pacientes a la vez, desde qué dispositivos, qué datos se guardan y quién los ve: los no funcionales casi nunca salen solos.</li><li><b>Por lo que queda fuera.</b> ¿Pago en línea? ¿Recordatorios? Decir explícitamente qué no entra en la primera versión evita malentendidos.</li></ul><p>Una práctica que ahorra muchas discusiones es anotar un pequeño <b>glosario</b> (<i>glossary</i>) desde la primera reunión. En la clínica, «cita», «turno», «hora» y «consulta» se usan como sinónimos en el pasillo, pero «Consulta general» es además el nombre de un servicio de 30 minutos. Si el equipo no acuerda qué significa cada palabra, el código va a mezclarlas.</p></div><figure class="fig fig-flujo" id="02-diagrama-2"><div class="lienzo"><svg viewBox="0 0 880 300" style="min-width:700px" role="img" aria-label="Del pedido vago a las historias, en cinco pasos de izquierda a derecha: la frase de Joaquín; las preguntas de Lucía y Elena (para qué, quién, los bordes, lo no dicho y lo que queda fuera); los requisitos funcionales, no funcionales y el glosario; las historias de usuario con rol, objetivo y para qué; y los criterios de aceptación con Dado, Cuando y Entonces. Debajo de cada paso, quién lo lleva. Una flecha vuelve de los criterios a las preguntas: escribir un criterio suele destapar una pregunta nueva.">
+<defs><marker id="i2d2-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<rect x="20" y="40" width="150" height="120" rx="12" class="c-apl"/>
+<text x="95" y="68" class="t t-b k-apl" text-anchor="middle">① El pedido</text>
+<text x="95" y="100" class="t t-s" text-anchor="middle">«queremos reservas</text>
+<text x="95" y="117" class="t t-s" text-anchor="middle">en línea»</text>
+<text x="95" y="186" class="t t-s t-m" text-anchor="middle">Joaquín</text>
+<path d="M172 100H190" class="ln" style="stroke-width:2" marker-end="url(#i2d2-fl)"/>
+<rect x="192" y="40" width="150" height="120" rx="12" class="c-apl"/>
+<text x="267" y="68" class="t t-b k-apl" text-anchor="middle">② Preguntas</text>
+<text x="267" y="100" class="t t-s" text-anchor="middle">para qué, quién,</text>
+<text x="267" y="117" class="t t-s" text-anchor="middle">bordes, lo no dicho</text>
+<text x="267" y="186" class="t t-s t-m" text-anchor="middle">Lucía y Elena</text>
+<path d="M344 100H362" class="ln" style="stroke-width:2" marker-end="url(#i2d2-fl)"/>
+<rect x="364" y="40" width="150" height="120" rx="12" class="c-tra"/>
+<text x="439" y="68" class="t t-b k-tra" text-anchor="middle">③ Requisitos</text>
+<text x="439" y="100" class="t t-s" text-anchor="middle">funcionales, no</text>
+<text x="439" y="117" class="t t-s" text-anchor="middle">funcionales, glosario</text>
+<text x="439" y="186" class="t t-s t-m" text-anchor="middle">Lucía</text>
+<path d="M516 100H534" class="ln" style="stroke-width:2" marker-end="url(#i2d2-fl)"/>
+<rect x="536" y="40" width="150" height="120" rx="12" class="c-tra"/>
+<text x="611" y="68" class="t t-b k-tra" text-anchor="middle">④ Historias</text>
+<text x="611" y="100" class="t t-s" text-anchor="middle">como…, quiero…,</text>
+<text x="611" y="117" class="t t-s" text-anchor="middle">para…</text>
+<text x="611" y="186" class="t t-s t-m" text-anchor="middle">Lucía</text>
+<path d="M688 100H706" class="ln" style="stroke-width:2" marker-end="url(#i2d2-fl)"/>
+<rect x="708" y="40" width="150" height="120" rx="12" class="c-enl"/>
+<text x="783" y="68" class="t t-b k-enl" text-anchor="middle">⑤ Criterios</text>
+<text x="783" y="100" class="t t-s" text-anchor="middle">Dado, Cuando,</text>
+<text x="783" y="117" class="t t-s" text-anchor="middle">Entonces</text>
+<text x="783" y="186" class="t t-s t-m" text-anchor="middle">Elena y Lucía</text>
+<path d="M783 196V236H267V200" class="ln s-warm" style="stroke-width:2;fill:none" marker-end="url(#i2d2-fl)"/>
+<text x="525" y="256" class="t t-s t-b k-warm" text-anchor="middle">un ejemplo concreto destapa una pregunta nueva: «¿dos horas justas cuentan?»</text>
+<text x="20" y="22" class="t t-xs t-b t-m">DEL PEDIDO VAGO A LAS HISTORIAS</text>
+<text x="20" y="288" class="t t-s t-m">Negocio y producto llevan el principio; producto y calidad, el final.</text>
+</svg></div><figcaption><b>Del pedido vago a las historias.</b> Un recorrido de izquierda a derecha en cinco pasos. ① La frase de Joaquín, «queremos reservas en línea». ② Las preguntas de Lucía y Elena (para qué, quién, los bordes, lo que no se dijo, lo que queda fuera). ③ Los requisitos que salen de las respuestas: funcionales, no funcionales y restricciones, más el glosario. ④ Las historias de usuario, cada una con su rol, su objetivo y su para qué. ⑤ Los criterios de aceptación con Dado, Cuando y Entonces. Debajo de cada paso, quién lo lleva (negocio y producto al principio, producto y calidad al final) y una flecha de vuelta desde los criterios hasta las preguntas: escribir un criterio suele destapar una pregunta nueva.</figcaption></figure><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Prepara la primera conversación con Joaquín</h3></div><p>Vas a hacer, con papel y lápiz, el trabajo de Lucía Paredes y Elena Vidal antes de la primera reunión, y después lo vas a comparar con las preguntas que llevaron ellas, que están en el proyecto <code>citas-ejemplo</code> (lo descargaste en la primera práctica del capítulo 1). Abre una terminal dentro de <code>citas-ejemplo</code>.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Get-Content cap02_requisitos/preguntas.md -Encoding utf8</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cat cap02_requisitos/preguntas.md</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Antes de correr el comando, pon un cronómetro de 10 minutos y escribe todas las preguntas que le harías a Joaquín sobre «queremos que los pacientes reserven citas en línea».</span></li><li><span>Agrupa tus preguntas en cinco montones: para qué, quién, qué se reserva, reglas y casos raros, y lo que no se pidió.</span></li><li><span>Corre el comando y compara tus montones con los de <code>preguntas.md</code>.</span></li></ol><p><b>Qué observar:</b> casi todo el mundo llena rápido los montones de «qué se reserva» y «reglas», y deja casi vacíos «para qué» y «lo que no se pidió». Sin el primero no sabrás si el sistema funcionó; sin el segundo, los no funcionales (cuántos pacientes a la vez, desde qué dispositivo, quién ve los datos de salud) aparecen recién en producción. Fíjate también en la pregunta 11, la consulta de las 11:45: una sola pregunta por un caso raro destapa la regla de que una cita no puede cruzar el almuerzo, que no estaba en la frase de Joaquín.</p></div></section>
+<section><h2>Historias de usuario: «como… quiero… para…»</h2><div class="prose"><p>Con las respuestas de Joaquín, Lucía podría escribir un documento largo con todos los requisitos numerados. Durante décadas se hizo así, y todavía se hace en contratos y en sistemas regulados. El problema es que un documento de cuarenta páginas se lee una vez, se aprueba y se olvida, mientras el equipo construye lo que entendió. Los métodos ágiles propusieron otra unidad de trabajo, más pequeña y más conversada: la <b>historia de usuario</b> (<i>user story</i>).</p><p>Kent Beck introdujo el término a fines de los años noventa como parte de la <b>programación extrema</b> (<i>Extreme Programming</i>, XP). La idea era deliberadamente modesta: una historia es una tarjeta con una frase que describe algo que un usuario quiere, lo justo para no olvidarlo y para empezar a conversar. Ron Jeffries, otro de los creadores de XP, resumió en 2001 lo que hace falta para que funcione en tres palabras que empiezan con C:</p><ul><li><b>Tarjeta</b> (<i>card</i>): la frase escrita, corta, que cabe en una tarjeta de cartulina.</li><li><b>Conversación</b> (<i>conversation</i>): lo importante no está en la tarjeta sino en lo que el equipo y quien pide hablan sobre ella.</li><li><b>Confirmación</b> (<i>confirmation</i>): los criterios que dicen cuándo está terminada, que son el tema de la sección siguiente.</li></ul><p>La plantilla más usada para la tarjeta se popularizó hacia 2001 desde un equipo de la empresa británica Connextra, y Mike Cohn la difundió en <i>User Stories Applied</i> (2004):</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">Como &lt;rol&gt;, quiero &lt;objetivo&gt;, para &lt;beneficio&gt;.</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Por ejemplo: «Como paciente, quiero reservar un horario libre, para no tener que llamar a la clínica». Cada parte responde una pregunta distinta, y cada una tiene su error típico:</p><ul><li><b>Como…</b> dice <b>quién</b> lo necesita. El error es escribir «como usuario»: en la clínica hay pacientes, familiares y recepcionistas, y no quieren lo mismo. Un rol concreto obliga a pensar en una persona real.</li><li><b>quiero…</b> dice <b>qué</b> quiere hacer, no <b>cómo</b> se hace. «Quiero un botón verde en la esquina» es una decisión de diseño disfrazada de historia; «quiero reservar un horario libre» deja espacio para encontrar la mejor manera.</li><li><b>para…</b> dice <b>por qué</b>. Es la parte que más se omite y la que más ayuda a decidir: si dos historias compiten por el mismo tiempo, gana la que tiene un «para» que vale más.</li></ul></div><figure class="fig fig-esquema" id="02-diagrama-3"><div class="lienzo"><svg viewBox="0 0 880 470" style="min-width:700px" role="img" aria-label="Anatomía de una historia de usuario. Al centro, la tarjeta H2: como paciente, quiero reservar un horario libre, para no tener que llamar a la clínica, con sus tres partes rotuladas: quién, qué y por qué. Arriba a la derecha de la tarjeta, prioridad Debe y tamaño 5 puntos. Alrededor, las tres C de Ron Jeffries: la tarjeta; la conversación entre Lucía, Joaquín, Bruno y Elena, con dos preguntas; y la confirmación, con tres criterios de aceptación. La tarjeta es la parte más pequeña de las tres.">
+<defs>
+<marker id="i2d3-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<text x="20" y="26" class="t t-xs t-b t-m">LAS TRES C (RON JEFFRIES, 2001)</text>
+
+<text x="40" y="62" class="t t-b k-apl">① Tarjeta</text>
+<text x="40" y="80" class="t t-s t-m">lo justo para no olvidarlo</text>
+<rect x="40" y="96" width="400" height="190" rx="10" class="caja" style="stroke-width:2"/>
+<text x="58" y="122" class="t t-s t-b t-mono">H2 · Reservar una cita</text>
+<rect x="330" y="106" width="96" height="40" rx="6" class="c-fis"/>
+<text x="378" y="122" class="t t-s t-b" text-anchor="middle">Debe</text>
+<text x="378" y="138" class="t t-s" text-anchor="middle">5 puntos</text>
+<rect x="56" y="156" width="140" height="28" rx="6" class="c-apl"/>
+<text x="64" y="175" class="t">Como paciente,</text>
+<rect x="56" y="192" width="250" height="28" rx="6" class="c-tra"/>
+<text x="64" y="211" class="t">quiero reservar un horario libre,</text>
+<rect x="56" y="228" width="290" height="28" rx="6" class="c-enl"/>
+<text x="64" y="247" class="t">para no tener que llamar a la clínica.</text>
+<text x="205" y="175" class="t t-s t-b k-apl">← quién (un rol concreto)</text>
+<text x="314" y="211" class="t t-s t-b k-tra">← qué</text>
+<text x="58" y="276" class="t t-s t-m">no dice cómo: ni botones, ni pantallas</text>
+<text x="354" y="247" class="t t-s t-b k-enl">← por qué</text>
+
+<text x="40" y="320" class="t t-b k-tra">② Conversación</text>
+<text x="40" y="338" class="t t-s t-m">lo importante no cabe en la tarjeta</text>
+<rect x="40" y="350" width="400" height="100" rx="18" class="c-tra" style="fill-opacity:.5"/>
+<text x="58" y="378" class="t t-s"><tspan class="t-b">Elena:</tspan> ¿dos horas justas cuentan como «al menos 2»?</text>
+<text x="58" y="400" class="t t-s"><tspan class="t-b">Joaquín:</tspan> sí, se aceptan.</text>
+<text x="58" y="422" class="t t-s"><tspan class="t-b">Bruno:</tspan> ¿el paciente elige el consultorio?</text>
+<text x="58" y="442" class="t t-s"><tspan class="t-b">Lucía:</tspan> no, el sistema asigna uno libre.</text>
+
+<text x="500" y="62" class="t t-b k-enl">③ Confirmación</text>
+<text x="500" y="80" class="t t-s t-m">cuándo está terminada</text>
+<rect x="500" y="96" width="360" height="354" rx="10" class="c-enl" style="fill-opacity:.5"/>
+<text x="516" y="124" class="t t-xs t-b t-m">CRITERIOS DE ACEPTACIÓN</text>
+<text x="516" y="152" class="t t-s t-b">1. Reserva con tiempo</text>
+<text x="516" y="170" class="t t-s">la cita queda confirmada y el</text>
+<text x="516" y="186" class="t t-s">horario deja de aparecer libre</text>
+<text x="516" y="222" class="t t-s t-b">2. Menos de 2 horas de anticipación</text>
+<text x="516" y="240" class="t t-s">se rechaza con «Reserva con al</text>
+<text x="516" y="256" class="t t-s">menos 2 horas de anticipación»</text>
+<text x="516" y="292" class="t t-s t-b">3. Segunda cita el mismo día</text>
+<text x="516" y="310" class="t t-s">se rechaza con «Solo una cita</text>
+<text x="516" y="326" class="t t-s">por paciente por día»</text>
+<text x="516" y="370" class="t t-s t-m">cada uno se escribe con Dado,</text>
+<text x="516" y="386" class="t t-s t-m">Cuando y Entonces (sección siguiente)</text>
+<text x="516" y="422" class="t t-s t-m">la conversación de ② los alimenta</text>
+<path d="M444 400H496" class="ln" style="stroke-width:2" marker-end="url(#i2d3-fl)"/>
+</svg></div><figcaption><b>Anatomía de una historia de usuario.</b> Las tres C de Ron Jeffries. Arriba a la izquierda, ① la tarjeta con la historia H2: «Como paciente, quiero reservar un horario libre, para no tener que llamar a la clínica», con las tres partes coloreadas y rotuladas a un costado (quién, qué, por qué) y, en una esquina, su prioridad y su tamaño en puntos. Debajo, ② la conversación: dos preguntas y sus respuestas entre Elena, Joaquín, Bruno y Lucía. A la derecha, ③ la confirmación, con tres criterios de aceptación, que la conversación alimenta.</figcaption></figure><div class="prose"><p>Las historias se juntan en una lista ordenada por prioridad, la <b>pila del producto</b> (<i>product backlog</i>), que Lucía mantiene como dueña de producto. El capítulo 3 cuenta cómo un equipo saca trabajo de esa lista y lo organiza en un tablero. Una historia demasiado grande para terminarse en unos pocos días se llama <b>épica</b> (<i>epic</i>): «Como paciente, quiero gestionar mis citas en línea» es una épica, y la sección «Dividir historias grandes» muestra cómo partirla.</p><p>No todo lo que el equipo tiene que hacer es una historia. «Actualizar la versión de Python» o «configurar el respaldo diario» no tienen un usuario que diga «quiero», y forzarlos en la plantilla («como sistema, quiero un respaldo…») no aporta nada. Son <b>tareas técnicas</b> (<i>technical tasks</i>) y pueden vivir en la misma lista, con otro formato.</p></div></section>
+<section><h2>Criterios de aceptación y el formato Dado, Cuando, Entonces</h2><div class="prose"><p>La tarjeta de H2 dice «reservar un horario libre». ¿Qué pasa si el paciente intenta reservar para dentro de una hora? ¿Si ya tiene otra cita ese día? ¿Si la consulta cruza el almuerzo? La historia no lo dice, y no tiene por qué: para eso están los <b>criterios de aceptación</b> (<i>acceptance criteria</i>), las condiciones que la historia tiene que cumplir para que Lucía la acepte como terminada. Son la tercera C, la confirmación, y son el puente entre lo que se habló y lo que Elena va a probar.</p><p>Un criterio de aceptación sirve si cualquiera del equipo, leyéndolo, llega a la misma conclusión sobre si se cumple o no. «La reserva funciona correctamente» no sirve: ¿correctamente según quién? «Si faltan menos de 2 horas para el horario elegido, la reserva se rechaza con el mensaje "Reserva con al menos 2 horas de anticipación"» sí sirve: es un caso, con un dato y un resultado que se pueden comprobar.</p><p>El formato más usado para escribirlos viene del <b>desarrollo guiado por el comportamiento</b> (<i>behavior-driven development</i>, BDD), que Dan North y Chris Matts propusieron a mediados de la década de 2000. Cada criterio es un <b>escenario</b> (<i>scenario</i>) con tres partes:</p><ul><li><b>Dado</b> (<i>Given</i>): la situación de partida. Qué es cierto antes de que pase nada.</li><li><b>Cuando</b> (<i>When</i>): la acción, una sola, que hace alguien.</li><li><b>Entonces</b> (<i>Then</i>): el resultado que se puede observar.</li></ul><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">Escenario: menos de 2 horas de anticipación</span>
+<span class="ln">  Dado que son las 14:00 del lunes</span>
+<span class="ln">  Cuando intento reservar el lunes a las 15:00</span>
+<span class="ln">  Entonces la reserva se rechaza con el mensaje «Reserva con al menos 2 horas de anticipación»</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div></div><figure class="fig fig-flujo" id="02-diagrama-4"><div class="lienzo"><svg viewBox="0 0 880 380" style="min-width:700px" role="img" aria-label="Un escenario es una pequeña película en tres tomas. Primera toma, Dado: el reloj marca las 14:00 del lunes y el Consultorio 2 está libre a las 15:00. Segunda toma, Cuando: una sola flecha, el paciente P-0042 pide la cita de las 15:00. Tercera toma, Entonces: el mensaje de rechazo y la agenda sin cambios. Reglas: el Dado no tiene acciones, el Cuando tiene una sola y el Entonces solo describe cosas observables. Debajo, la misma estructura en las pruebas: preparar, actuar y verificar.">
+<defs><marker id="i2d4-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-b t-m">ESCENARIO: MENOS DE 2 HORAS DE ANTICIPACIÓN</text>
+<path d="M20 52H860" class="ln" marker-end="url(#i2d4-fl)"/><text x="860" y="44" class="t t-s t-m" text-anchor="end">tiempo</text>
+<rect x="20" y="70" width="265" height="190" rx="12" class="c-tra"/>
+<text x="36" y="98" class="t t-b k-tra">Dado</text><text x="36" y="116" class="t t-s t-m">el estado de partida</text>
+<rect x="36" y="130" width="233" height="82" rx="8" class="caja"/>
+<text x="48" y="154" class="t t-s t-mono">reloj: lunes 14:00</text>
+<text x="48" y="174" class="t t-s t-mono">Consultorio 2 libre 15:00</text>
+<text x="48" y="194" class="t t-s t-mono">P-0042 sin citas el lunes</text>
+<text x="36" y="240" class="t t-s t-b">sin acciones: solo lo que ya es cierto</text>
+<rect x="20" y="300" width="265" height="40" rx="10" class="caja" style="stroke-dasharray:4 3"/>
+<text x="152" y="325" class="t t-s t-b" text-anchor="middle">Preparar</text>
+<path d="M287 165H303" class="ln" style="stroke-width:2" marker-end="url(#i2d4-fl)"/>
+<rect x="305" y="70" width="265" height="190" rx="12" class="c-apl"/>
+<text x="321" y="98" class="t t-b k-apl">Cuando</text><text x="321" y="116" class="t t-s t-m">una sola acción</text>
+<rect x="321" y="130" width="233" height="82" rx="8" class="caja"/>
+<text x="333" y="154" class="t t-s t-mono">P-0042 pide una</text>
+<text x="333" y="174" class="t t-s t-mono">Consulta general</text>
+<text x="333" y="194" class="t t-s t-mono">el lunes a las 15:00</text>
+<text x="321" y="240" class="t t-s t-b">una acción, de una persona</text>
+<rect x="305" y="300" width="265" height="40" rx="10" class="caja" style="stroke-dasharray:4 3"/>
+<text x="437" y="325" class="t t-s t-b" text-anchor="middle">Actuar</text>
+<path d="M572 165H588" class="ln" style="stroke-width:2" marker-end="url(#i2d4-fl)"/>
+<rect x="590" y="70" width="265" height="190" rx="12" class="c-enl"/>
+<text x="606" y="98" class="t t-b k-enl">Entonces</text><text x="606" y="116" class="t t-s t-m">lo que se puede ver</text>
+<rect x="606" y="130" width="233" height="82" rx="8" class="caja"/>
+<text x="618" y="154" class="t t-s t-mono">«Reserva con al menos</text>
+<text x="618" y="174" class="t t-s t-mono">2 horas de anticipación»</text>
+<text x="618" y="194" class="t t-s t-mono">la agenda no cambia</text>
+<text x="606" y="240" class="t t-s t-b">solo cosas observables</text>
+<rect x="590" y="300" width="265" height="40" rx="10" class="caja" style="stroke-dasharray:4 3"/>
+<text x="722" y="325" class="t t-s t-b" text-anchor="middle">Verificar</text>
+<text x="20" y="290" class="t t-xs t-b t-m">LO MISMO EN UNA PRUEBA AUTOMÁTICA (CAPÍTULO 8)</text>
+<text x="20" y="366" class="t t-s t-m">Los datos son concretos: 14:00, 15:00, lunes. «Poca anticipación» no se puede comprobar.</text>
+</svg></div><figcaption><b>Un escenario es una pequeña película en tres tomas.</b> Una línea de tiempo de izquierda a derecha. En la primera toma, «Dado», una foto fija del estado de la clínica: el reloj marca las 14:00 del lunes y el Consultorio 2 está libre a las 15:00. En la segunda, «Cuando», una sola flecha: el paciente P-0042 pide la cita de las 15:00. En la tercera, «Entonces», lo que se puede ver: el mensaje de rechazo y la agenda sin cambios. Debajo, tres reglas: el Dado no tiene acciones, el Cuando tiene una sola y el Entonces solo describe cosas observables. A la derecha, la misma estructura con el nombre que le da la teoría de pruebas: preparar, actuar y verificar, que el capítulo 8 usa para las pruebas unitarias.</figcaption></figure><div class="prose"><p>Fíjate en que el escenario usa <b>datos concretos</b>: las 14:00, las 15:00, el lunes. No dice «cuando el paciente reserva con poca anticipación», porque «poca» es justo lo que hay que precisar. Escribir los criterios con ejemplos de verdad tiene un nombre, <b>especificación por ejemplos</b> (<i>specification by example</i>), y un efecto que vale oro: los ejemplos destapan preguntas. Al escribir «Dado que son las 13:00 del lunes, cuando reservo a las 15:00», Elena se pregunta: ¿y si son las 13:00 exactas, se acepta? ¿Dos horas justas cuentan como «al menos 2 horas»? Joaquín responde que sí, y esa respuesta se convierte en otro escenario.</p><p>Este formato tiene otra ventaja: herramientas como Cucumber, behave o pytest-bdd leen escenarios escritos en el lenguaje <b>Gherkin</b>, que admite las palabras clave en español (<code>Escenario</code>, <code>Dado</code>, <code>Cuando</code>, <code>Entonces</code>), y los convierten en pruebas automáticas. Cómo se hace eso es tema del capítulo 8; aquí basta con saber que un criterio bien escrito ya es casi una prueba.</p></div><div class="lab" id="02-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Escribe los criterios de aceptación de una historia y mira qué casos quedan sin cubrir</h3></div><p class="hint">La historia es H2, «reservar un horario libre», y abajo hay diez situaciones que la clínica va a vivir en su primer mes. Elige qué criterios de aceptación escribir: cada uno cubre algunas situaciones. Mira cuáles quedan sin cubrir (en esas, Bruno decidirá solo qué hace el sistema) y qué criterio parece útil pero no cubre ninguna.</p><style>
+[id="02-lab-2"] .i2l2-hist{font:600 .9rem var(--f-body);margin:0 0 8px;border-left:3px solid var(--accent);padding-left:10px}
+[id="02-lab-2"] .i2l2-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){[id="02-lab-2"] .i2l2-cols{grid-template-columns:1fr}}
+[id="02-lab-2"] .i2l2-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+[id="02-lab-2"] .i2l2-crit{display:grid;gap:6px}
+[id="02-lab-2"] .i2l2-crit label{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:start;border:1.5px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--card);font-size:.84rem;line-height:1.35;cursor:pointer}
+[id="02-lab-2"] .i2l2-crit label.on{border-color:var(--accent);background:var(--accent-soft)}
+[id="02-lab-2"] .i2l2-crit input{margin-top:3px}
+[id="02-lab-2"] .i2l2-casos{display:grid;gap:5px}
+[id="02-lab-2"] .i2l2-caso{display:grid;grid-template-columns:22px 1fr;gap:6px;font-size:.82rem;line-height:1.35;padding:5px 8px;border-radius:8px;border:1.5px dashed var(--warm);background:var(--warm-soft)}
+[id="02-lab-2"] .i2l2-caso.si{border:1.5px solid var(--good);background:var(--good-soft)}
+[id="02-lab-2"] .i2l2-caso .m{font-weight:700}
+[id="02-lab-2"] .i2l2-caso small{display:block;color:var(--muted)}
+[id="02-lab-2"] pre.i2l2-gh{font:500 .76rem/1.5 var(--f-mono);font-variant-ligatures:none;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 10px;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 0;max-height:260px;overflow-y:auto}
+[id="02-lab-2"] .readout.texto{display:block;line-height:1.55}
+</style>
+<p class="i2l2-hist">H2 · Como paciente, quiero reservar un horario libre, para no tener que llamar a la clínica.</p>
+<div class="btns" role="group" aria-label="Atajos">
+  <button type="button" id="i2l2-nada">Ninguno</button>
+  <button type="button" id="i2l2-feliz">Solo el camino feliz</button>
+  <button type="button" id="i2l2-todos">Todos</button>
+</div>
+<div class="i2l2-cols">
+  <div><span class="i2l2-rot">Criterios que escribes</span><div class="i2l2-crit" id="i2l2-crit"></div></div>
+  <div><span class="i2l2-rot">Situaciones del primer mes</span><div class="i2l2-casos" id="i2l2-casos" aria-live="polite"></div></div>
+</div>
+<pre class="i2l2-gh" id="i2l2-gh" aria-label="Criterios elegidos en formato Gherkin"></pre>
+<div class="readout texto" id="i2l2-out" aria-live="polite"></div>
+<p class="hint">Las diez situaciones y qué criterio cubre cada una son del laboratorio, con las reglas de <code>datos/clinica.json</code>: de lunes a viernes, de 08:00 a 17:00, almuerzo de 12:00 a 13:00, al menos 2 horas de anticipación y una cita por paciente por día.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Escribe los criterios de la cancelación y revísalos</h3></div><p>La historia H4, «cancelar una cita», llegó sin criterios de aceptación. Vas a escribirlos en una copia del archivo de historias y a revisarla con <code>revisar_historias.py</code>, un programa del proyecto que comprueba el formato de cada historia. Usa la terminal dentro de <code>citas-ejemplo</code>, con el entorno virtual activado.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>python -m cap02_requisitos.revisar_historias</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Copy-Item cap02_requisitos/historias.md mis-historias.md</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap02_requisitos.revisar_historias --archivo mis-historias.md</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python -m cap02_requisitos.revisar_historias</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cp cap02_requisitos/historias.md mis-historias.md</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap02_requisitos.revisar_historias --archivo mis-historias.md</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Corre el primer comando y lee qué historias marca como <code>MAL</code> y por qué.</span></li><li><span>Copia el archivo y ábrelo en tu editor. Debajo de «### Criterios de aceptación» de H4, escribe al menos dos escenarios con el formato de H2: una línea <code>- Escenario: …</code> y debajo, con dos espacios al principio, una línea que empiece con <code>Dado</code>, otra con <code>Cuando</code> y otra con <code>Entonces</code>. Usa la regla de la clínica: se cancela sin cargo hasta 24 horas antes.</span></li><li><span>Revisa tu copia con el último comando.</span></li></ol><p><b>Qué observar:</b> el borrador termina con <code>6 de 8 historias pasan la revisión</code> y marca dos: H4 por no tener criterios con Dado, Cuando y Entonces (la T de INVEST, de la próxima sección) y H5 por tres problemas a la vez. Después de tu cambio, H4 pasa a <code>ok</code> y queda solo H5. El programa revisa la forma, no el contenido: no sabe si tu escenario de las 24 horas es correcto, eso lo decide una persona. Compara los tuyos con los de H4 en <code>cap02_requisitos/historias_referencia.md</code>: ¿escribiste el caso de una cita que ya pasó?</p></div></section>
+<section><h2>Dividir historias grandes (INVEST)</h2><div class="prose"><p>La H5 del borrador dice: «El sistema debe permitir que la recepción administre todas las citas», y le pusieron 20 puntos. No tiene rol, no tiene para qué, no tiene criterios y nadie sabe cuándo estaría terminada. Es una épica disfrazada de historia, y el revisor la marcó por eso.</p><p>Para reconocer una buena historia, Bill Wake propuso en 2003 una regla mnemotécnica que se volvió estándar, <b>INVEST</b>, por sus seis letras en inglés:</p><ul><li><b>I, independiente</b> (<i>Independent</i>): se puede construir y entregar sin esperar a otra. «Reservar» y «cancelar» son independientes; «la pantalla de horarios» y «los datos de los horarios», no, porque una no sirve sin la otra.</li><li><b>N, negociable</b> (<i>Negotiable</i>): es una invitación a conversar, no un contrato con todos los detalles. «Quiero ver los horarios libres en una tabla de 5 columnas con el botón verde arriba» ya no se puede negociar.</li><li><b>V, valiosa</b> (<i>Valuable</i>): le da algo a alguien que no es el equipo. «Crear las tablas de la base de datos» no le da nada a ningún paciente.</li><li><b>E, estimable</b> (<i>Estimable</i>): el equipo entiende lo suficiente para decir cuánto trabajo es. La H5 no es estimable: «administrar todas las citas» puede ser una semana o tres meses.</li><li><b>S, pequeña</b> (<i>Small</i>): cabe en unos pocos días de trabajo. En el proyecto del curso, el revisor pide 8 puntos o menos; cómo se estiman los puntos está en el capítulo 3.</li><li><b>T, comprobable</b> (<i>Testable</i>): se puede saber si está terminada, porque tiene criterios de aceptación.</li></ul></div><div class="analogia"><b>Imagínalo así</b><p>Una torta de tres capas (bizcocho, crema y cobertura) se puede repartir de dos maneras. Puedes servir primero todo el bizcocho, después toda la crema y al final toda la cobertura: nadie come torta hasta el último plato. O puedes cortar porciones de arriba abajo, cada una con las tres capas: cada invitado come torta desde la primera porción, aunque sea pequeña. Dividir bien una historia es cortar en porciones verticales, no en capas.</p></div><div class="prose"><p>Esa es la idea más importante para dividir: cortar en <b>rebanadas verticales</b> (<i>vertical slices</i>). Una historia dividida por capas técnicas («la pantalla», «el servicio», «la base de datos») produce piezas que no valen nada por separado: viola la I y la V. Una dividida en rebanadas produce historias más pequeñas que atraviesan todas las capas y que, cada una, alguien puede usar. Algunas formas de cortar que funcionan casi siempre:</p><ul><li><b>Por pasos del flujo.</b> «Gestionar mis citas» se parte en ver horarios, reservar, recibir la confirmación y cancelar.</li><li><b>Por reglas de negocio.</b> Primero reservar respetando el horario de atención; después agregar la regla de una cita por día; después la de 2 horas de anticipación.</li><li><b>Por variaciones de datos.</b> Primero un solo servicio, Control, de 15 minutos; después los de duración distinta.</li><li><b>Por rol.</b> Lo que hace el paciente y lo que hace la recepción son historias distintas.</li><li><b>El camino feliz primero.</b> La reserva que sale bien es una historia; los rechazos y los casos raros pueden ser otras.</li></ul></div><figure class="fig fig-comparacion" id="02-diagrama-5"><div class="lienzo"><svg viewBox="0 0 880 520" style="min-width:700px" role="img" aria-label="INVEST y dos maneras de partir una épica. Arriba, las seis letras: independiente, negociable, valiosa, estimable, pequeña y comprobable, cada una con su pregunta. Abajo, la épica H5, administrar las citas, partida de dos formas. En capas horizontales, pantalla, servicio y base de datos: ninguna sirve sola y fallan la I y la V. En rebanadas verticales: ver las citas de un paciente, 2 puntos; mover una cita, 3 puntos; marcar que el paciente no llegó, 1 punto. Cada rebanada atraviesa las tres capas y cumple las seis letras.">
+<rect x="20" y="20" width="130" height="96" rx="10" class="c-tra"/>
+<text x="85" y="54" class="t t-b k-tra" text-anchor="middle" style="font-size:24px">I</text>
+<text x="85" y="78" class="t t-s t-b" text-anchor="middle">Independiente</text>
+<text x="85" y="98" class="t t-s t-m" text-anchor="middle">¿se entrega sola?</text>
+<rect x="162" y="20" width="130" height="96" rx="10" class="c-tra"/>
+<text x="227" y="54" class="t t-b k-tra" text-anchor="middle" style="font-size:24px">N</text>
+<text x="227" y="78" class="t t-s t-b" text-anchor="middle">Negociable</text>
+<text x="227" y="98" class="t t-s t-m" text-anchor="middle">¿se puede conversar?</text>
+<rect x="304" y="20" width="130" height="96" rx="10" class="c-tra"/>
+<text x="369" y="54" class="t t-b k-tra" text-anchor="middle" style="font-size:24px">V</text>
+<text x="369" y="78" class="t t-s t-b" text-anchor="middle">Valiosa</text>
+<text x="369" y="98" class="t t-s t-m" text-anchor="middle">¿le sirve a alguien?</text>
+<rect x="446" y="20" width="130" height="96" rx="10" class="c-tra"/>
+<text x="511" y="54" class="t t-b k-tra" text-anchor="middle" style="font-size:24px">E</text>
+<text x="511" y="78" class="t t-s t-b" text-anchor="middle">Estimable</text>
+<text x="511" y="98" class="t t-s t-m" text-anchor="middle">¿sabemos cuánto es?</text>
+<rect x="588" y="20" width="130" height="96" rx="10" class="c-tra"/>
+<text x="653" y="54" class="t t-b k-tra" text-anchor="middle" style="font-size:24px">S</text>
+<text x="653" y="78" class="t t-s t-b" text-anchor="middle">Pequeña</text>
+<text x="653" y="98" class="t t-s t-m" text-anchor="middle">¿cabe en unos días?</text>
+<rect x="730" y="20" width="130" height="96" rx="10" class="c-tra"/>
+<text x="795" y="54" class="t t-b k-tra" text-anchor="middle" style="font-size:24px">T</text>
+<text x="795" y="78" class="t t-s t-b" text-anchor="middle">Comprobable</text>
+<text x="795" y="98" class="t t-s t-m" text-anchor="middle">¿sabemos si terminó?</text>
+<rect x="20" y="140" width="840" height="34" rx="8" class="c-fis"/><text x="440" y="162" class="t t-s t-b k-fis" text-anchor="middle">Épica H5: «El sistema debe permitir que la recepción administre todas las citas» · 20 puntos</text>
+<text x="20" y="206" class="t t-b">Por capas (horizontal)</text><text x="20" y="224" class="t t-s t-m">cada pieza espera a las otras</text>
+<rect x="20" y="240" width="390" height="50" rx="8" class="caja"/>
+<text x="36" y="270" class="t t-s">Pantalla de la recepción</text>
+<text x="394" y="270" class="t t-s t-b k-warm" text-anchor="end">falla I y V</text>
+<rect x="20" y="302" width="390" height="50" rx="8" class="caja"/>
+<text x="36" y="332" class="t t-s">Servicio de citas</text>
+<text x="394" y="332" class="t t-s t-b k-warm" text-anchor="end">falla I y V</text>
+<rect x="20" y="364" width="390" height="50" rx="8" class="caja"/>
+<text x="36" y="394" class="t t-s">Tabla de citas en la base</text>
+<text x="394" y="394" class="t t-s t-b k-warm" text-anchor="end">falla I y V</text>
+<text x="20" y="450" class="t t-s t-b k-warm">Nadie en la recepción puede usar nada</text><text x="20" y="468" class="t t-s k-warm">hasta que estén las tres.</text>
+<text x="450" y="206" class="t t-b">Por rebanadas (vertical)</text><text x="450" y="224" class="t t-s t-m">cada una atraviesa las tres capas</text>
+<rect x="450" y="240" width="410" height="50" rx="8" class="caja" style="stroke-dasharray:3 3"/>
+<text x="458" y="270" class="t t-xs t-m">PANTALLA</text>
+<rect x="450" y="302" width="410" height="50" rx="8" class="caja" style="stroke-dasharray:3 3"/>
+<text x="458" y="332" class="t t-xs t-m">SERVICIO</text>
+<rect x="450" y="364" width="410" height="50" rx="8" class="caja" style="stroke-dasharray:3 3"/>
+<text x="458" y="394" class="t t-xs t-m">BASE</text>
+<rect x="530" y="232" width="100" height="190" rx="10" class="c-enl" style="fill-opacity:.9"/>
+<text x="580" y="256" class="t t-s t-b k-enl" text-anchor="middle">H5</text>
+<text x="580" y="320" class="t t-s" text-anchor="middle">Ver las citas</text><text x="580" y="336" class="t t-s" text-anchor="middle">de un paciente</text>
+<text x="580" y="380" class="t t-s t-b" text-anchor="middle">2 pts</text>
+<text x="580" y="410" class="t t-s t-b k-enl" text-anchor="middle">cumple INVEST</text>
+<rect x="642" y="232" width="100" height="190" rx="10" class="c-enl" style="fill-opacity:.9"/>
+<text x="692" y="256" class="t t-s t-b k-enl" text-anchor="middle">H9</text>
+<text x="692" y="320" class="t t-s" text-anchor="middle">Mover una cita</text><text x="692" y="336" class="t t-s" text-anchor="middle">a otro horario</text>
+<text x="692" y="380" class="t t-s t-b" text-anchor="middle">3 pts</text>
+<text x="692" y="410" class="t t-s t-b k-enl" text-anchor="middle">cumple INVEST</text>
+<rect x="754" y="232" width="100" height="190" rx="10" class="c-enl" style="fill-opacity:.9"/>
+<text x="804" y="256" class="t t-s t-b k-enl" text-anchor="middle">H10</text>
+<text x="804" y="320" class="t t-s" text-anchor="middle">Marcar que el</text><text x="804" y="336" class="t t-s" text-anchor="middle">paciente no llegó</text>
+<text x="804" y="380" class="t t-s t-b" text-anchor="middle">1 pt</text>
+<text x="804" y="410" class="t t-s t-b k-enl" text-anchor="middle">cumple INVEST</text>
+<text x="450" y="450" class="t t-s t-b k-enl">Cada rebanada ya le sirve a la recepción.</text><text x="450" y="468" class="t t-s">Suman 6 puntos: el resto podía esperar.</text>
+<text x="20" y="504" class="t t-s t-m">INVEST: Bill Wake, 2003.</text>
+</svg></div><figcaption><b>INVEST y dos maneras de partir una épica.</b> Arriba, las seis letras de INVEST en seis cajas, cada una con su pregunta (¿se entrega sola?, ¿se puede conversar?, ¿le sirve a alguien?, ¿sabemos cuánto es?, ¿cabe en unos días?, ¿sabemos cuándo está terminada?). Abajo, la épica H5 «administrar las citas» partida de dos formas. A la izquierda, en capas horizontales: pantalla, servicio y base de datos; ninguna capa sola le sirve a la recepción y las tres fallan la I y la V. A la derecha, en rebanadas verticales: ver las citas de un paciente (2 puntos), mover una cita a otro horario (3 puntos) y marcar que el paciente no llegó (1 punto); cada rebanada atraviesa las tres capas y cumple las seis letras.</figcaption></figure><div class="lab" id="02-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>De pedido vago a historias: parte «queremos reservas en línea» en historias y mira cuáles cumplen INVEST</h3></div><p class="hint">Ocho historias candidatas para la reserva de citas. Toca una para ver su evaluación letra por letra; si es demasiado grande, divídela en rebanadas. Agrega a la pila las que quieras construir y mira cuántas cumplen INVEST y qué actividades del paciente y de la recepción quedan cubiertas.</p><style>
+[id="02-lab-1"] .i2l1-pedido{font:600 .95rem var(--f-body);margin:0 0 8px}
+[id="02-lab-1"] .i2l1-lista{display:grid;gap:8px}
+[id="02-lab-1"] .i2l1-h{border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:8px 10px;display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:start}
+[id="02-lab-1"] .i2l1-h.sel{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+[id="02-lab-1"] .i2l1-h.hija{margin-left:18px;border-style:dashed}
+[id="02-lab-1"] .i2l1-txt{background:none;border:0;padding:0;text-align:left;font:inherit;font-size:.86rem;line-height:1.4;color:var(--ink);cursor:pointer;min-height:0}
+[id="02-lab-1"] .i2l1-txt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[id="02-lab-1"] .i2l1-txt b{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);margin-right:4px}
+[id="02-lab-1"] .i2l1-acc{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+[id="02-lab-1"] .i2l1-acc button{font:600 .74rem var(--f-body);padding:4px 8px;border-radius:6px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+[id="02-lab-1"] .i2l1-acc button[aria-pressed="true"]{background:var(--good-soft);border-color:var(--good)}
+[id="02-lab-1"] .i2l1-letras{grid-column:1/-1;display:flex;gap:4px;flex-wrap:wrap}
+[id="02-lab-1"] .i2l1-l{font:700 .72rem var(--f-mono);width:22px;height:22px;display:inline-grid;place-items:center;border-radius:5px;background:var(--good-soft);color:var(--good)}
+[id="02-lab-1"] .i2l1-l.no{background:var(--warm-soft);color:var(--warm)}
+[id="02-lab-1"] .i2l1-det{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;background:var(--card)}
+[id="02-lab-1"] .i2l1-det ul{margin:6px 0 0;padding-left:1.1em;font-size:.84rem;line-height:1.5}
+[id="02-lab-1"] .i2l1-det li.no{color:var(--warm)}
+[id="02-lab-1"] .i2l1-cob{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-top:10px}
+[id="02-lab-1"] .i2l1-act{border:1.5px dashed var(--line);border-radius:8px;padding:6px 8px;font-size:.8rem;line-height:1.3}
+[id="02-lab-1"] .i2l1-act.si{border-style:solid;border-color:var(--good);background:var(--good-soft)}
+[id="02-lab-1"] .readout.texto{display:block;line-height:1.55}
+@media (max-width:600px){[id="02-lab-1"] .i2l1-h{grid-template-columns:1fr}[id="02-lab-1"] .i2l1-acc{justify-content:flex-start}}
+</style>
+<p class="i2l1-pedido">Pedido: «Queremos que los pacientes reserven citas en línea»</p>
+<div class="i2l1-lista" id="i2l1-lista"></div>
+<div class="i2l1-det" id="i2l1-det" aria-live="polite"></div>
+<span class="hint" style="display:block;margin-top:10px">Actividades cubiertas por historias de la pila que cumplen INVEST:</span>
+<div class="i2l1-cob" id="i2l1-cob"></div>
+<div class="readout texto" id="i2l1-out" aria-live="polite"></div>
+<p class="hint">La evaluación letra por letra es la de este laboratorio, pensada para la clínica; en un equipo real la discuten producto, desarrollo y calidad. El revisor del proyecto (<code>revisar_historias.py</code>) solo puede comprobar la forma: el formato, la T y la S.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Divide la H5 en rebanadas verticales</h3></div><p>Vas a partir la H5 de tu copia <code>mis-historias.md</code> en historias que pasen la revisión. Sigue en la misma terminal.</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python -m cap02_requisitos.revisar_historias --archivo mis-historias.md</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap02_requisitos.revisar_historias --archivo cap02_requisitos/historias_referencia.md</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>En tu copia, borra la H5 y escribe en su lugar dos o tres historias pequeñas para la recepción, con el formato «Como recepcionista, quiero…, para…», la actividad <code>Atender en la clínica</code> o <code>Cancelar o cambiar</code>, una prioridad (<code>Debe</code>, <code>Debería</code>, <code>Podría</code> o <code>No esta vez</code>), un tamaño de 1, 2, 3, 5 u 8 y al menos un escenario cada una. Usa identificadores nuevos (H9, H10).</span></li><li><span>Revisa tu copia con el primer comando hasta que todas pasen.</span></li><li><span>Corre el segundo comando y compara tu división con la de referencia.</span></li></ol><p><b>Qué observar:</b> tu copia termina con todas las historias en <code>ok</code> y el programa sale sin error. La versión de referencia termina con <code>10 de 10 historias pasan la revisión. Primera entrega (Debe): 16 puntos.</code>: la H5 de 20 puntos se volvió tres historias de 2, 3 y 1 punto, y la suma es menor que 20, porque al partirla el equipo descubrió que «administrar todas las citas» incluía cosas que nadie necesitaba todavía. Si la dividiste por capas («la pantalla de la recepción», «la tabla de citas»), el revisor no lo detecta: la forma está bien, pero ninguna sirve sola. Esa revisión sigue siendo de personas.</p></div></section>
+<section><h2>Mapas de historias y priorización</h2><div class="prose"><p>Con una docena de historias, una lista ordenada todavía se entiende. Con cien, se pierde lo más importante: cómo encajan entre sí. Jeff Patton propuso una forma de verlas que hoy usan muchos equipos, el <b>mapa de historias</b> (<i>user story mapping</i>), descrito en su libro de 2014.</p><p>El mapa se arma en dos direcciones. De izquierda a derecha va la <b>columna vertebral</b> (<i>backbone</i>): las actividades que hace una persona, en el orden en que las hace. En la clínica: buscar un horario, reservar, recibir la confirmación, cancelar o cambiar, y atender en la clínica. Debajo de cada actividad se cuelgan sus historias, de arriba abajo según su importancia. Después se trazan líneas horizontales que cortan el mapa en <b>entregas</b> (<i>releases</i>): todo lo que queda por encima de la primera línea es la primera versión que se instala.</p></div><figure class="fig fig-mapa" id="02-diagrama-6"><div class="lienzo"><svg viewBox="0 0 900 500" style="min-width:720px" role="img" aria-label="El mapa de historias de la reserva de citas. Arriba, la columna vertebral con cinco actividades: buscar un horario, reservar, recibir la confirmación, cancelar o cambiar, y atender en la clínica. Primera entrega, una historia por actividad: H1 ver horarios libres, H2 reservar una cita, H3 recibir la confirmación, H4 cancelar una cita y H7 agenda del día, 16 puntos. Después: H6 recordatorio, H9 mover una cita, H5 ver las citas de un paciente y H10 marcar que no llegó. No esta vez: H8 pagar en línea. La primera entrega es delgada pero recorre todo el camino.">
+<defs><marker id="i2d6-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="42" class="t t-xs t-b t-m">COLUMNA</text><text x="20" y="56" class="t t-xs t-b t-m">VERTEBRAL</text>
+<path d="M120 76H890" class="ln" marker-end="url(#i2d6-fl)"/>
+<rect x="124" y="20" width="146" height="48" rx="8" class="c-apl"/>
+<text x="197" y="40" class="t t-s t-b k-apl" text-anchor="middle">Buscar un</text><text x="197" y="56" class="t t-s t-b k-apl" text-anchor="middle">horario</text>
+<rect x="278" y="20" width="146" height="48" rx="8" class="c-apl"/>
+<text x="351" y="48" class="t t-s t-b k-apl" text-anchor="middle">Reservar</text>
+<rect x="432" y="20" width="146" height="48" rx="8" class="c-apl"/>
+<text x="505" y="40" class="t t-s t-b k-apl" text-anchor="middle">Recibir la</text><text x="505" y="56" class="t t-s t-b k-apl" text-anchor="middle">confirmación</text>
+<rect x="586" y="20" width="146" height="48" rx="8" class="c-apl"/>
+<text x="659" y="40" class="t t-s t-b k-apl" text-anchor="middle">Cancelar o</text><text x="659" y="56" class="t t-s t-b k-apl" text-anchor="middle">cambiar</text>
+<rect x="740" y="20" width="146" height="48" rx="8" class="c-apl"/>
+<text x="813" y="40" class="t t-s t-b k-apl" text-anchor="middle">Atender en</text><text x="813" y="56" class="t t-s t-b k-apl" text-anchor="middle">la clínica</text>
+<text x="20" y="114" class="t t-s t-b k-tra">Primera</text><text x="20" y="130" class="t t-s t-b k-tra">entrega</text><text x="20" y="146" class="t t-s t-m">16 puntos</text>
+<rect x="128" y="96" width="138" height="50" rx="6" class="c-tra"/>
+<text x="136" y="114" class="t t-xs t-b">H1 · 3 PTS</text>
+<text x="136" y="134" class="t t-s">Ver horarios libres</text>
+<rect x="282" y="96" width="138" height="50" rx="6" class="c-tra"/>
+<text x="290" y="114" class="t t-xs t-b">H2 · 5 PTS</text>
+<text x="290" y="134" class="t t-s">Reservar una cita</text>
+<rect x="436" y="96" width="138" height="50" rx="6" class="c-tra"/>
+<text x="444" y="114" class="t t-xs t-b">H3 · 2 PTS</text>
+<text x="444" y="134" class="t t-s">Confirmación</text>
+<rect x="590" y="96" width="138" height="50" rx="6" class="c-tra"/>
+<text x="598" y="114" class="t t-xs t-b">H4 · 3 PTS</text>
+<text x="598" y="134" class="t t-s">Cancelar una cita</text>
+<rect x="744" y="96" width="138" height="50" rx="6" class="c-tra"/>
+<text x="752" y="114" class="t t-xs t-b">H7 · 3 PTS</text>
+<text x="752" y="134" class="t t-s">Agenda del día</text>
+<path d="M20 166H890" class="ln s-warm" style="stroke-width:2.5"/>
+<text x="20" y="200" class="t t-s t-b">Después</text>
+<rect x="436" y="180" width="138" height="50" rx="6" class="caja"/>
+<text x="444" y="198" class="t t-xs t-b">H6 · 3 PTS</text>
+<text x="444" y="218" class="t t-s">Recordatorio</text>
+<rect x="590" y="180" width="138" height="50" rx="6" class="caja"/>
+<text x="598" y="198" class="t t-xs t-b">H9 · 3 PTS</text>
+<text x="598" y="218" class="t t-s">Mover una cita</text>
+<rect x="744" y="180" width="138" height="50" rx="6" class="caja"/>
+<text x="752" y="198" class="t t-xs t-b">H5 · 2 PTS</text>
+<text x="752" y="218" class="t t-s">Citas de un paciente</text>
+<rect x="744" y="240" width="138" height="50" rx="6" class="caja"/>
+<text x="752" y="258" class="t t-xs t-b">H10 · 1 PTS</text>
+<text x="752" y="278" class="t t-s">Marcar que no llegó</text>
+<path d="M20 310H890" class="ln ln-d"/>
+<text x="20" y="346" class="t t-s t-b t-m">No esta vez</text>
+<rect x="282" y="324" width="138" height="50" rx="6" class="caja"/>
+<text x="290" y="342" class="t t-xs t-b">H8 · 8 PTS</text>
+<text x="290" y="362" class="t t-s">Pagar en línea</text>
+<text x="20" y="410" class="t t-s">La primera entrega es <tspan class="t-b">delgada y ancha</tspan>: lo mínimo en cada actividad, de punta a punta.</text>
+<text x="20" y="430" class="t t-s t-m">Una columna gruesa (buscar perfecto, sin poder cancelar) no permitiría operar la clínica.</text>
+<text x="20" y="466" class="t t-s t-m">Mapa de historias: Jeff Patton (2014). Prioridades MoSCoW: Debe, Debería, Podría, No esta vez.</text>
+</svg></div><figcaption><b>El mapa de historias de la reserva de citas.</b> Arriba, la columna vertebral con cinco actividades en orden: buscar un horario, reservar, recibir la confirmación, cancelar o cambiar, y atender en la clínica. Debajo de cada una, sus historias como tarjetas. Una línea horizontal marca la primera entrega, con una historia por actividad: H1 ver horarios libres, H2 reservar una cita, H3 recibir la confirmación, H4 cancelar una cita y H7 la agenda del día por consultorio, que suman 16 puntos. Debajo de la línea, «después»: H6 el recordatorio, H9 mover una cita, H5 ver las citas de un paciente y H10 marcar que no llegó. Al fondo, separada, H8 pagar en línea, «no esta vez». Una nota al pie dice que la primera entrega es delgada pero recorre todo el camino del paciente.</figcaption></figure><div class="prose"><p>La lección del mapa está en la forma de la primera entrega: es una franja <b>delgada y ancha</b>, no una columna gruesa. Una primera versión que tiene una búsqueda de horarios perfecta, con filtros y calendario, pero que no deja cancelar, no sirve para operar la clínica. Una que hace lo mínimo en cada actividad (ver horarios, reservar, confirmar por correo, cancelar y que la recepción vea su día) ya resuelve el problema de Joaquín, aunque sea sencilla. A esa versión mínima que ya entrega valor se le suele llamar <b>producto mínimo viable</b> (<i>minimum viable product</i>, MVP).</p><p>Para decidir qué queda por encima de la línea hacen falta criterios de <b>priorización</b> (<i>prioritization</i>). Uno de los más usados es <b>MoSCoW</b>, que Dai Clegg creó en 1994 y que se difundió con el método DSDM. Ordena cada historia en cuatro grupos (las dos «o» solo están para que se pueda pronunciar):</p><ul><li><b>Debe</b> (<i>Must have</i>): sin esto la entrega no sirve. Reservar, cancelar.</li><li><b>Debería</b> (<i>Should have</i>): importante, pero la entrega se sostiene sin ello por un tiempo. Mover una cita desde la recepción.</li><li><b>Podría</b> (<i>Could have</i>): deseable si sobra tiempo. El recordatorio del día antes.</li><li><b>No esta vez</b> (<i>Won't have this time</i>): acordado explícitamente que no entra ahora. El pago en línea.</li></ul><p>El cuarto grupo es el más valioso y el que más cuesta escribir: decir en voz alta qué no se va a hacer evita que Joaquín lo espere. Otra herramienta sencilla es una tabla de <b>valor contra esfuerzo</b>: lo que vale mucho y cuesta poco va primero, lo que vale poco y cuesta mucho probablemente no se haga nunca. Ninguna técnica reemplaza la decisión de Lucía como dueña de producto; lo que hacen es volverla visible y discutible.</p><p>El proyecto del curso dibuja el mapa en texto a partir del mismo archivo de historias, usando la actividad y la prioridad de cada una:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">python -m cap02_requisitos.revisar_historias --archivo cap02_requisitos/historias_referencia.md --mapa</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">COLUMNA VERTEBRAL: Buscar un horario -&gt; Reservar -&gt; Recibir la confirmación -&gt; Cancelar o cambiar -&gt; Atender en la clínica</span>
+<span class="ln"></span>
+<span class="ln">PRIMERA ENTREGA</span>
+<span class="ln">  Buscar un horario: H1 Ver horarios libres</span>
+<span class="ln">  Reservar: H2 Reservar una cita</span>
+<span class="ln">  Recibir la confirmación: H3 Recibir la confirmación</span>
+<span class="ln">  Cancelar o cambiar: H4 Cancelar una cita</span>
+<span class="ln">  Atender en la clínica: H7 Agenda del día por consultorio</span>
+<span class="ln"></span>
+<span class="ln">DESPUÉS</span>
+<span class="ln">  Recibir la confirmación: H6 Recordatorio el día antes</span>
+<span class="ln">  Cancelar o cambiar: H9 Mover una cita a otro horario</span>
+<span class="ln">  Atender en la clínica: H5 Ver las citas de un paciente; H10 Marcar que el paciente no llegó</span>
+<span class="ln"></span>
+<span class="ln">NO ESTA VEZ</span>
+<span class="ln">  Reservar: H8 Pagar en línea</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div></div><div class="ml"><b>En la práctica</b><p><b>Dónde viven las historias hoy.</b> Las historias y sus criterios casi nunca viven en tarjetas de cartulina: viven en el gestor de trabajo del equipo, como Jira, GitHub Issues, Linear o Azure Boards, que permiten plantillas con los campos «Como…, quiero…, para…» y una sección de criterios de aceptación, y que enlazan cada historia con el código y las pruebas que la implementan. Los mapas de historias se arman en pizarras en línea, como Miro o FigJam, o con extensiones de esos mismos gestores. Y cuando los criterios se escriben en Gherkin, quedan en archivos <code>.feature</code> dentro del repositorio, junto al código, donde herramientas como Cucumber, behave o pytest-bdd los ejecutan como pruebas. Todos son ejemplos públicos; lo que no cambia de una herramienta a otra es la tarjeta, la conversación y la confirmación.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p><b>Una historia pequeña, con valor y con criterios que se pueden comprobar.</b> La frase de Joaquín se convirtió en requisitos funcionales (lo que hace la reserva) y no funcionales con números (qué tan bien lo hace), gracias a preguntas por el para qué, por los bordes y por lo que nadie dijo. Esos requisitos se escribieron como historias de usuario con un rol concreto, un objetivo y un beneficio, y cada historia tiene criterios de aceptación con Dado, Cuando y Entonces y datos de verdad, que Elena puede comprobar y que el capítulo 8 convertirá en pruebas. Las historias grandes se dividieron en rebanadas verticales que cumplen INVEST, y el mapa de historias dejó a la vista una primera entrega delgada que recorre todo el camino del paciente. En el capítulo siguiente, el equipo saca esas historias de la pila y las organiza en un tablero.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué «el sistema debe ser rápido» no es un buen requisito no funcional y cómo se mejora?</summary><p>Porque no se puede comprobar: no dice para quién, haciendo qué ni cuánto es rápido. Se mejora con un número y una condición, por ejemplo «la lista de horarios aparece en menos de 2 segundos en un celular con datos móviles para el 95 % de las peticiones».</p></details><details><summary>Joaquín pide «reservas en línea». ¿Qué gana el equipo preguntando «para qué» varias veces?</summary><p>Encuentra el problema detrás del pedido (la línea saturada y los pacientes que cuelgan) y, con él, la forma de saber si la solución funcionó: menos llamadas para reservar y menos horarios vacíos.</p></details><details><summary>¿Qué falla en «Como usuario, quiero un botón verde para reservar»?</summary><p>El rol es genérico («usuario» en lugar de paciente o recepcionista), el objetivo describe una solución de diseño (un botón verde) en lugar de lo que la persona quiere hacer, y falta el beneficio, el «para qué».</p></details><details><summary>¿Qué reglas cumple un buen escenario con Dado, Cuando y Entonces?</summary><p>El Dado describe solo el estado de partida, el Cuando tiene una sola acción y el Entonces describe resultados observables. Además usa datos concretos (horas, días, servicios) en lugar de palabras vagas como «poca anticipación».</p></details><details><summary>¿Por qué dividir una historia en «pantalla», «servicio» y «base de datos» es una mala división?</summary><p>Porque ninguna de esas piezas le sirve a un usuario por separado: fallan la I (dependen unas de otras) y la V (no tienen valor solas). Una buena división corta rebanadas verticales que atraviesan todas las capas.</p></details><details><summary>En un mapa de historias, ¿por qué la primera entrega debe ser delgada y ancha?</summary><p>Porque tiene que recorrer todas las actividades del usuario, aunque sea con lo mínimo en cada una. Una entrega que hace muy bien una sola actividad (buscar horarios) pero no permite otra (cancelar) no resuelve el problema.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es DSDM y en qué se diferencia de Scrum?<small>Pista: busca «Dynamic Systems Development Method Agile Business Consortium».</small></li><li>¿Qué son los «puntos de historia» y por qué muchos equipos usan la serie 1, 2, 3, 5, 8?<small>Pista: busca «story points Fibonacci estimation».</small></li><li>¿Qué diferencia hay entre un requisito de negocio, uno de usuario y uno de sistema, según la ingeniería de requisitos clásica?<small>Pista: busca «business requirements user requirements system requirements Wiegers».</small></li><li>¿Qué es un percentil, como el «95 % de las peticiones» de un requisito de rendimiento, y por qué se prefiere al promedio?<small>Pista: busca «latency percentile p95 vs average».</small></li><li>¿Qué otras palabras clave tiene Gherkin además de Dado, Cuando y Entonces, y para qué sirven?<small>Pista: busca «Gherkin reference Background Scenario Outline Examples».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://martinfowler.com/bliki/UserStory.html" target="_blank" rel="noopener">User Story <small>Martin Fowler sobre el origen de las historias en XP, su plantilla y por qué la tarjeta es solo el comienzo, en inglés</small></a><a class="vid" href="https://www.mountaingoatsoftware.com/agile/user-stories" target="_blank" rel="noopener">User Stories <small>la introducción de Mike Cohn, autor de <i>User Stories Applied</i>, con ejemplos de historias y épicas, en inglés</small></a><a class="vid" href="https://dannorth.net/introducing-bdd/" target="_blank" rel="noopener">Introducing BDD <small>el artículo de Dan North que cuenta cómo nació el formato Dado, Cuando y Entonces, en inglés</small></a><a class="vid" href="https://cucumber.io/docs/gherkin/reference/" target="_blank" rel="noopener">Gherkin Reference <small>la referencia oficial del lenguaje de los escenarios, con sus palabras clave y los idiomas que admite, en inglés</small></a><a class="vid" href="https://en.wikipedia.org/wiki/INVEST_(mnemonic)" target="_blank" rel="noopener">INVEST (mnemonic) <small>las seis letras de Bill Wake explicadas una por una, con referencias, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="02-lab-2"]');
+  const q=s=>raiz.querySelector(s);
+  const CRIT=[
+    {id:'c1',t:'Reserva con tiempo: queda confirmada y el horario deja de estar libre',g:['Escenario: reserva con tiempo','  Dado que son las 08:00 del lunes y el Consultorio 2 está libre a las 15:00','  Cuando reservo una Consulta general el lunes a las 15:00','  Entonces la cita queda confirmada y ese horario deja de aparecer libre'],cubre:[0]},
+    {id:'c2',t:'Menos de 2 horas de anticipación: se rechaza',g:['Escenario: menos de 2 horas de anticipación','  Dado que son las 14:00 del lunes','  Cuando intento reservar el lunes a las 15:00','  Entonces se rechaza con «Reserva con al menos 2 horas de anticipación»'],cubre:[1,8]},
+    {id:'c3',t:'Segunda cita el mismo día: se rechaza',g:['Escenario: segunda cita el mismo día','  Dado que ya tengo una cita el miércoles a las 09:00','  Cuando intento reservar otra el miércoles a las 16:00','  Entonces se rechaza con «Solo una cita por paciente por día»'],cubre:[2]},
+    {id:'c4',t:'Fuera de los días de atención (sábado o domingo): se rechaza',g:['Escenario: fin de semana','  Dado que la clínica atiende de lunes a viernes','  Cuando intento reservar el sábado a las 10:00','  Entonces se rechaza con «La clínica no atiende ese día»'],cubre:[3]},
+    {id:'c5',t:'La cita completa debe caber dentro del horario y fuera del almuerzo',g:['Escenario: la cita no cabe','  Dado que la clínica atiende de 08:00 a 17:00 y almuerza de 12:00 a 13:00','  Cuando intento reservar una Consulta general (30 min) a las 11:45','  Entonces se rechaza con «La cita no cabe en el horario de atención»'],cubre:[4,5,9]},
+    {id:'c6',t:'Dos pacientes eligen el mismo horario a la vez: gana el primero que confirma',g:['Escenario: mismo horario al mismo tiempo','  Dado que queda un solo consultorio libre a las 10:00','  Cuando dos pacientes confirman ese horario con un segundo de diferencia','  Entonces el primero obtiene la cita y el segundo ve «Ese horario ya no está libre»'],cubre:[6]},
+    {id:'c7',t:'Ningún consultorio libre a esa hora: el horario no se ofrece',g:['Escenario: los tres consultorios ocupados','  Dado que los tres consultorios tienen cita el martes a las 09:00','  Cuando pido los horarios del martes','  Entonces las 09:00 no aparecen como libres'],cubre:[7]},
+    {id:'c8',t:'El sistema valida correctamente los datos de la reserva',g:['Escenario: validación','  Dado un paciente','  Cuando reserva','  Entonces el sistema valida correctamente'],cubre:[],vago:true}
+  ];
+  const CASOS=[
+    ['Reserva el lunes a las 15:00, pedida a las 08:00','el camino feliz'],
+    ['Pide a las 14:10 una cita para las 15:00','faltan 50 minutos'],
+    ['P-0042 ya tiene cita el miércoles y pide otra ese día','regla de una por día'],
+    ['Intenta reservar un sábado','la clínica no abre'],
+    ['Consulta general (30 min) a las 11:45','terminaría en el almuerzo'],
+    ['Control (15 min) a las 16:50','terminaría a las 17:05'],
+    ['Dos pacientes confirman las 10:00 a la vez','queda un solo consultorio'],
+    ['Los tres consultorios están ocupados a las 09:00','no hay dónde atender'],
+    ['Pide una cita para ayer','un horario en el pasado'],
+    ['Vacunación (15 min) a las 12:30','en pleno almuerzo']
+  ];
+  const on=new Set(['c1']);
+  const cont=q('#i2l2-crit');
+  CRIT.forEach(c=>{const l=document.createElement('label');const i=document.createElement('input');i.type='checkbox';i.dataset.id=c.id;
+    i.addEventListener('change',()=>{i.checked?on.add(c.id):on.delete(c.id);render();});l.appendChild(i);const s=document.createElement('span');s.textContent=c.t;l.appendChild(s);cont.appendChild(l);});
+  function render(){
+    cont.querySelectorAll('input').forEach(i=>{i.checked=on.has(i.dataset.id);i.parentNode.classList.toggle('on',i.checked);});
+    const quien={};CRIT.filter(c=>on.has(c.id)).forEach(c=>c.cubre.forEach(k=>{(quien[k]=quien[k]||[]).push(c.id.slice(1));}));
+    const cc=q('#i2l2-casos');cc.textContent='';let n=0;
+    CASOS.forEach((cs,k)=>{const si=!!quien[k];if(si)n++;const d=document.createElement('div');d.className='i2l2-caso'+(si?' si':'');
+      d.innerHTML='<span class="m"></span><span></span>';d.querySelector('.m').textContent=si?'✓':'?';
+      const t=d.children[1];t.textContent=cs[0];const sm=document.createElement('small');sm.textContent=si?'cubre el criterio '+quien[k].join(' y '):cs[1]+': nadie definió qué pasa';t.appendChild(sm);cc.appendChild(d);});
+    const elegidos=CRIT.filter(c=>on.has(c.id));
+    q('#i2l2-gh').textContent=elegidos.length?'Característica: Reservar una cita\n\n'+elegidos.map(c=>c.g.join('\n')).join('\n\n'):'(sin criterios: la historia no se puede comprobar)';
+    let m='Situaciones cubiertas: <b>'+n+' de 10</b> con <b>'+elegidos.length+'</b> criterio'+(elegidos.length===1?'':'s')+'.';
+    if(n<10)m+=' <span class="warn">'+(10-n)+' sin cubrir:</span> en cada una, Bruno decidirá solo qué hace el sistema mientras escribe el código, y Elena no tendrá contra qué probarlo.';
+    else m+=' <span class="ok">Todas cubiertas:</span> cada situación tiene un resultado acordado que Elena puede comprobar.';
+    if(on.has('c8'))m+=' El criterio 8 suena bien pero no cubre ninguna situación: «correctamente» no dice qué resultado esperar.';
+    if(on.has('c2'))m+=' Fíjate en que el criterio 2 cubre también la cita para ayer: un horario en el pasado tiene menos de 2 horas de anticipación.';
+    if(on.has('c5')&&!on.has('c4'))m+=' El criterio 5 cubre tres casos de golpe: una regla general escrita con un ejemplo concreto rinde más que tres casos sueltos.';
+    q('#i2l2-out').innerHTML=m;
+  }
+  q('#i2l2-nada').addEventListener('click',()=>{on.clear();render();});
+  q('#i2l2-feliz').addEventListener('click',()=>{on.clear();on.add('c1');render();});
+  q('#i2l2-todos').addEventListener('click',()=>{on.clear();CRIT.forEach(c=>on.add(c.id));render();});
+  render();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="02-lab-1"]');
+  const q=s=>raiz.querySelector(s);
+  const ACTS=['Buscar un horario','Reservar','Recibir la confirmación','Cancelar o cambiar','Atender en la clínica'];
+  const L=['I','N','V','E','S','T'];
+  const NOM={I:'Independiente',N:'Negociable',V:'Valiosa',E:'Estimable',S:'Pequeña',T:'Comprobable'};
+  /* cada historia: texto, actividad (índice o null), fallas {letra: motivo}, hijas (si se puede dividir) */
+  const H={
+    A:{t:'Como paciente, quiero reservar citas en línea, para no tener que llamar.',act:null,f:{E:'«Reservar citas en línea» es el pedido entero: nadie sabe si es una semana o tres meses.',S:'Incluye buscar, reservar, confirmar y cancelar: no cabe en unos días.',T:'No hay forma de saber cuándo está terminada.'},hijas:['A1','A2','A3']},
+    A1:{t:'Como paciente, quiero ver los horarios libres de un servicio en una fecha, para elegir uno que me convenga.',act:0,f:{}},
+    A2:{t:'Como paciente, quiero reservar un horario libre, para no tener que llamar a la clínica.',act:1,f:{}},
+    A3:{t:'Como paciente, quiero recibir un correo con los datos de mi cita, para tenerlos a mano.',act:2,f:{}},
+    B:{t:'Como paciente, quiero cancelar mi cita hasta 24 horas antes sin cargo, para liberar el horario si no puedo ir.',act:3,f:{}},
+    C:{t:'El sistema debe guardar las citas en una base de datos PostgreSQL.',act:null,f:{N:'Impone una tecnología: es una decisión de diseño, no algo que pida un paciente.',V:'Ningún paciente ni recepcionista gana nada con esto solo: es una tarea técnica.'}},
+    D:{t:'Como recepcionista, quiero ver las citas del día ordenadas por consultorio y hora, para recibir a cada paciente.',act:4,f:{}},
+    E:{t:'Como paciente, quiero que la aplicación sea fácil de usar, para estar contento.',act:null,f:{E:'«Fácil» no dice cuánto trabajo es.',T:'No se puede comprobar: ¿fácil según quién? Es un requisito no funcional; escríbelo con un número («reservar en menos de un minuto desde un celular»).'}},
+    F:{t:'Como paciente, quiero ver los horarios en una tabla de 5 columnas con un botón verde de 40 píxeles arriba a la derecha, para reservar.',act:0,f:{N:'Fija el diseño de la pantalla: no deja nada que conversar.',I:'Choca con la historia de ver horarios: dos historias para lo mismo.'}},
+    G:{t:'Como administrador, quiero gestionar todo lo de las citas, para tener control.',act:null,f:{E:'«Todo lo de las citas» puede ser cualquier cosa.',S:'Es una épica: necesita partirse.',T:'Sin criterios: nadie sabe cuándo termina.'},hijas:['G1','G2','G3']},
+    G1:{t:'Como recepcionista, quiero buscar a un paciente y ver sus citas próximas, para responderle cuando llama.',act:4,f:{}},
+    G2:{t:'Como recepcionista, quiero mover la cita de un paciente a otro horario libre, para atender un pedido por teléfono.',act:3,f:{}},
+    G3:{t:'Como recepcionista, quiero marcar una cita como «no asistió», para saber cuántos horarios se pierden.',act:4,f:{}},
+    Hh:{t:'Como paciente, quiero un recordatorio el día antes de mi cita, para no olvidarla.',act:2,f:{}}
+  };
+  let orden=['A','B','C','D','E','F','G','Hh'];
+  const padre={};const pila=new Set();let sel='A';
+  const pasa=k=>Object.keys(H[k].f).length===0;
+  function dividir(k){const i=orden.indexOf(k);orden.splice(i,1,...H[k].hijas);H[k].hijas.forEach(h=>padre[h]=k);pila.delete(k);sel=H[k].hijas[0];}
+  function unir(k){const p=padre[k];const hs=H[p].hijas;const i=orden.indexOf(hs[0]);orden=orden.filter(x=>!hs.includes(x));orden.splice(i,0,p);hs.forEach(h=>{pila.delete(h);delete padre[h];});sel=p;}
+  function render(){
+    const lista=q('#i2l1-lista');lista.textContent='';
+    orden.forEach(k=>{const h=H[k];const d=document.createElement('div');d.className='i2l1-h'+(k===sel?' sel':'')+(padre[k]?' hija':'');
+      const b=document.createElement('button');b.type='button';b.className='i2l1-txt';b.setAttribute('aria-pressed',String(k===sel));
+      b.innerHTML='<b>'+(padre[k]?'↳':'•')+'</b>';b.appendChild(document.createTextNode(h.t));b.addEventListener('click',()=>{sel=k;render();});
+      const acc=document.createElement('div');acc.className='i2l1-acc';
+      const ag=document.createElement('button');ag.type='button';ag.textContent=pila.has(k)?'En la pila':'Agregar a la pila';ag.setAttribute('aria-pressed',String(pila.has(k)));
+      ag.addEventListener('click',()=>{pila.has(k)?pila.delete(k):pila.add(k);sel=k;render();});acc.appendChild(ag);
+      if(h.hijas){const dv=document.createElement('button');dv.type='button';dv.textContent='Dividir';dv.addEventListener('click',()=>{dividir(k);render();});acc.appendChild(dv);}
+      if(padre[k]&&H[padre[k]].hijas[0]===k){const un=document.createElement('button');un.type='button';un.textContent='Volver a unir';un.addEventListener('click',()=>{unir(k);render();});acc.appendChild(un);}
+      const le=document.createElement('div');le.className='i2l1-letras';le.setAttribute('aria-label','INVEST: '+L.map(x=>x+(h.f[x]?' no':' sí')).join(', '));
+      L.forEach(x=>{const s=document.createElement('span');s.className='i2l1-l'+(h.f[x]?' no':'');s.textContent=x;s.title=NOM[x];le.appendChild(s);});
+      d.appendChild(b);d.appendChild(acc);d.appendChild(le);lista.appendChild(d);});
+    const h=H[sel];const det=q('#i2l1-det');
+    let m='<b>'+(pasa(sel)?'Cumple las seis letras.':'No cumple '+Object.keys(h.f).length+' de 6.')+'</b>';
+    m+='<ul>'+L.map(x=>h.f[x]?'<li class="no"><b>'+x+'</b> '+NOM[x]+': '+h.f[x]+'</li>':'').join('')+'</ul>';
+    if(pasa(sel))m+='<p style="margin:6px 0 0;font-size:.85rem">Tiene rol, objetivo y para qué, cabe en unos días y se le pueden escribir criterios con Dado, Cuando y Entonces. Actividad: <b>'+ACTS[h.act]+'</b>.</p>';
+    else if(h.hijas)m+='<p style="margin:6px 0 0;font-size:.85rem">Es una épica: usa <b>Dividir</b> para partirla en rebanadas verticales.</p>';
+    else m+='<p style="margin:6px 0 0;font-size:.85rem">No se arregla dividiéndola: hay que reescribirla o sacarla de la pila de historias.</p>';
+    det.innerHTML=m;
+    const cub=new Set();let buenas=0,malas=0;
+    pila.forEach(k=>{if(pasa(k)){buenas++;cub.add(H[k].act);}else malas++;});
+    const cob=q('#i2l1-cob');cob.textContent='';
+    ACTS.forEach((a,i)=>{const d=document.createElement('div');d.className='i2l1-act'+(cub.has(i)?' si':'');d.textContent=(cub.has(i)?'✓ ':'○ ')+a;cob.appendChild(d);});
+    let r='En la pila: <b>'+pila.size+'</b> historias, <b>'+buenas+'</b> cumplen INVEST'+(malas?' y <span class="warn">'+malas+' no</span>':'')+'. Actividades cubiertas: <b>'+cub.size+' de 5</b>.';
+    if(cub.size===5&&!malas)r+=' <span class="ok">La pila cubre todo el camino con historias que cumplen INVEST: es una primera entrega posible.</span>';
+    else if(malas)r+=' Una historia que no cumple INVEST en la pila es trabajo que nadie sabe cuándo termina.';
+    else if(pila.size===0)r+=' Agrega historias a la pila; las grandes, divídelas primero.';
+    else r+=' Falta: '+ACTS.filter((a,i)=>!cub.has(i)).join(', ')+'.';
+    q('#i2l1-out').innerHTML=r;
+  }
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Revisión de código · Ingeniería de software · Ingeniería de software</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El oficio de construir software en equipo: del requisito a producción, código limpio, patrones de diseño, manejo de errores, pruebas, arquitectura, revisión de código y programar con IA.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="revision-de-codigo">
+<header class="topbar"><a class="brand" href="index.html">Ingeniería de <b>software</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 10 DE 11</span><h1>Revisión de código y trabajo en equipo</h1><p class="lede">Antes de que el código de una persona llegue a producción, otra persona lo lee. Este capítulo sigue la pull request en la que Bruno Salas agrega la cancelación de citas: sus pruebas pasan y la herramienta de estilo marca una sola cosa, pero esconde cuatro problemas que cobran a quien no debe pagar o callan un error. Vas a ver para qué sirve revisar, cómo se arma una pull request que se puede revisar, qué mira una lista de chequeo, cómo se escribe un comentario que ayuda sin herir y qué acuerdos necesita un equipo para que todo esto no dependa del ánimo del día.</p></header>
+<section><h2>Para qué revisar: errores, conocimiento compartido y estándares</h2><div class="prose"><p>Bruno Salas terminó la cancelación de citas. Corrió las pruebas, todas en verde; corrió Ruff, que marcó una línea; la miró, le pareció un detalle y abrió su pedido de cambio para que el equipo lo revisara. Elena Vidal, la analista de calidad, lo leyó con calma y encontró que el sistema le cobraría la mitad de la consulta a un paciente que cancela con tres días de anticipación. Ninguna prueba lo vio, porque ninguna lo probaba. Ese es el primer motivo para revisar.</p></div><div class="analogia"><b>Imagínalo así</b><p>Un periódico serio no publica una nota sin que la lea alguien más que quien la escribió: el editor. No porque el periodista escriba mal, sino porque quien escribe lee lo que quiso decir, no lo que dijo. El editor encuentra el dato equivocado, la frase que se puede entender al revés y el párrafo que sobra. Y algo más: después de años editando a todo el equipo, sabe lo que pasa en todas las secciones. La revisión de código es el editor del software.</p></div><div class="prose"><p>La <b>revisión de código</b> (<i>code review</i>) es la práctica de que una o varias personas, distintas de quien lo escribió, lean un cambio antes de que entre a la rama principal del proyecto. La idea tiene medio siglo. En 1976, Michael Fagan publicó en IBM la <b>inspección de código</b> (<i>code inspection</i>): reuniones formales, con roles fijos (moderador, lector, autor, inspectores), en las que se leía el código línea por línea con una lista de defectos frecuentes. Funcionaba, pero era lenta y cara, y pocos equipos la sostenían.</p><p>La versión de hoy, que Alberto Bacchelli y Christian Bird llamaron <b>revisión de código moderna</b> (<i>modern code review</i>) en un estudio de 2013 en Microsoft, es informal, asincrónica y se hace con herramientas: el autor publica el cambio, los revisores lo leen cuando pueden y dejan comentarios en las líneas, y se conversa hasta aprobarlo. El estudio observó a 17 desarrolladores, clasificó 570 comentarios de revisión y encuestó a 165 gerentes y 873 programadores. Su hallazgo más citado: aunque encontrar defectos es lo que la gente <b>espera</b> de una revisión, los comentarios sobre defectos fueron una parte pequeña, y lo que la revisión <b>dio</b> fue además transferencia de conocimiento, que el equipo supiera qué estaba cambiando y mejores soluciones a los problemas. También encontró que lo más difícil de revisar es <b>entender</b> el cambio.</p></div><figure class="fig fig-esquema" id="10-diagrama-1"><div class="lienzo"><svg viewBox="0 0 920 380" style="min-width:780px" role="img" aria-label="Lo que da una revisión y lo que dan las herramientas. Al centro, la pull request número 7 de Bruno. A la izquierda, lo que da la revisión entre personas: errores que las pruebas no ven, como el cobro con tres días de anticipación; conocimiento compartido, porque Elena ahora sabe cómo funciona la cancelación y Bruno aprende por qué timedelta.seconds no son los segundos totales; y estándares del equipo, como constantes con nombre en lugar de números sueltos. A la derecha, en gris, lo que hacen solas las herramientas: Ruff, pytest y la cobertura. Abajo, la regla: lo que una herramienta puede comprobar no se discute en la revisión.">
+<defs>
+<marker id="f10d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<text x="190" y="24" class="t t-xs k-apl" text-anchor="middle">LO QUE DA LA REVISIÓN ENTRE PERSONAS</text>
+<text x="770" y="24" class="t t-xs t-m" text-anchor="middle">LO QUE HACEN SOLAS LAS HERRAMIENTAS</text>
+<rect x="370" y="130" width="180" height="84" rx="12" class="c-tra"/>
+<text x="460" y="160" class="t t-xs k-tra" text-anchor="middle">PULL REQUEST #7</text>
+<text x="460" y="182" class="t t-b" text-anchor="middle">Permitir cancelar</text>
+<text x="460" y="200" class="t t-b" text-anchor="middle">una cita</text>
+<rect x="20" y="40" width="320" height="82" rx="10" class="c-apl"/>
+<text x="34" y="62" class="t t-b">① Errores que las pruebas no ven</text>
+<text x="34" y="82" class="t t-s">se cobra la mitad de la consulta a quien</text>
+<text x="34" y="98" class="t t-s">cancela con tres días de anticipación</text>
+<rect x="20" y="136" width="320" height="82" rx="10" class="c-apl"/>
+<text x="34" y="158" class="t t-b">② Conocimiento compartido</text>
+<text x="34" y="178" class="t t-s">Elena ya sabe cómo funciona la cancelación;</text>
+<text x="34" y="194" class="t t-s">Bruno aprende que .seconds no es el total</text>
+<rect x="20" y="232" width="320" height="82" rx="10" class="c-apl"/>
+<text x="34" y="254" class="t t-b">③ Estándares del equipo</text>
+<text x="34" y="274" class="t t-s">constantes con nombre en lugar de números</text>
+<text x="34" y="290" class="t t-s">sueltos; el reloj llega de afuera</text>
+<path d="M370 160L344 90" class="ln" style="stroke-width:2" marker-end="url(#f10d1-a)"/>
+<path d="M370 176H344" class="ln" style="stroke-width:2" marker-end="url(#f10d1-a)"/>
+<path d="M370 192L344 262" class="ln" style="stroke-width:2" marker-end="url(#f10d1-a)"/>
+<rect x="640" y="50" width="260" height="64" rx="10" class="caja"/>
+<text x="656" y="76" class="t t-b t-m">Ruff</text>
+<text x="656" y="96" class="t t-s t-m">formato, imports, except que atrapa todo</text>
+<rect x="640" y="140" width="260" height="64" rx="10" class="caja"/>
+<text x="656" y="166" class="t t-b t-m">pytest</text>
+<text x="656" y="186" class="t t-s t-m">solo las pruebas que alguien escribió</text>
+<rect x="640" y="230" width="260" height="64" rx="10" class="caja"/>
+<text x="656" y="256" class="t t-b t-m">coverage</text>
+<text x="656" y="276" class="t t-s t-m">qué líneas se ejecutaron, no si están bien</text>
+<path d="M550 172H636" class="ln ln-d" marker-end="url(#f10d1-a)"/>
+<text x="594" y="164" class="t t-xs t-m" text-anchor="middle">ANTES</text>
+<rect x="20" y="330" width="880" height="40" rx="10" class="caja"/>
+<text x="460" y="355" class="t t-b" text-anchor="middle">Lo que una herramienta puede comprobar no se discute en la revisión: la atención de la persona va a lo demás.</text>
+</svg></div><figcaption><b>Lo que da una revisión y lo que dan las herramientas.</b> Al centro, la pull request #7 de Bruno. A la izquierda, tres flechas hacia lo que da la revisión entre personas: ① errores que las pruebas no ven (el cobro con tres días de anticipación), ② conocimiento compartido (Elena ahora sabe cómo funciona la cancelación; Bruno aprende por qué <code>timedelta.seconds</code> no son los segundos totales), ③ estándares del equipo (constantes con nombre en lugar de números sueltos). A la derecha, en gris, lo que hacen solas las herramientas antes de que llegue una persona: Ruff (formato e imports, el <code>except</code> que atrapa todo), pytest (las pruebas que existen) y la cobertura. Abajo, la regla: lo que una herramienta puede comprobar no se discute en la revisión.</figcaption></figure><div class="prose"><p>En la práctica, una revisión sirve para tres cosas, en este orden:</p><ul><li><b>Errores</b> que las pruebas y las herramientas no ven: un borde mal resuelto, un caso que nadie probó, una regla de negocio mal entendida. Revisar es más barato cuanto antes se encuentra el error; en el capítulo 1 viste cuánto cuesta el mismo error descubierto en producción.</li><li><b>Conocimiento compartido</b>. Después de revisar la cancelación, Elena sabe cómo funciona, y si Bruno se va de vacaciones alguien puede arreglarla. Y Bruno aprende algo que no sabía. Un código que solo conoce una persona es un riesgo para el equipo.</li><li><b>Estándares</b>. Las decisiones del equipo (los ADR del capítulo 9, las convenciones del capítulo 4) se cumplen porque alguien las mira en cada cambio, no porque estén escritas.</li></ul><p>La guía pública de revisión de Google lo resume en un principio que vale la pena tener a mano: un cambio se aprueba cuando <b>mejora claramente la salud del código</b>, aunque no sea perfecto, porque no existe el código perfecto, solo el código mejor. El revisor no busca que el cambio quede como él lo habría escrito; busca que el proyecto quede mejor que antes. Y hay un último principio, más viejo, que da título al cierre de este capítulo. Gerald Weinberg lo llamó en 1971, en <i>The Psychology of Computer Programming</i>, <b>programación sin ego</b> (<i>egoless programming</i>): el código es del equipo, los errores se buscan en el código y no en la persona, y quien lo escribió es el primer interesado en que se encuentren.</p></div></section>
+<section><h2>Una pull request que se puede revisar: pequeña y con contexto</h2><div class="prose"><p>Un cambio llega a revisión como una <b>pull request</b> (pedido de incorporación de cambios), el nombre que le dio GitHub en 2008; GitLab lo llama <i>merge request</i>. Es un pedido para mezclar una rama con cambios en la rama principal, con un título, una descripción, la lista de archivos cambiados y un espacio para conversar. Antes de que la pull request llegue a una persona, la <b>integración continua</b> (<i>continuous integration</i>, CI) corre sola las pruebas y Ruff en un servidor. Cómo funcionan por dentro las ramas, los <i>commits</i>, las fusiones y la integración continua está en DevOps; aquí importa lo que la hace fácil o difícil de revisar.</p></div><figure class="fig fig-flujo" id="10-diagrama-2"><div class="lienzo"><svg viewBox="0 0 920 520" style="min-width:780px" role="img" aria-label="El flujo de una pull request, con el tiempo hacia abajo. Participantes: Bruno, el autor; el repositorio; la integración continua; y Elena, la revisora. Uno, Bruno crea la rama cancelar-cita y sube sus commits. Dos, abre la pull request 7 con su descripción. Tres, la integración continua corre las pruebas y Ruff y responde en verde con una advertencia. Cuatro, el repositorio avisa a Elena. Cinco, Elena aplica el cambio en una copia, comenta en las líneas y pide cambios. Seis, Bruno responde y sube nuevos commits. Siete, la integración continua vuelve a correr. Ocho, Elena aprueba. Nueve, Bruno fusiona en main. La primera respuesta debería llegar en menos de un día hábil.">
+<defs>
+<marker id="f10d2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="f10d2-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-apl)"/></marker>
+<marker id="f10d2-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-enl)"/></marker>
+</defs>
+<rect x="30" y="14" width="140" height="44" rx="10" class="caja"/>
+<text x="100" y="34" class="t t-b" text-anchor="middle">Bruno</text>
+<text x="100" y="50" class="t t-xs t-m" text-anchor="middle">AUTOR</text>
+<rect x="230" y="14" width="140" height="44" rx="10" class="caja"/>
+<text x="300" y="34" class="t t-b" text-anchor="middle">Repositorio</text>
+<text x="300" y="50" class="t t-xs t-m" text-anchor="middle">RAMA MAIN</text>
+<rect x="430" y="14" width="140" height="44" rx="10" class="caja"/>
+<text x="500" y="34" class="t t-b" text-anchor="middle">CI</text>
+<text x="500" y="50" class="t t-xs t-m" text-anchor="middle">PYTEST Y RUFF</text>
+<rect x="630" y="14" width="140" height="44" rx="10" class="caja"/>
+<text x="700" y="34" class="t t-b" text-anchor="middle">Elena</text>
+<text x="700" y="50" class="t t-xs t-m" text-anchor="middle">REVISORA</text>
+<path d="M100 58V500M300 58V500M500 58V500M700 58V500" class="vida"/>
+<path d="M100 90H296" class="ln s-apl" style="stroke-width:2" marker-end="url(#f10d2-b)"/>
+<text x="110" y="84" class="t t-s">① rama cancelar-cita y commits</text>
+<path d="M100 135H296" class="ln s-apl" style="stroke-width:2" marker-end="url(#f10d2-b)"/>
+<text x="110" y="129" class="t t-s">② abre la pull request #7</text>
+<path d="M300 170H496" class="ln" marker-end="url(#f10d2-a)"/>
+<text x="310" y="164" class="t t-s">③ corre pruebas y Ruff</text>
+<path d="M500 196H304" class="ln s-enl" style="stroke-width:2" marker-end="url(#f10d2-c)"/>
+<text x="490" y="214" class="t t-s" text-anchor="end">verde, 1 advertencia</text>
+<path d="M300 240H696" class="ln" marker-end="url(#f10d2-a)"/>
+<text x="560" y="234" class="t t-s" text-anchor="middle">④ te pidieron revisar #7</text>
+<path d="M700 290H104" class="ln s-apl" style="stroke-width:2;stroke-dasharray:6 3" marker-end="url(#f10d2-b)"/>
+<text x="690" y="284" class="t t-s" text-anchor="end">⑤ comentarios en las líneas: «pedir cambios»</text>
+<path d="M100 335H296" class="ln s-apl" style="stroke-width:2" marker-end="url(#f10d2-b)"/>
+<text x="110" y="329" class="t t-s">⑥ responde y sube commits</text>
+<path d="M300 365H496" class="ln" marker-end="url(#f10d2-a)"/>
+<text x="310" y="359" class="t t-s">⑦ corre otra vez</text>
+<path d="M500 388H304" class="ln s-enl" style="stroke-width:2" marker-end="url(#f10d2-c)"/>
+<text x="490" y="404" class="t t-s" text-anchor="end">verde</text>
+<path d="M700 430H104" class="ln s-enl" style="stroke-width:2" marker-end="url(#f10d2-c)"/>
+<text x="690" y="424" class="t t-s" text-anchor="end">⑧ aprueba</text>
+<path d="M100 470H296" class="ln s-apl" style="stroke-width:2" marker-end="url(#f10d2-b)"/>
+<text x="110" y="464" class="t t-s">⑨ fusiona en main</text>
+<rect x="786" y="125" width="12" height="315" rx="4" class="c-tra"/>
+<rect x="804" y="280" width="12" height="115" rx="4" class="c-apl"/>
+<text x="824" y="140" class="t t-s t-b">revisión</text>
+<text x="824" y="156" class="t t-xs t-m">② A ⑧</text>
+<text x="824" y="296" class="t t-s t-b">una vuelta</text>
+<text x="824" y="312" class="t t-xs t-m">⑤ A ⑦</text>
+<text x="460" y="512" class="t t-s t-m" text-anchor="middle">Acuerdo del equipo: la primera respuesta (④ a ⑤) en menos de un día hábil.</text>
+</svg></div><figcaption><b>El flujo de una pull request, con el tiempo hacia abajo.</b> Cuatro participantes arriba: Bruno (autor), el repositorio, la integración continua (CI) y Elena (revisora). ① Bruno crea la rama <code>cancelar-cita</code> y sube sus <i>commits</i>. ② Abre la pull request #7 con su descripción. ③ La CI corre las pruebas y Ruff, y responde en verde con una advertencia. ④ El repositorio le avisa a Elena. ⑤ Elena lee la descripción, aplica el cambio en una copia y deja comentarios en las líneas, con «pedir cambios». ⑥ Bruno responde cada comentario y sube nuevos <i>commits</i>. ⑦ La CI vuelve a correr. ⑧ Elena aprueba. ⑨ Bruno fusiona en <code>main</code>. A la derecha, dos fases: «revisión» del paso ② al ⑧ y «una vuelta de cambios» del ⑤ al ⑦; el objetivo es que la primera respuesta llegue en menos de un día hábil.</figcaption></figure><div class="prose"><h3>Pequeña</h3><p>La regla más importante es la del tamaño. Una revisión pierde atención rápido: la guía de buenas prácticas de SmartBear, a partir de un estudio con un equipo de programación de Cisco, recomienda revisar <b>no más de 200 a 400 líneas a la vez</b>, a un ritmo de menos de 500 líneas por hora y no más de 60 minutos seguidos, porque por encima de esos números la cantidad de defectos encontrados por línea cae. Son cifras de un estudio de una empresa que vende una herramienta de revisión, así que tómalas como orden de magnitud y no como ley; la experiencia de casi cualquier equipo dice lo mismo: una pull request de 50 líneas recibe comentarios precisos, y una de 2.000 recibe un «se ve bien».</p></div><figure class="fig fig-comparacion" id="10-diagrama-3"><div class="lienzo"><svg viewBox="0 0 920 360" style="min-width:780px" role="img" aria-label="Lo mismo, en una pull request grande y en tres pequeñas. Arriba, una barra larga: cancelar citas, pantalla, correo y cambio de nombres, 1.400 líneas, con pocos comentarios genéricos y el resultado: se aprueba sin entenderla. Abajo, la misma funcionalidad en tres pull requests cortas: renombrar sin cambiar el comportamiento, 120 líneas; cancelar citas con sus pruebas, 90 líneas; pantalla de cancelar, 180 líneas; cada una con comentarios concretos. A la derecha, una escala esquemática sin datos: cuanto más larga la pull request, menos atención recibe cada línea; la guía de SmartBear pone el límite práctico entre 200 y 400 líneas por revisión.">
+<defs>
+<marker id="f10d3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<text x="20" y="28" class="t t-xs t-m">UNA PULL REQUEST GRANDE (EJEMPLO)</text>
+<rect x="20" y="40" width="600" height="44" rx="8" class="d-sis"/>
+<text x="34" y="67" class="t t-s t-b">cancelar citas + pantalla + correo + cambio de nombres · 1.400 líneas</text>
+<text x="34" y="110" class="t t-s t-m">comentarios: «se ve bien», «aprobado»</text>
+<path d="M330 104H426" class="ln" marker-end="url(#f10d3-a)"/>
+<text x="436" y="110" class="t t-s t-b" style="fill:var(--warm)">se aprueba sin entenderla</text>
+<text x="20" y="160" class="t t-xs t-m">LO MISMO EN TRES PEQUEÑAS, UNA TRAS OTRA</text>
+<rect x="20" y="172" width="150" height="44" rx="8" class="c-enl"/>
+<text x="95" y="192" class="t t-s t-b" text-anchor="middle">renombrar</text>
+<text x="95" y="208" class="t t-xs t-m" text-anchor="middle">120 LÍNEAS</text>
+<rect x="186" y="172" width="120" height="44" rx="8" class="c-enl"/>
+<text x="246" y="192" class="t t-s t-b" text-anchor="middle">cancelar</text>
+<text x="246" y="208" class="t t-xs t-m" text-anchor="middle">90 LÍNEAS</text>
+<rect x="322" y="172" width="200" height="44" rx="8" class="c-enl"/>
+<text x="422" y="192" class="t t-s t-b" text-anchor="middle">pantalla de cancelar</text>
+<text x="422" y="208" class="t t-xs t-m" text-anchor="middle">180 LÍNEAS</text>
+<text x="95" y="240" class="t t-xs t-m" text-anchor="middle">SIN CAMBIO DE</text>
+<text x="95" y="253" class="t t-xs t-m" text-anchor="middle">COMPORTAMIENTO</text>
+<text x="246" y="240" class="t t-xs t-m" text-anchor="middle">«justo 24 h:</text>
+<text x="246" y="253" class="t t-xs t-m" text-anchor="middle">¿se cobra?»</text>
+<text x="422" y="240" class="t t-xs t-m" text-anchor="middle">«¿qué ve el paciente</text>
+<text x="422" y="253" class="t t-xs t-m" text-anchor="middle">si la cita no existe?»</text>
+<text x="20" y="290" class="t t-s t-b" style="fill:var(--good)">cada línea se lee de verdad; los comentarios señalan líneas concretas</text>
+<path d="M645 20V330" class="ln ln-d"/>
+<text x="790" y="30" class="t t-xs t-m" text-anchor="middle">ESQUEMA, SIN DATOS</text>
+<path d="M700 60V280H890" class="ln"/>
+<text x="706" y="54" class="t t-xs t-m">ATENCIÓN POR LÍNEA</text>
+<text x="890" y="298" class="t t-xs t-m" text-anchor="end">LÍNEAS DE LA PR</text>
+<path d="M704 70C740 74 760 90 780 140S840 250 886 264" class="ln" style="stroke-width:2.5;stroke:var(--accent)"/>
+<rect x="742" y="60" width="40" height="220" class="c-enl" style="fill-opacity:.35;stroke:none"/>
+<text x="762" y="318" class="t t-xs t-m" text-anchor="middle">200–400</text>
+<text x="790" y="340" class="t t-xs t-m" text-anchor="middle">LÍMITE PRÁCTICO (SMARTBEAR)</text>
+</svg></div><figcaption><b>Lo mismo, en una pull request grande y en tres pequeñas.</b> Arriba, una barra larga: «cancelar citas, pantalla, correo y cambio de nombres: 1.400 líneas», con comentarios genéricos («se ve bien») y una flecha a «se aprueba sin entenderla». Abajo, la misma funcionalidad partida en tres barras cortas una tras otra: «renombrar sin cambiar el comportamiento: 120 líneas», «cancelar citas con sus pruebas: 90 líneas» y «pantalla de cancelar: 180 líneas», cada una con comentarios concretos en líneas concretas. A la derecha, una escala esquemática, sin datos: cuanto más larga la pull request, menos atención recibe cada línea; la guía de SmartBear pone el límite práctico entre 200 y 400 líneas por revisión.</figcaption></figure><div class="prose"><p>Partir un cambio grande es un oficio en sí mismo. Las formas más comunes:</p><ul><li><b>Primero el orden, después el cambio</b>: una pull request que solo renombra o reorganiza (una refactorización del capítulo 4, sin cambiar comportamiento, con las pruebas iguales) y otra que agrega la funcionalidad. Mezcladas, el revisor no distingue qué cambia el comportamiento y qué no.</li><li><b>Por capas o por partes</b>: la regla de negocio con sus pruebas, después la pantalla, después el correo.</li><li><b>Detrás de un interruptor</b>: la funcionalidad entra apagada en varias pull requests pequeñas y se enciende al final (las <i>feature flags</i> están en DevOps).</li></ul><p>La pull request #7 de Bruno es un buen ejemplo de tamaño: 29 líneas nuevas, una función y dos pruebas. La pantalla y el correo van en otras.</p><h3>Con contexto</h3><p>Lo segundo que necesita el revisor es entender <b>por qué</b> existe el cambio, antes de leer el <b>cómo</b>. El código dice lo que hace; no dice qué problema resuelve, qué alternativas se descartaron ni cómo se prueba. Eso va en la descripción. La de Bruno, en <code>cap10_revision_de_codigo/pr/descripcion.md</code>, tiene las cuatro partes que casi todas las plantillas piden:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln"># Pull request #7: Permitir cancelar una cita</span>
+<span class="ln"></span>
+<span class="ln">## Qué cambia</span>
+<span class="ln">Agrega Agenda.cancelar(id, ahora), que marca la cita como cancelada y devuelve el cargo …</span>
+<span class="ln"></span>
+<span class="ln">## Por qué</span>
+<span class="ln">Historia del tablero: «Como paciente quiero cancelar mi cita para liberar la hora si no puedo ir».</span>
+<span class="ln">Criterios de aceptación de Elena Vidal: …</span>
+<span class="ln"></span>
+<span class="ln">## Cómo probarlo</span>
+<span class="ln">python -m pytest cap10_revision_de_codigo/test_agenda.py</span>
+<span class="ln"></span>
+<span class="ln">## Qué no incluye</span>
+<span class="ln">La pantalla de cancelar y el correo de aviso van en otras pull requests.</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Los criterios de aceptación del capítulo 2 son oro en una descripción: el revisor los usa como lista de lo que el código tiene que cumplir. Y el «qué no incluye» evita comentarios inútiles del tipo «¿y la pantalla?».</p><p>Por último, el cambio mismo se lee como un <b>diff</b> (diferencias): el formato con que Git muestra qué líneas se quitaron y cuáles se agregaron. Cada archivo empieza con <code>--- a/…</code> (la versión de antes) y <code>+++ b/…</code> (la de después); cada tramo empieza con una línea como <code>@@ -52,3 +52,19 @@</code>, que dice que el tramo empieza en la línea 52 y pasa de 3 líneas a 19; y después cada línea lleva un signo: <code>+</code> si se agregó, <code>-</code> si se quitó y un espacio si es contexto que no cambió. Es lo que ves en la pestaña de archivos de cualquier pull request, y lo que trae el proyecto en <code>pr/pr-7-cancelar-cita.diff</code>.</p></div></section>
+<section><h2>La lista de chequeo del revisor</h2><div class="prose"><p>Leer un cambio sin un orden lleva a dos errores: perder media hora discutiendo el nombre de una variable y no ver que la función cobra mal. Una <b>lista de chequeo</b> (<i>checklist</i>) corta, en orden de importancia, hace que lo grave se mire primero. La del proyecto, en <code>cap10_revision_de_codigo/lista_de_chequeo.md</code>, tiene siete bloques:</p><ol class="steps"><li><span><b>Contexto</b>: ¿entiendo qué problema resuelve y por qué? ¿El tamaño permite revisarla con atención?</span></li><li><span><b>Funciona</b>: ¿cumple todos los criterios de aceptación? ¿Qué pasa en los bordes (justo en el límite, vacío, cero, la hora exacta)? ¿Qué pasa cuando algo falla: avisa o se calla?</span></li><li><span><b>Pruebas</b>: ¿hay una prueba por criterio y por borde? ¿Fallarían si el código estuviera mal?</span></li><li><span><b>Diseño</b>: ¿sigue las decisiones registradas? ¿Se puede probar sin trucos (el reloj, la red o la base llegan de afuera)? ¿Las reglas de negocio vienen de su fuente o son números mágicos?</span></li><li><span><b>Legibilidad</b>: ¿los nombres explican? ¿Se entiende sin preguntarle al autor?</span></li><li><span><b>Seguridad y datos</b>: ¿expone datos de pacientes en mensajes o registros? ¿Valida lo que llega de afuera?</span></li><li><span><b>Cierre</b>: ¿quedó código de depuración? ¿Hay que actualizar documentación, un ADR o el README?</span></li></ol></div><figure class="fig fig-esquema" id="10-diagrama-4"><div class="lienzo"><svg viewBox="0 0 920 420" style="min-width:780px" role="img" aria-label="La lista de chequeo como un embudo, de lo que más importa a lo que menos: contexto, funciona, pruebas, diseño, legibilidad, seguridad y datos, cierre. Cada franja con una pregunta de ejemplo de la pull request 7: ¿entiendo qué resuelve y por qué?, ¿justo 24 horas antes se cobra?, ¿hay prueba del caso sin cargo?, ¿de dónde sale el 0.5?, ¿qué es c?, ¿se imprime algo del paciente?, ¿quedó un print? A la derecha, separado, lo que hace la máquina antes: formato e imports con Ruff, las pruebas que existen con pytest y la cobertura con coverage. La atención de la persona va de arriba hacia abajo.">
+<defs>
+<marker id="f10d4-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<path d="M14 30V390" class="ln" style="stroke-width:2.5" marker-end="url(#f10d4-a)"/>
+<text x="24" y="404" class="t t-xs t-m">LA ATENCIÓN VA DE ARRIBA HACIA ABAJO</text>
+<rect x="40" y="20" width="620" height="44" rx="8" class="c-apl"/>
+<text x="56" y="47" class="t t-b">1 · Contexto</text>
+<text x="230" y="47" class="t t-s">¿entiendo qué resuelve y por qué?</text>
+<rect x="60" y="72" width="580" height="44" rx="8" class="c-apl"/>
+<text x="76" y="99" class="t t-b">2 · Funciona</text>
+<text x="230" y="99" class="t t-s">¿justo 24 horas antes se cobra?</text>
+<rect x="80" y="124" width="540" height="44" rx="8" class="c-apl"/>
+<text x="96" y="151" class="t t-b">3 · Pruebas</text>
+<text x="230" y="151" class="t t-s">¿hay prueba del caso sin cargo?</text>
+<rect x="100" y="176" width="500" height="44" rx="8" class="c-tra"/>
+<text x="116" y="203" class="t t-b">4 · Diseño</text>
+<text x="230" y="203" class="t t-s">¿de dónde sale el 0.5?</text>
+<rect x="120" y="228" width="460" height="44" rx="8" class="c-tra"/>
+<text x="136" y="255" class="t t-b">5 · Legibilidad</text>
+<text x="260" y="255" class="t t-s">¿qué es c?</text>
+<rect x="140" y="280" width="420" height="44" rx="8" class="c-tra"/>
+<text x="156" y="307" class="t t-b">6 · Seguridad</text>
+<text x="270" y="307" class="t t-s">¿sale algo del paciente?</text>
+<rect x="160" y="332" width="380" height="44" rx="8" class="caja"/>
+<text x="176" y="359" class="t t-b">7 · Cierre</text>
+<text x="270" y="359" class="t t-s">¿quedó un print?</text>
+<path d="M690 20V380" class="ln ln-d"/>
+<text x="800" y="40" class="t t-xs t-m" text-anchor="middle">LO HACE LA MÁQUINA ANTES</text>
+<rect x="710" y="60" width="190" height="56" rx="8" class="caja"/>
+<text x="805" y="84" class="t t-b t-m" text-anchor="middle">Ruff</text>
+<text x="805" y="102" class="t t-s t-m" text-anchor="middle">formato e imports</text>
+<rect x="710" y="132" width="190" height="56" rx="8" class="caja"/>
+<text x="805" y="156" class="t t-b t-m" text-anchor="middle">pytest</text>
+<text x="805" y="174" class="t t-s t-m" text-anchor="middle">las pruebas que existen</text>
+<rect x="710" y="204" width="190" height="56" rx="8" class="caja"/>
+<text x="805" y="228" class="t t-b t-m" text-anchor="middle">coverage</text>
+<text x="805" y="246" class="t t-s t-m" text-anchor="middle">qué líneas corrieron</text>
+<text x="805" y="290" class="t t-s t-m" text-anchor="middle">esto no se discute</text>
+<text x="805" y="306" class="t t-s t-m" text-anchor="middle">en los comentarios</text>
+</svg></div><figcaption><b>La lista de chequeo como un embudo, de lo que más importa a lo que menos.</b> Siete franjas apiladas, la más ancha arriba: contexto, funciona, pruebas, diseño, legibilidad, seguridad y datos, cierre. A la izquierda de cada franja, una pregunta de ejemplo de la pull request #7 («¿justo 24 horas antes se cobra?», «¿hay prueba del caso sin cargo?», «¿de dónde sale el 0.5?»). A la derecha, una columna gris separada, «lo hace la máquina antes»: formato e imports (Ruff), las pruebas que existen (pytest), la cobertura (coverage). Una flecha indica que la atención de la persona va de arriba hacia abajo y que lo de la columna gris no se discute en los comentarios.</figcaption></figure><div class="prose"><p>Fíjate en lo que <b>no</b> está en la lista: el formato, el orden de los imports, el largo de las líneas, las comillas simples o dobles. Eso lo decide una herramienta antes de que llegue una persona (Ruff, como en el capítulo 4, o el formateador de cada lenguaje) y la integración continua lo hace cumplir. Discutir formato en una revisión gasta la atención del revisor y la paciencia del autor en lo que una máquina hace sola.</p><p>Con la lista en la mano, la pull request #7 se revisa rápido. El <b>contexto</b> es claro: la descripción trae la historia y los criterios. En <b>funciona</b>, el segundo criterio dice «24 horas o más, sin cargo», y el código compara con <code>horas &gt; 24</code>: justo 24 horas antes se cobra. Peor, la cuenta usa <code>(c.inicio - ahora).seconds</code>, que en Python no es el total de segundos, sino solo los que sobran después de los días: con tres días y dos horas de anticipación da dos horas, y se cobra. Y el tercer criterio pide avisar si la cita no existe, pero un <code>except Exception: return 0</code> se traga el error y devuelve «sin cargo». En <b>pruebas</b>, las dos de Bruno prueban un solo caso con cargo; ninguna prueba el caso sin cargo, que es justo donde está el error. En <b>diseño</b>, <code>datetime.now()</code> dentro de la función obliga a las pruebas a depender del reloj, y el 24 y el 0.5 son reglas de negocio escritas como números sueltos. En <b>cierre</b>, quedó un <code>print</code>.</p></div><div class="lab" id="10-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Una pull request para revisar: marca los problemas con la lista de chequeo y compara con la revisión de referencia</h3></div><p class="hint">Toca una línea del diff de la pull request #7 y elige qué punto de la lista de chequeo falla y si bloquea o no. Puedes marcar todas las líneas que quieras. Cuando termines, compara con la revisión de Elena Vidal: el laboratorio muestra qué encontraste, qué se te pasó y qué marcaste de más, con la explicación de cada caso. Empieza por los problemas que bloquean.</p><style>
+[id="10-lab-1"] .rv-rot{font:600 .74rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+[id="10-lab-1"] .rv-diff{border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden}
+[id="10-lab-1"] .rv-arch{font:600 .78rem var(--f-mono);padding:6px 10px;background:var(--paper);border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+[id="10-lab-1"] .rv-lin{display:grid;grid-template-columns:3.2em 1.2em 1fr auto;gap:0 6px;align-items:start;width:100%;text-align:left;border:0;border-bottom:1px solid var(--grid);border-radius:0;background:transparent;padding:3px 8px;font:400 .8rem/1.5 var(--f-mono);color:var(--ink);cursor:pointer;min-height:0}
+[id="10-lab-1"] .rv-lin:hover{background:var(--accent-soft)}
+[id="10-lab-1"] .rv-lin[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:-2px;background:var(--accent-soft)}
+[id="10-lab-1"] .rv-lin .rv-n{color:var(--muted);text-align:right}
+[id="10-lab-1"] .rv-lin .rv-s{color:var(--good);font-weight:700}
+[id="10-lab-1"] .rv-lin code{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:none;padding:0}
+[id="10-lab-1"] .rv-lin.rv-ctx .rv-s{color:var(--muted)}
+[id="10-lab-1"] .rv-tag{font:600 .66rem var(--f-display);letter-spacing:.04em;text-transform:uppercase;border-radius:6px;padding:1px 6px;background:var(--accent);color:var(--card);white-space:nowrap}
+[id="10-lab-1"] .rv-tag.rv-bl{background:var(--warm)}
+[id="10-lab-1"] .rv-lin.rv-ok{background:var(--good-soft)}
+[id="10-lab-1"] .rv-lin.rv-falta{background:var(--warm-soft)}
+[id="10-lab-1"] .rv-lin.rv-demas{opacity:.7;text-decoration:line-through}
+[id="10-lab-1"] .rv-panel{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--paper);display:grid;gap:8px}
+[id="10-lab-1"] .rv-sel{font:400 .8rem/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+[id="10-lab-1"] ul.rv-res{margin:0;padding-left:20px;font-size:.88rem;line-height:1.5;display:grid;gap:4px}
+[id="10-lab-1"] code,[id="10-lab-1"] pre,[id="10-lab-1"] button,[id="10-lab-1"] button *{font-variant-ligatures:none!important}
+</style>
+<p class="hint">Las líneas con <code>+</code> son las que agrega la pull request; las demás son contexto. El número es la línea del archivo después del cambio.</p>
+<div class="rv-diff" id="rv-diff"></div>
+<div class="rv-panel" id="rv-panel">
+  <span class="rv-rot">Línea elegida</span>
+  <pre class="rv-sel" id="rv-sel">Toca una línea del diff.</pre>
+  <span class="rv-rot">¿Qué punto de la lista falla?</span>
+  <div class="btns" id="rv-cat" role="group" aria-label="Punto de la lista de chequeo"></div>
+  <span class="rv-rot">¿Bloquea la aprobación?</span>
+  <div class="btns" id="rv-bl" role="group" aria-label="Bloquea">
+    <button type="button" data-b="1" aria-pressed="false">Sí, bloquea</button>
+    <button type="button" data-b="0" aria-pressed="false">No bloquea</button>
+  </div>
+</div>
+<div class="btns">
+  <button type="button" class="primary" id="rv-comparar">Comparar con la revisión de referencia</button>
+  <button type="button" id="rv-reiniciar">Reiniciar</button>
+</div>
+<ul class="rv-res" id="rv-res" aria-live="polite"></ul>
+<div class="readout texto" id="rv-out" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Aplica la pull request en una copia y revísala con pruebas</h3></div><p>Vas a aplicar el diff de Bruno en una copia de la carpeta del capítulo, a ver todo en verde, y a correr las pruebas que pide la revisión. Necesitas el proyecto <code>citas-ejemplo</code> con su entorno virtual activado y Git instalado (solo para <code>git apply</code>; no hace falta un repositorio). Desde la raíz del proyecto:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>New-Item -ItemType Directory ..\revision-pr</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Copy-Item -Recurse cap10_revision_de_codigo ..\revision-pr\</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd ..\revision-pr</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>git apply cap10_revision_de_codigo/pr/pr-7-cancelar-cita.diff</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pytest cap10_revision_de_codigo/test_agenda.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m ruff check cap10_revision_de_codigo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pytest cap10_revision_de_codigo/rojo_revision.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>mkdir ../revision-pr</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cp -r cap10_revision_de_codigo ../revision-pr/</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd ../revision-pr</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>git apply cap10_revision_de_codigo/pr/pr-7-cancelar-cita.diff</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pytest cap10_revision_de_codigo/test_agenda.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m ruff check cap10_revision_de_codigo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pytest cap10_revision_de_codigo/rojo_revision.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Antes de correr nada, abre <code>cap10_revision_de_codigo/agenda.py</code> en la copia y lee el método <code>cancelar</code> (líneas 56 a 70) con la lista de chequeo. Anota lo que encuentres.</span></li><li><span>Corre las pruebas de Bruno y Ruff. Lee lo que dice cada uno.</span></li><li><span>Corre <code>rojo_revision.py</code> y lee los cuatro fallos.</span></li><li><span>Compara tus notas con <code>revision_de_referencia.md</code>. Al terminar, vuelve a <code>citas-ejemplo</code> y borra la copia (<code>revision-pr</code>), como indica el <code>README.md</code> del capítulo.</span></li></ol><p><b>Qué observar:</b> <code>git apply</code> no imprime nada si todo sale bien. Las pruebas de Bruno dan <code>5 passed</code> y Ruff marca una sola cosa, <code>BLE001 Do not catch blind exception</code>, en la línea 69: con eso, alguien que no revisa aprobaría. Las pruebas de la revisión dan <code>4 failed</code>: dos con <code>assert 12.5 == 0</code> (se cobra con tres días y con justo 24 horas de anticipación) y dos con <code>DID NOT RAISE</code> (cancelar una cita que no existe o cancelarla dos veces no avisa). Ruff vio uno de los cuatro problemas que bloquean; los otros tres los encuentra una persona que lee con la lista y escribe la prueba que falta. La versión corregida está en <code>agenda_revisada.py</code>, con esas pruebas en verde.</p></div></section>
+<section><h2>Comentar sin herir: qué decir y cómo</h2><div class="prose"><p>Encontrar el problema es la mitad del trabajo de revisar; la otra mitad es decirlo de forma que el autor lo entienda, lo arregle y quiera volver a pedir revisión. Un comentario puede tener toda la razón y aun así hacer daño, y un equipo donde las revisiones duelen termina con pull requests que se esconden, se abren tarde o se aprueban sin leer.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en dos entrenadores que ven el mismo error de un jugador. Uno le grita desde la banda: «¡otra vez, eso está mal!». El otro, en el descanso, le muestra el video: «en esta jugada te quedaste quieto; si te mueves a la izquierda, te queda el pase libre». Los dos vieron lo mismo. Solo el segundo consiguió que la próxima jugada salga mejor.</p></div><div class="prose"><p>Cinco hábitos cambian casi todo:</p><ul><li><b>Habla del código, no de la persona.</b> «Aquí <code>seconds</code> descarta los días» en lugar de «no sabes usar <code>timedelta</code>». La guía de Google lo pide expresamente: el comentario va sobre el código; el desarrollador no está en revisión.</li><li><b>Explica por qué.</b> «Tiene que ser <code>&gt;=</code>: el criterio dice 24 horas o más» se discute y se aprende; «cámbialo a <code>&gt;=</code>» solo se obedece.</li><li><b>Propón, o pregunta.</b> Una sugerencia concreta («¿y si comparamos con <code>timedelta(hours=24)</code>?») ayuda más que señalar el problema y dejar al autor solo. Y cuando no estás seguro, pregunta de verdad: «¿qué pasa si la cita no existe?» a veces descubre algo que tú no sabías.</li><li><b>Di qué bloquea y qué no.</b> El autor necesita saber qué es obligatorio para aprobar y qué es una preferencia. Sin esa marca, todo parece igual de grave, o igual de opcional.</li><li><b>Reconoce lo que está bien.</b> Una descripción clara, una prueba bien pensada. La gente aprende también de lo que hace bien, y un comentario positivo hace que los críticos se lean como lo que son: ayuda.</li></ul><p>Para la cuarta regla hay una convención pública que muchos equipos adoptan, <b>Conventional Comments</b> (comentarios convencionales): cada comentario empieza con una etiqueta y, si hace falta, una decoración, con la forma <code>etiqueta (decoración): asunto</code>. Las etiquetas más usadas son <code>praise</code> (algo bueno), <code>issue</code> (un problema concreto), <code>suggestion</code> (una mejora propuesta), <code>question</code> (una duda), <code>nitpick</code> (un detalle de gusto), <code>todo</code> (un cambio pequeño necesario) y <code>thought</code> (una idea que surgió); las decoraciones, <code>(blocking)</code>, <code>(non-blocking)</code> e <code>(if-minor)</code>. La guía de Google usa una versión más corta con los prefijos «Nit:», «Optional:» y «FYI:».</p></div><figure class="fig fig-comparacion" id="10-diagrama-5"><div class="lienzo"><svg viewBox="0 0 920 400" style="min-width:780px" role="img" aria-label="El mismo hallazgo, dicho de dos formas. A la izquierda, el comentario que hiere: ¿En serio? .seconds está mal, esto ni lo probaste. Le falta: no dice por qué, no propone nada, no dice si bloquea y habla de la persona. A la derecha, el mismo hallazgo con sus partes: la etiqueta y la decoración, issue blocking; el asunto, .seconds no es el total de segundos; el porqué, descarta los días: con tres días y dos horas da 7.200 y se cobra; la propuesta, comparar con timedelta de 24 horas; y la prueba que lo muestra, test_sin_cargo_si_faltan_tres_dias.">
+<rect x="20" y="20" width="380" height="360" rx="12" class="d-sis" style="fill-opacity:.5"/>
+<text x="210" y="46" class="t t-xs k-sis" text-anchor="middle">EL COMENTARIO QUE HIERE</text>
+<rect x="40" y="62" width="340" height="80" rx="8" class="caja"/>
+<text x="56" y="92" class="t t-s">¿En serio? .seconds está mal,</text>
+<text x="56" y="112" class="t t-s">esto ni lo probaste.</text>
+<text x="56" y="176" class="t t-s t-b">Lo que le falta:</text>
+<text x="56" y="204" class="t t-s"><tspan style="fill:var(--warm)">✕</tspan> no dice por qué está mal</text>
+<text x="56" y="228" class="t t-s"><tspan style="fill:var(--warm)">✕</tspan> no propone nada</text>
+<text x="56" y="252" class="t t-s"><tspan style="fill:var(--warm)">✕</tspan> no dice si bloquea</text>
+<text x="56" y="276" class="t t-s"><tspan style="fill:var(--warm)">✕</tspan> habla de la persona («ni lo probaste»)</text>
+<text x="56" y="330" class="t t-s t-m">Resultado probable: Bruno se defiende,</text>
+<text x="56" y="348" class="t t-s t-m">o arregla sin entender.</text>
+<rect x="420" y="20" width="480" height="360" rx="12" class="c-enl" style="fill-opacity:.5"/>
+<text x="660" y="46" class="t t-xs k-enl" text-anchor="middle">EL MISMO HALLAZGO, ÚTIL</text>
+<rect x="440" y="62" width="440" height="240" rx="8" class="caja"/>
+<text x="456" y="90" class="t t-s t-mono t-b k-enl">issue (blocking):</text>
+<text x="456" y="112" class="t t-s">.seconds no es el total de segundos.</text>
+<text x="456" y="146" class="t t-s">Descarta los días: con tres días y dos horas</text>
+<text x="456" y="164" class="t t-s">da 7.200, o sea 2 horas, y se cobra.</text>
+<text x="456" y="198" class="t t-s">¿Comparamos con timedelta(hours=24)?</text>
+<text x="456" y="232" class="t t-s">Lo muestra la prueba</text>
+<text x="456" y="250" class="t t-s t-mono">test_sin_cargo_si_faltan_tres_dias</text>
+<text x="456" y="272" class="t t-s">de rojo_revision.py.</text>
+<text x="456" y="326" class="t t-xs t-m">ETIQUETA · ASUNTO · PORQUÉ · PROPUESTA · PRUEBA</text>
+<text x="456" y="352" class="t t-s t-m">Resultado probable: se arregla y se aprende.</text>
+</svg></div><figcaption><b>El mismo hallazgo, dicho de dos formas.</b> A la izquierda, en naranja, el comentario que hiere: «¿En serio? <code>.seconds</code> está mal, esto ni lo probaste.» Debajo, lo que le falta, tachado en una lista: no dice por qué, no propone nada, no dice si bloquea, habla de la persona. A la derecha, en verde, el mismo hallazgo con sus partes rotuladas: la etiqueta y la decoración, <code>issue (blocking):</code>; el asunto, «<code>.seconds</code> no es el total de segundos»; el porqué, «descarta los días: con tres días y dos horas da 7.200, y se cobra»; la propuesta, «compara con <code>timedelta(hours=24)</code>»; y la prueba que lo muestra, <code>test_sin_cargo_si_faltan_tres_dias</code>.</figcaption></figure><div class="prose"><p>La revisión de referencia del proyecto (<code>revision_de_referencia.md</code>) está escrita así. Empieza con un <code>praise</code> por la descripción, sigue con cuatro <code>issue (blocking)</code> con su porqué y su propuesta, dos <code>suggestion</code>, un <code>todo</code> por el <code>print</code>, un <code>nitpick (non-blocking)</code> sobre los nombres <code>id</code> y <code>c</code>, y termina con un veredicto claro: pedir cambios, y cuáles bloquean.</p><p>Del otro lado también hay oficio. Para quien <b>recibe</b> la revisión: el comentario es sobre el código, no sobre ti; responde cada uno, aunque sea con «hecho» o con por qué no estás de acuerdo; si una conversación se alarga en el texto, una llamada de diez minutos la resuelve; y agradece lo que encontraron, porque cada error que aparece en la revisión es uno que no apareció con un paciente.</p></div><div class="lab" id="10-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Reescribe comentarios de revisión: del tono que hiere al que ayuda</h3></div><p class="hint">Elige uno de los comentarios duros de una revisión de la reserva de citas y arma su versión útil pieza por pieza: la etiqueta, si bloquea, el asunto, el porqué y la propuesta. El laboratorio muestra cómo queda el comentario y revisa cinco señales: si habla del código o de la persona, si explica, si propone, si dice si bloquea y si el tono suma. Compara al final con la versión de referencia.</p><style>
+[id="10-lab-2"] .cm-rot{font:600 .74rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+[id="10-lab-2"] .cm-duro{border-left:4px solid var(--warm);background:var(--warm-soft);padding:8px 12px;border-radius:0 8px 8px 0;font-size:.95rem}
+[id="10-lab-2"] .cm-paso{display:grid;gap:6px}
+[id="10-lab-2"] .cm-paso .btns button{text-align:left}
+[id="10-lab-2"] .cm-vista{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;display:grid;gap:4px}
+[id="10-lab-2"] .cm-vista p{margin:0;font-size:.95rem;line-height:1.45}
+[id="10-lab-2"] .cm-vista .cm-et{font:600 .85rem var(--f-mono);color:var(--good)}
+[id="10-lab-2"] ul.cm-checks{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:.9rem}
+[id="10-lab-2"] ul.cm-checks li{display:flex;gap:8px;align-items:baseline}
+[id="10-lab-2"] .cm-si{color:var(--good);font-weight:700}
+[id="10-lab-2"] .cm-no{color:var(--warm);font-weight:700}
+[id="10-lab-2"] .cm-ref{border-left:4px solid var(--good);background:var(--good-soft);padding:8px 12px;border-radius:0 8px 8px 0;font-size:.92rem}
+[id="10-lab-2"] code,[id="10-lab-2"] pre,[id="10-lab-2"] button,[id="10-lab-2"] button *{font-variant-ligatures:none!important}
+</style>
+<div class="cm-paso">
+  <span class="cm-rot">1. El comentario duro</span>
+  <div class="btns" id="cm-casos" role="group" aria-label="Comentario para reescribir"></div>
+  <div class="cm-duro" id="cm-duro"></div>
+</div>
+<div class="cm-paso"><span class="cm-rot">2. Etiqueta</span><div class="btns" id="cm-et" role="group" aria-label="Etiqueta"></div></div>
+<div class="cm-paso"><span class="cm-rot">3. ¿Bloquea?</span><div class="btns" id="cm-dec" role="group" aria-label="Decoración"></div></div>
+<div class="cm-paso"><span class="cm-rot">4. El asunto</span><div class="btns" id="cm-asu" role="group" aria-label="Asunto"></div></div>
+<div class="cm-paso"><span class="cm-rot">5. El porqué</span><div class="btns" id="cm-por" role="group" aria-label="Porqué"></div></div>
+<div class="cm-paso"><span class="cm-rot">6. La propuesta</span><div class="btns" id="cm-pro" role="group" aria-label="Propuesta"></div></div>
+<div class="cm-paso">
+  <span class="cm-rot">Así queda tu comentario</span>
+  <div class="cm-vista" id="cm-vista"></div>
+  <ul class="cm-checks" id="cm-checks"></ul>
+</div>
+<div class="btns"><button type="button" id="cm-verref">Ver la versión de referencia</button></div>
+<div class="cm-ref" id="cm-ref" hidden></div>
+<div class="readout texto" id="cm-out" aria-live="polite"></div></div></section>
+<section><h2>Acuerdos de equipo: definición de terminado, convenciones y documentación</h2><div class="prose"><p>Todo lo anterior funciona mejor si no depende del ánimo de cada revisor. Un equipo deja por escrito unos pocos <b>acuerdos de trabajo</b> (<i>working agreements</i>) y los revisa de vez en cuando. Tres importan especialmente para la revisión.</p><p><b>La definición de terminado</b> (<i>Definition of Done</i>). La Guía de Scrum de 2020 la define como la descripción formal del estado del incremento cuando cumple las medidas de calidad que el producto necesita, y agrega que lo que no la cumple no se puede entregar ni mostrar en la revisión del sprint. Es una lista que vale para <b>todas</b> las historias, distinta de los criterios de aceptación, que son de cada una. La del equipo de reservas podría ser:</p><ul><li>Cumple los criterios de aceptación de la historia, con una prueba por criterio.</li><li><code>python -m pytest</code> y <code>python -m ruff check</code> pasan en la integración continua.</li><li>Una persona distinta del autor revisó y aprobó la pull request.</li><li>Si cambió una decisión de arquitectura, hay un ADR (capítulo 9); si cambió cómo se usa, el README lo dice.</li><li>No hay datos de pacientes reales en el código, en las pruebas ni en los registros.</li></ul></div><figure class="fig fig-esquema" id="10-diagrama-6"><div class="lienzo"><svg viewBox="0 0 920 380" style="min-width:780px" role="img" aria-label="La definición de terminado del equipo, separada en lo que comprueba la máquina y lo que comprueba una persona. La integración continua comprueba en cada pull request que las pruebas pasan con pytest, que el estilo pasa con Ruff y que la cobertura no bajó. Una persona comprueba en la revisión que cumple los criterios de aceptación, que hay una prueba por criterio y por borde, que hay ADR si cambió la arquitectura, que el README está al día y que no hay datos reales de pacientes. Abajo, el acuerdo de tiempos: primera respuesta en menos de un día hábil, una aprobación como mínimo y fusiona el autor.">
+<text x="460" y="26" class="t t-b" text-anchor="middle">Definición de terminado del equipo de reservas</text>
+<rect x="20" y="44" width="420" height="230" rx="12" class="caja"/>
+<text x="40" y="72" class="t t-xs t-m">LO COMPRUEBA LA INTEGRACIÓN CONTINUA</text>
+<text x="40" y="88" class="t t-xs t-m">EN CADA PULL REQUEST</text>
+<g class="t t-s">
+<rect x="40" y="110" width="16" height="16" rx="3" class="c-enl"/><text x="44" y="123" class="t t-s t-b k-enl">✓</text><text x="66" y="123" class="t t-s">las pruebas pasan (pytest)</text>
+<rect x="40" y="146" width="16" height="16" rx="3" class="c-enl"/><text x="44" y="159" class="t t-s t-b k-enl">✓</text><text x="66" y="159" class="t t-s">el estilo pasa (Ruff)</text>
+<rect x="40" y="182" width="16" height="16" rx="3" class="c-enl"/><text x="44" y="195" class="t t-s t-b k-enl">✓</text><text x="66" y="195" class="t t-s">la cobertura no bajó (coverage)</text>
+</g>
+<text x="40" y="250" class="t t-s t-m">si algo falla, la pull request no se puede fusionar</text>
+<rect x="480" y="44" width="420" height="230" rx="12" class="c-tra" style="fill-opacity:.5"/>
+<text x="500" y="72" class="t t-xs k-tra">LO COMPRUEBA UNA PERSONA</text>
+<text x="500" y="88" class="t t-xs k-tra">EN LA REVISIÓN</text>
+<rect x="500" y="110" width="16" height="16" rx="3" class="caja"/><text x="526" y="123" class="t t-s">cumple los criterios de aceptación</text>
+<rect x="500" y="140" width="16" height="16" rx="3" class="caja"/><text x="526" y="153" class="t t-s">una prueba por criterio y por borde</text>
+<rect x="500" y="170" width="16" height="16" rx="3" class="caja"/><text x="526" y="183" class="t t-s">ADR si cambió la arquitectura (cap. 9)</text>
+<rect x="500" y="200" width="16" height="16" rx="3" class="caja"/><text x="526" y="213" class="t t-s">el README está al día</text>
+<rect x="500" y="230" width="16" height="16" rx="3" class="caja"/><text x="526" y="243" class="t t-s">no hay datos reales de pacientes</text>
+<rect x="20" y="294" width="880" height="70" rx="12" class="c-apl" style="fill-opacity:.4"/>
+<text x="40" y="318" class="t t-xs k-apl">ACUERDO DE TIEMPOS Y PERMISOS</text>
+<text x="40" y="344" class="t t-s">primera respuesta en menos de un día hábil · al menos una aprobación de alguien que no es el autor · fusiona el autor</text>
+</svg></div><figcaption><b>La definición de terminado del equipo, separada en lo que comprueba la máquina y lo que comprueba una persona.</b> Dos columnas. A la izquierda, «lo comprueba la integración continua en cada pull request», con una casilla marcada por cada punto: las pruebas pasan (pytest), el estilo pasa (Ruff), la cobertura no bajó (coverage). A la derecha, «lo comprueba una persona en la revisión»: cumple los criterios de aceptación, una prueba por criterio y por borde, hay ADR si cambió la arquitectura, el README está al día, no hay datos reales de pacientes. Abajo, el acuerdo de tiempos: la primera respuesta a una pull request, en menos de un día hábil; una aprobación como mínimo; fusiona el autor.</figcaption></figure><div class="prose"><p><b>Las convenciones</b>. Qué estilo de código se sigue (en Python, PEP 8, aplicado por Ruff con la configuración del <code>pyproject.toml</code>, como en el capítulo 4), cómo se nombran las ramas, cómo se escriben los mensajes de <i>commit</i>, dónde van las pruebas. La regla de oro: toda convención que una herramienta pueda comprobar, la comprueba la herramienta. Las demás se escriben en un archivo del repositorio (muchos equipos usan <code>CONTRIBUTING.md</code>) para que nadie tenga que adivinarlas.</p><p><b>La documentación y los tiempos</b>. Qué se documenta y dónde (el README para usar el proyecto, los ADR para las decisiones, los comentarios del código solo para el porqué) y cuánto se espera una revisión. La guía de Google pone como máximo <b>un día hábil</b> para la primera respuesta, porque una revisión lenta frena a todo el equipo y empuja a mandar cambios más grandes, para «esperar una sola vez». También se acuerda cuántas aprobaciones hacen falta y quién fusiona. Las plataformas permiten hacer cumplir parte de esto: GitHub, por ejemplo, tiene un archivo <code>CODEOWNERS</code> que pide automáticamente la revisión de los responsables de cada carpeta.</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Mira cómo se revisa en un proyecto grande</h3></div><p>Vas a leer revisiones reales en un proyecto de código abierto que revisa todo cambio en público, sin necesidad de cuenta. Abre la <a href="https://github.com/python/cpython/pulls?q=is%3Apr+is%3Amerged" target="_blank" rel="noopener">lista de pull requests ya fusionadas de CPython</a>, el intérprete de Python.</p><ol class="steps"><li><span>Elige una pull request con varios comentarios (el número aparece con un globo de diálogo a la derecha de cada una).</span></li><li><span>Lee la descripción en la pestaña <b>Conversation</b>: ¿dice qué cambia, por qué y cómo se probó? ¿Enlaza un <i>issue</i>?</span></li><li><span>Abre la pestaña <b>Files changed</b> y mira el diff: busca las líneas con <code>+</code> y <code>-</code> y algún comentario en una línea concreta.</span></li><li><span>Lee los comentarios de los revisores y clasifícalos con las etiquetas de Conventional Comments, aunque no las usen.</span></li></ol><p><b>Qué observar:</b> el tamaño (en la parte de arriba aparece cuántas líneas se agregaron y quitaron) y cómo se relaciona con la cantidad de comentarios concretos. Busca las marcas de las herramientas automáticas (las comprobaciones con un visto o una cruz al final de la conversación), que corren antes de que una persona apruebe. Fíjate en el tono: es común ver preguntas en lugar de órdenes, agradecimientos y sugerencias con código propuesto. Lo que encuentres depende de la pull request que elijas.</p></div><div class="caso"><b>Un caso real</b><p>Google publicó en 2019 su guía interna de revisión de código como un sitio abierto, «Google Engineering Practices Documentation», con dos partes: una para quien revisa y otra para quien manda el cambio. Allí están varias de las ideas de este capítulo con sus propias palabras: aprobar cuando el cambio mejora claramente la salud del código, aunque no sea perfecto; preferir cambios pequeños; responder en menos de un día hábil; comentar sobre el código y no sobre la persona, explicar el porqué y marcar lo menor con «Nit:». La guía aclara que es una guía y no una ley, y que cada equipo la adapta. Que una empresa con decenas de miles de ingenieros llegue a reglas tan parecidas a las de un equipo pequeño como el de Clínica Ejemplo dice algo: la revisión de código es, sobre todo, una forma de trabajar juntos.</p></div></section>
+<section><h2>Git, ramas y Conventional Commits a fondo están en DevOps</h2><div class="prose"><p>Este capítulo usó lo mínimo de Git: una rama con los cambios, un diff para leerlos y <code>git apply</code> para aplicarlos en una copia. Lo demás tiene su propio curso. En <a href="https://aaramirez.github.io/devops/temario.html" target="_blank" rel="noopener">DevOps</a> están Git por dentro (<i>commits</i>, ramas, fusiones y rebases), las estrategias de ramas (como el desarrollo basado en el tronco), la integración continua que corre las pruebas y Ruff en cada pull request, la protección de la rama principal y <b>Conventional Commits</b>, la convención de mensajes de <i>commit</i> con un tipo y un asunto, por ejemplo <code>feat(citas): permitir cancelar una cita</code> o <code>fix(citas): no cobrar con 24 horas o más</code>, que permite generar listas de cambios y versiones de forma automática. Para revisar alcanza con saber leer un diff y aplicar uno en una copia, que es lo que hiciste aquí.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p><b>Revisar el código, no a la persona.</b> La revisión de código sirve para encontrar los errores que las pruebas no ven, para que el conocimiento no quede en una sola cabeza y para que los acuerdos del equipo se cumplan. Funciona cuando la pull request es pequeña y trae su contexto (qué cambia, por qué, cómo probarlo y qué no incluye), cuando el revisor sigue una lista de chequeo que mira primero lo grave (si funciona en los bordes, si las pruebas fallarían, si el diseño se puede probar) y deja el formato a las herramientas, y cuando los comentarios hablan del código, explican el porqué, proponen y dicen qué bloquea. Todo eso se sostiene con acuerdos escritos: una definición de terminado, convenciones que comprueba una máquina y tiempos de respuesta. La pull request de Bruno pasó sus pruebas y casi pasó Ruff; la encontró una persona con una lista y una prueba más. En el capítulo siguiente, el código ya no lo escribe solo una persona: un asistente de IA lo genera, y la revisión se vuelve todavía más importante.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué encontró el estudio de Bacchelli y Bird (2013) sobre lo que se espera de una revisión y lo que de verdad da?</summary><p>Que encontrar defectos es la principal motivación, pero los comentarios sobre defectos fueron una parte pequeña; la revisión dio además transferencia de conocimiento, conciencia del equipo sobre los cambios y mejores soluciones. Lo más difícil fue entender el cambio.</p></details><details><summary>¿Por qué conviene una pull request de 90 líneas y no una de 1.400 con lo mismo?</summary><p>Porque la atención del revisor cae con el tamaño: en una pequeña cada línea se lee de verdad y los comentarios son concretos; en una grande se aprueba sin entenderla. La guía de SmartBear pone el límite práctico entre 200 y 400 líneas por revisión.</p></details><details><summary>¿Qué cuatro partes debe tener la descripción de una pull request?</summary><p>Qué cambia, por qué (la historia y sus criterios de aceptación), cómo probarlo y qué no incluye.</p></details><details><summary>¿Por qué <code>(c.inicio - ahora).seconds</code> cobra a quien cancela con tres días de anticipación?</summary><p>Porque <code>timedelta.seconds</code> solo guarda los segundos que sobran después de los días completos. Con tres días y dos horas da 7.200 segundos, dos horas, y el código cree que falta poco. Hacía falta <code>total_seconds()</code> o comparar con <code>timedelta(hours=24)</code>.</p></details><details><summary>¿Qué cosas no se discuten en una revisión y por qué?</summary><p>El formato, el orden de los imports, el largo de las líneas y lo demás que una herramienta como Ruff comprueba sola. Discutirlo gasta la atención en lo que una máquina hace mejor.</p></details><details><summary>¿Qué diferencia hay entre la definición de terminado y los criterios de aceptación?</summary><p>Los criterios de aceptación son de cada historia; la definición de terminado es una lista que vale para todas (pruebas en verde, revisión aprobada, documentación al día) y lo que no la cumple no se entrega.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué son las pull requests apiladas (<i>stacked pull requests</i> o <i>stacked diffs</i>) y qué problema resuelven cuando un cambio grande depende de otro?<small>Pista: busca «stacked diffs» y «stacked pull requests».</small></li><li>¿Qué es la programación en pareja (<i>pair programming</i>) y en qué casos reemplaza a la revisión después del cambio?<small>Pista: busca «pair programming code review Extreme Programming».</small></li><li>¿Qué dice la «ley de Linus» de Eric Raymond sobre los errores y los ojos que miran el código, y qué críticas recibió?<small>Pista: busca «Linus's law given enough eyeballs».</small></li><li>¿Qué es el desarrollo basado en el tronco (<i>trunk-based development</i>) y cómo cambia el tamaño de las pull requests?<small>Pista: busca «trunk-based development short-lived branches».</small></li><li>¿Qué es una revisión de seguridad del código y qué herramientas automáticas (análisis estático) la apoyan?<small>Pista: busca «SAST static application security testing» y «secure code review checklist».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://google.github.io/eng-practices/review/" target="_blank" rel="noopener">Google Engineering Practices: Code Review <small>la guía pública de revisión de Google, para revisores y para autores, en inglés</small></a><a class="vid" href="https://google.github.io/eng-practices/review/reviewer/standard.html" target="_blank" rel="noopener">The Standard of Code Review <small>el principio de aprobar lo que mejora la salud del código, en inglés</small></a><a class="vid" href="https://conventionalcomments.org/" target="_blank" rel="noopener">Conventional Comments <small>las etiquetas y decoraciones para comentarios de revisión, en inglés</small></a><a class="vid" href="https://smartbear.com/learn/code-review/best-practices-for-peer-code-review/" target="_blank" rel="noopener">Best Practices for Peer Code Review <small>los números del estudio con un equipo de Cisco, en inglés</small></a><a class="vid" href="https://docs.github.com/es/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/about-pull-request-reviews" target="_blank" rel="noopener">Acerca de las revisiones de solicitudes de incorporación de cambios <small>cómo se comenta, aprueba y piden cambios en GitHub, en español</small></a><a class="vid" href="https://git-scm.com/docs/git-apply" target="_blank" rel="noopener">git apply <small>la documentación del comando que aplica un diff, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="10-lab-1"]');
+  const $=s=>raiz.querySelector(s);
+  const CATS=['Contexto','Funciona','Pruebas','Diseño','Legibilidad','Seguridad','Cierre','Sin problema'];
+  const ARCH=[
+    {nombre:'cap10_revision_de_codigo/agenda.py',lineas:[
+      [53,' ','    def buscar(self, id_cita: int) -> Cita | None:'],
+      [54,' ','        return self._citas.get(id_cita)'],
+      [55,'+',''],
+      [56,'+','    def cancelar(self, id, ahora=None):'],
+      [57,'+','        try:'],
+      [58,'+','            c = self._citas[id]'],
+      [59,'+','            if ahora == None:'],
+      [60,'+','                ahora = datetime.now()'],
+      [61,'+','            horas = (c.inicio - ahora).seconds / 3600'],
+      [62,'+','            if horas > 24:'],
+      [63,'+','                cargo = 0'],
+      [64,'+','            else:'],
+      [65,'+','                cargo = PRECIOS[c.servicio] * 0.5'],
+      [66,'+','            c.estado = "cancelada"'],
+      [67,'+','            print("cancelada", id, cargo)'],
+      [68,'+','            return cargo'],
+      [69,'+','        except Exception:'],
+      [70,'+','            return 0']]},
+    {nombre:'cap10_revision_de_codigo/test_agenda.py',lineas:[
+      [28,'+','def test_cancelar_con_cargo():'],
+      [29,'+','    agenda = Agenda()'],
+      [30,'+','    cita = agenda.reservar("P-001", "consulta", datetime(2026, 12, 7, 10, 0), "Consultorio 1")'],
+      [31,'+','    assert agenda.cancelar(cita.id, ahora=datetime(2026, 12, 7, 8, 0)) == 12.5'],
+      [34,'+','def test_cancelar_cambia_el_estado():'],
+      [35,'+','    agenda = Agenda()'],
+      [36,'+','    cita = agenda.reservar("P-001", "control", datetime(2026, 12, 7, 10, 0), "Consultorio 2")'],
+      [37,'+','    agenda.cancelar(cita.id, ahora=datetime(2026, 12, 7, 9, 0))'],
+      [38,'+','    assert cita.estado == "cancelada"']]}
+  ];
+  // Revisión de referencia: clave "archivo:línea" -> hallazgo.
+  const REF={
+    'a:61':{cat:'Funciona',bl:1,txt:'issue (blocking): timedelta.seconds descarta los días; con tres días y dos horas da 2 horas y se cobra. Usa total_seconds() o compara con timedelta(hours=24).'},
+    'a:62':{cat:'Funciona',bl:1,txt:'issue (blocking): el criterio dice «24 horas o más, sin cargo»; justo 24 horas antes tiene que ser sin cargo: >=, no >.'},
+    'a:69':{cat:'Funciona',bl:1,txt:'issue (blocking): except Exception: return 0 se traga el error; una cita que no existe devuelve «sin cargo». El criterio pide avisar. (Ruff lo marca: BLE001.)',otras:['a:57','a:70']},
+    'a:66':{cat:'Funciona',bl:1,txt:'issue (blocking): no se revisa el estado; se puede cancelar dos veces, cobrando cada vez, o cancelar una cita que ya empezó.'},
+    'a:60':{cat:'Diseño',bl:0,txt:'suggestion: datetime.now() dentro de la función ata las pruebas al reloj; que ahora sea obligatorio y llegue de afuera.',otras:['a:59']},
+    'a:65':{cat:'Diseño',bl:0,txt:'suggestion (non-blocking): el 0.5 (y el 24 de la línea 62) son reglas de negocio; mejor constantes con nombre que digan de dónde salen.'},
+    'a:67':{cat:'Cierre',bl:0,txt:'todo: quedó un print de depuración, que además escribe el id de la cita en la salida.'},
+    'a:58':{cat:'Legibilidad',bl:0,txt:'nitpick (non-blocking): c no dice qué es, e id tapa la función id() de Python (línea 56); cita e id_cita se leen mejor.',otras:['a:56']},
+    't:31':{cat:'Pruebas',bl:0,txt:'question: solo se prueba un caso con cargo; faltan el caso sin cargo (más de 24 horas), el borde de 24 horas, la cita que no existe y la doble cancelación. Al arreglar los bloqueos, se agregan.',otras:['t:28','t:29','t:30']}
+  };
+  const alias={};Object.keys(REF).forEach(k=>{alias[k]=k;(REF[k].otras||[]).forEach(o=>alias[o]=k);});
+  const marcas={};let actual=null,mostrado=false;
+  const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  function pintarDiff(){
+    let html='';
+    ARCH.forEach((a,ia)=>{
+      html+='<div class="rv-arch">'+esc(a.nombre)+'</div>';
+      a.lineas.forEach(l=>{
+        const k=(ia?'t':'a')+':'+l[0];
+        const m=marcas[k];
+        let cls='rv-lin'+(l[1]===' '?' rv-ctx':'');
+        if(mostrado){const r=alias[k];if(m&&m.cat!=='Sin problema')cls+=r?' rv-ok':' rv-demas';else if(r&&k===r)cls+=' rv-falta';}
+        const tag=m?'<span class="rv-tag'+(m.bl?' rv-bl':'')+'">'+esc(m.cat)+(m.cat!=='Sin problema'?(m.bl?' · bloquea':' · no bloquea'):'')+'</span>':'<span></span>';
+        html+='<button type="button" class="'+cls+'" data-k="'+k+'" aria-pressed="'+(actual===k)+'"><span class="rv-n">'+l[0]+'</span><span class="rv-s">'+l[1]+'</span><code>'+esc(l[2]||' ')+'</code>'+tag+'</button>';
+      });
+    });
+    $('#rv-diff').innerHTML=html;
+    $('#rv-diff').querySelectorAll('.rv-lin').forEach(b=>b.addEventListener('click',()=>{actual=b.dataset.k;pintarDiff();pintarPanel();}));
+  }
+  function textoDe(k){const ia=k[0]==='t'?1:0,n=+k.slice(2);const l=ARCH[ia].lineas.find(x=>x[0]===n);return ARCH[ia].nombre.split('/').pop()+', línea '+n+':\n'+(l?l[2]:'');}
+  function pintarPanel(){
+    $('#rv-sel').textContent=actual?textoDe(actual):'Toca una línea del diff.';
+    const m=actual?marcas[actual]:null;
+    $('#rv-cat').querySelectorAll('button').forEach(b=>{b.disabled=!actual;b.setAttribute('aria-pressed',String(!!m&&m.cat===b.dataset.c));});
+    $('#rv-bl').querySelectorAll('button').forEach(b=>{b.disabled=!actual||!m||m.cat==='Sin problema';b.setAttribute('aria-pressed',String(!!m&&m.cat!=='Sin problema'&&String(m.bl)===b.dataset.b));});
+    const n=Object.values(marcas).filter(x=>x.cat!=='Sin problema').length;
+    if(!mostrado)$('#rv-out').innerHTML='<b>'+n+' línea'+(n===1?'':'s')+' marcada'+(n===1?'':'s')+'</b>La revisión de referencia tiene 9 hallazgos: 4 bloquean y 5 no. Empieza por lo que cobra mal o calla un error.';
+  }
+  $('#rv-cat').innerHTML=CATS.map(c=>'<button type="button" data-c="'+c+'" aria-pressed="false">'+c+'</button>').join('');
+  $('#rv-cat').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+    if(!actual)return;const prev=marcas[actual];
+    if(b.dataset.c==='Sin problema')delete marcas[actual];else marcas[actual]={cat:b.dataset.c,bl:prev?prev.bl:0};
+    mostrado=false;$('#rv-res').innerHTML='';pintarDiff();pintarPanel();
+  }));
+  $('#rv-bl').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+    if(!actual||!marcas[actual])return;marcas[actual].bl=+b.dataset.b;mostrado=false;$('#rv-res').innerHTML='';pintarDiff();pintarPanel();
+  }));
+  $('#rv-comparar').addEventListener('click',()=>{
+    mostrado=true;
+    const res=[];let enc=0,encBl=0,demas=0;
+    Object.keys(REF).forEach(k=>{
+      const r=REF[k];const claves=[k].concat(r.otras||[]);
+      const m=claves.map(c=>marcas[c]).find(Boolean);
+      let estado;
+      if(!m){estado='<b style="color:var(--warm)">Se te pasó</b>';}
+      else{enc++;if(r.bl)encBl++;
+        estado='<b style="color:var(--good)">Encontrado</b>'+(m.cat!==r.cat?' (lo marcaste como '+m.cat+'; la referencia lo pone en '+r.cat+')':'')+(m.bl!==r.bl?(r.bl?'; este sí bloquea':'; este no bloquea'):'');}
+      res.push('<li>'+estado+' · línea '+k.slice(2)+' de '+(k[0]==='t'?'test_agenda.py':'agenda.py')+': '+esc(r.txt)+'</li>');
+    });
+    Object.keys(marcas).forEach(k=>{if(!alias[k]){demas++;res.push('<li><b>De más</b> · línea '+k.slice(2)+': la referencia no comenta esta línea. Puede ser una buena observación, pero no es de las que importan aquí.</li>');}});
+    $('#rv-res').innerHTML=res.join('');
+    const blTot=Object.values(REF).filter(r=>r.bl).length;
+    $('#rv-out').innerHTML='<b>Encontraste '+enc+' de 9 hallazgos ('+encBl+' de '+blTot+' que bloquean)'+(demas?', con '+demas+' de más':'')+'</b>'+
+      (encBl===blTot?'Encontraste todo lo que bloquea: con eso la pull request no se aprueba hasta corregirlo.':'Lo que bloquea es lo primero que hay que encontrar: cobra a quien no debe pagar o calla un error. Las pruebas de Bruno pasan igual.')+
+      ' En el diff: verde lo encontrado, naranja lo que se te pasó, tachado lo marcado de más.';
+    pintarDiff();
+  });
+  $('#rv-reiniciar').addEventListener('click',()=>{Object.keys(marcas).forEach(k=>delete marcas[k]);actual=null;mostrado=false;$('#rv-res').innerHTML='';pintarDiff();pintarPanel();});
+  pintarDiff();pintarPanel();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="10-lab-2"]');
+  const $=s=>raiz.querySelector(s);
+  const ETIQ=['praise','issue','suggestion','question','nitpick','todo'];
+  const DEC=[['','sin decoración'],['blocking','(blocking)'],['non-blocking','(non-blocking)']];
+  // Para cada caso: opciones de asunto, porqué y propuesta; la buena es la de índice "ok". persona: el asunto habla de la persona.
+  const CASOS=[
+    {titulo:'.seconds, línea 61',duro:'«¿En serio? .seconds está mal, esto ni lo probaste.»',etiq:'issue',dec:'blocking',
+     asu:[['Esto ni lo probaste.',1],['Esta línea está rara.',0],['.seconds no es el total de segundos.',0]],asuOk:2,
+     por:[['',0],['Porque está mal.',0],['Descarta los días: con tres días y dos horas da 7.200, o sea 2 horas, y se cobra.',0]],porOk:2,
+     pro:[['',0],['Arréglalo.',0],['¿Comparamos con timedelta(hours=24)? Lo muestra test_sin_cargo_si_faltan_tres_dias.',0]],proOk:2,
+     ref:'issue (blocking): .seconds no es el total de segundos. Descarta los días: con tres días y dos horas da 7.200, o sea 2 horas, y se cobra. ¿Comparamos con timedelta(hours=24)? Lo muestra test_sin_cargo_si_faltan_tres_dias.'},
+    {titulo:'el try/except, líneas 57 y 69',duro:'«Este try/except es horrible. Nunca hagas eso.»',etiq:'issue',dec:'blocking',
+     asu:[['Nunca hagas eso.',1],['El except Exception: return 0 se traga cualquier error.',0],['No me gusta este bloque.',0]],asuOk:1,
+     por:[['',0],['Si la cita no existe, devuelve 0 y quien llama entiende «cancelada sin cargo»; el criterio pide avisar.',0],['Es una mala práctica.',0]],porOk:1,
+     pro:[['',0],['¿Quitamos el try y lanzamos una excepción propia, como en el capítulo 7?',0],['Búscalo en internet.',0]],proOk:1,
+     ref:'issue (blocking): el except Exception: return 0 se traga cualquier error. Si la cita no existe, devuelve 0 y quien llama entiende «cancelada sin cargo»; el criterio pide avisar. ¿Quitamos el try y lanzamos una excepción propia, como en el capítulo 7?'},
+    {titulo:'los números 24 y 0.5',duro:'«Otra vez números mágicos. ¿No leíste las convenciones?»',etiq:'suggestion',dec:'non-blocking',
+     asu:[['¿No leíste las convenciones?',1],['El 24 y el 0.5 son reglas del negocio escritas como números sueltos.',0],['Hay números.',0]],asuOk:1,
+     por:[['',0],['Con un nombre se leen solos y se cambian en un solo lugar; el 24 está en datos/clinica.json.',0],['Así lo dice el libro.',0]],porOk:1,
+     pro:[['',0],['¿Usamos HORAS_SIN_CARGO y FRACCION_DEL_CARGO, como en el capítulo 8?',0],['Cámbialo.',0]],proOk:1,
+     ref:'suggestion (non-blocking): el 24 y el 0.5 son reglas del negocio escritas como números sueltos. Con un nombre se leen solos y se cambian en un solo lugar; el 24 está en datos/clinica.json. ¿Usamos HORAS_SIN_CARGO y FRACCION_DEL_CARGO, como en el capítulo 8?'},
+    {titulo:'el print, línea 67',duro:'«¿Quién deja un print en el código? Bórralo.»',etiq:'todo',dec:'',
+     asu:[['Quedó un print de depuración en la línea 67.',0],['¿Quién deja un print en el código?',1],['Hay algo de más.',0]],asuOk:0,
+     por:[['',0],['Ensucia la salida de quien use la agenda y escribe el id de la cita.',0],['Porque sí.',0]],porOk:1,
+     pro:[['',0],['¿Lo quitamos? Si hace falta registrar la cancelación, con logging.',0],['Bórralo ya.',0]],proOk:1,
+     ref:'todo: quedó un print de depuración en la línea 67. Ensucia la salida de quien use la agenda y escribe el id de la cita. ¿Lo quitamos? Si hace falta registrar la cancelación, con logging.'}
+  ];
+  let caso=0;const sel={};
+  function reiniciarSel(){sel.et=null;sel.dec=null;sel.asu=null;sel.por=null;sel.pro=null;}
+  function grupo(id,opciones,clave){
+    const g=$(id);g.innerHTML=opciones.map((o,i)=>'<button type="button" data-i="'+i+'" aria-pressed="'+(sel[clave]===i)+'">'+(o===''?'(nada)':o.replace(/&/g,'&amp;').replace(/</g,'&lt;'))+'</button>').join('');
+    g.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{sel[clave]=+b.dataset.i;pintar();}));
+  }
+  function pintar(){
+    const C=CASOS[caso];
+    $('#cm-casos').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===caso)));
+    $('#cm-duro').textContent=C.duro;
+    grupo('#cm-et',ETIQ,'et');grupo('#cm-dec',DEC.map(d=>d[1]),'dec');
+    grupo('#cm-asu',C.asu.map(a=>a[0]),'asu');grupo('#cm-por',C.por.map(a=>a[0]),'por');grupo('#cm-pro',C.pro.map(a=>a[0]),'pro');
+    const et=sel.et!=null?ETIQ[sel.et]:'…';
+    const dec=sel.dec!=null&&DEC[sel.dec][0]?' ('+DEC[sel.dec][0]+')':'';
+    const partes=[sel.asu!=null?C.asu[sel.asu][0]:'',sel.por!=null?C.por[sel.por][0]:'',sel.pro!=null?C.pro[sel.pro][0]:''].filter(Boolean);
+    const vista=$('#cm-vista');vista.innerHTML='';
+    const e=document.createElement('span');e.className='cm-et';e.textContent=et+dec+':';vista.appendChild(e);
+    const p=document.createElement('p');p.textContent=partes.join(' ')||'(elige las piezas)';vista.appendChild(p);
+    const persona=sel.asu!=null&&C.asu[sel.asu][1]===1;
+    const checks=[
+      ['Habla del código, no de la persona',sel.asu!=null&&!persona,persona?'el asunto apunta a quien lo escribió':'elige un asunto que nombre la línea o el problema'],
+      ['Explica por qué',sel.por===C.porOk,'el porqué tiene que decir qué pasa por culpa de esa línea'],
+      ['Propone algo concreto',sel.pro===C.proOk,'una sugerencia o una pregunta que se pueda responder'],
+      ['Dice si bloquea',sel.dec!=null&&DEC[sel.dec][0]===C.dec&&(C.dec!==''||ETIQ[sel.et]==='todo'),C.dec?'aquí corresponde ('+C.dec+')':'un todo es pequeño y necesario; no hace falta decoración'],
+      ['El tono suma',sel.et!=null&&ETIQ[sel.et]===C.etiq&&!persona,'la etiqueta que corresponde aquí es '+C.etiq]
+    ];
+    $('#cm-checks').innerHTML=checks.map(c=>'<li><span class="'+(c[1]?'cm-si':'cm-no')+'">'+(c[1]?'✓':'✕')+'</span><span>'+c[0]+(c[1]?'':' · '+c[2])+'</span></li>').join('');
+    const n=checks.filter(c=>c[1]).length;
+    $('#cm-out').innerHTML='<b>'+n+' de 5 señales</b>'+(n===5?'Este comentario se puede discutir, arreglar y aprender de él. Compáralo con la referencia.':(persona?'Mientras el asunto hable de la persona, el resto se lee como un ataque, aunque tenga razón.':'Arma las piezas que faltan; el orden lo da el formato: etiqueta, asunto, porqué y propuesta.'));
+    $('#cm-ref').textContent=C.ref;
+  }
+  $('#cm-casos').innerHTML=CASOS.map((c,i)=>'<button type="button" data-i="'+i+'" aria-pressed="false">'+c.titulo+'</button>').join('');
+  $('#cm-casos').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{caso=+b.dataset.i;reiniciarSel();$('#cm-ref').hidden=true;pintar();}));
+  $('#cm-verref').addEventListener('click',()=>{const r=$('#cm-ref');r.hidden=!r.hidden;});
+  reiniciarSel();pintar();
+})();
+</script>
+</body>
+</html>
